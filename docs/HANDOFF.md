@@ -738,7 +738,8 @@ Checked on desktop with the Obsidian CLI; the tablet check is part of the exit c
         so the title still wraps around them; live preview's `overflow: hidden` on a hovered
         block is turned into `clip`, which keeps them sticky; checked on desktop in reading view
         and live preview, hovered or not)
-  - [ ] ➕ Screen kept on while scrolling, checked on the tablet (desktop grants the wake lock)
+  - [x] ➕ Screen kept on while scrolling, checked on the tablet (desktop grants the wake lock)
+        (confirmed by hand on the tablet, 2026-12-04)
 
 ### ASCII to tab
 
@@ -811,7 +812,8 @@ chords, errors and every transposition are unchanged.
       before/after comparison and the tests, not clicked by hand
 - [x] `scripts/export-pdf.sh` on "Chord diagrams" and Greensleeves (A4): diagrams in the light
       style, all 4 tabs drawn
-- [ ] Check one song on the Android tablet (`npm run build:vault`)
+- [x] Check one song on the Android tablet (`npm run build:vault`) (confirmed by hand,
+      2026-12-04)
 - [x] Merge into `main`; delete `refactor/chord-parser` and `spike/s3-picker`
 
 ---
@@ -821,8 +823,8 @@ chords, errors and every transposition are unchanged.
 **Exit (➕ the spec has none):** Songfolio submitted to the community directory at
 community.obsidian.md, from the `1.1.0` release, with every error from its automated review fixed.
 
-**Depends on:** the Phase 7 gate (2 weeks of use, tag `1.1.0`) and the open tablet checks (wake
-lock in Phase 7, one song in "Own chord code"). The preparation below goes in before the tag, so
+**Depends on:** the Phase 7 gate (2 weeks of use, tag `1.1.0`); the tablet checks (wake lock in
+Phase 7, one song in "Own chord code", the settings tab) passed on 2026-12-04. The preparation below goes in before the tag, so
 it ships in `1.1.0` and is used during the 2 weeks; only the release and the submission wait for
 the gate. Submitting earlier would install the `1.0.0` release: the Phase 5 build, without the
 importer or transpose, and with the chord code that "Own chord code" removed.
@@ -899,7 +901,7 @@ https://docs.obsidian.md/community-directory/submission-requirements-for-plugins
       property" keeps its two fields through a `render` row. Checked on desktop, Obsidian 1.15:
       all 8 rows drawn, values cleaned and saved, settings search finds "Space after lyric lines"
       and "Autoscroll speed" under Songfolio; `display()` called by hand draws the same rows)
-  - [ ] ➕ Tablet: the settings tab and settings search
+  - [x] ➕ Tablet: the settings tab and settings search (confirmed by hand, 2026-12-04)
 - [x] ➕ Audit `minAppVersion` 1.10.0: every Obsidian API used has `@since` ≤ 1.10.0 in
       `obsidian.d.ts`, or is guarded (as the 1.13 settings definitions) (the lint rule
       `no-unsupported-api` now checks this against the manifest on every lint: no finding at
