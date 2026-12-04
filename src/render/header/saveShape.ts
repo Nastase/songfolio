@@ -1,5 +1,5 @@
 import { Notice, type App, type MarkdownPostProcessorContext } from 'obsidian';
-import { openEditor } from '../../commands/note';
+import { openEditor, replaceInPlace } from '../../commands/note';
 import { editBlockBody, editNote } from '../../parser/shapeEdit';
 
 /** The rendered block a picked shape is written to. */
@@ -35,7 +35,7 @@ export async function saveShape(
 		const to = { line: info.lineEnd, ch: 0 };
 		const edited = editBlockBody(editor.getRange(from, to), target.source, chord, frets);
 		if (edited === null) changed();
-		else editor.replaceRange(edited, from, to);
+		else replaceInPlace(editor, editor.posToOffset(from), editor.posToOffset(to), edited);
 		return;
 	}
 

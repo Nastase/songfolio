@@ -684,6 +684,11 @@ Checked on desktop with the Obsidian CLI; the tablet check is part of the exit c
       print; they edit the block they belong to, found by `getSectionInfo`, and refuse with a
       notice when the note changed since it was drawn. Checked on desktop in reading view and
       live preview, where they stay left of "Edit this block")
+  - [x] ➕ Exit-check fix: in live preview, transposing (and picking a fingering) no longer moves
+        the view (Obsidian's editor edits scrolled the cursor into view, and redrawing the song
+        shifted the view by its height; the change now goes to CodeMirror with a scroll snapshot,
+        `replaceInPlace` in `src/commands/note.ts`. Checked with and without a blank line before
+        the block, with and without tabs, cursor above or below the song)
 
 ### Editor
 

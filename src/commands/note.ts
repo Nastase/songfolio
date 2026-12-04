@@ -226,13 +226,30 @@ function replaceChanged(editor: Editor, before: string, after: string): void {
 	) {
 		suffix++;
 	}
-	editor.transaction({
-		changes: [
-			{
-				from: editor.offsetToPos(prefix),
-				to: editor.offsetToPos(before.length - suffix),
-				text: after.slice(prefix, after.length - suffix),
-			},
-		],
-	});
+	replaceInPlace(editor, prefix, before.length - suffix, after.slice(prefix, after.length - suffix));
+}
+
+/** The part of CodeMirror's editor view that `replaceInPlace` uses. */
+interface CodeMirrorView {
+	dispatch(spec: { changes: { from: number; to: number; insert: string }; effects?: unknown }): void;
+	/** Since CodeMirror 6.22: an effect that puts the view back where it is now. */
+	scrollSnapshot?(): unknown;
+}
+
+/**
+ * Replaces the text between two offsets as one undoable change, leaving the view where it is.
+ * Obsidian's `transaction` and `replaceRange` scroll the cursor into view: in live preview, a
+ * cursor at a song's opening fence brings the end of the drawn song on screen. And when the
+ * change makes live preview draw the song again, the note is briefly without it, so CodeMirror
+ * keeps the line after the song in place and the view jumps by the song's height. So the change
+ * goes to the CodeMirror view behind the editor (`editor.cm`, as Obsidian's docs reach it),
+ * which does not scroll to the cursor, with a snapshot that puts the view back where it was.
+ */
+export function replaceInPlace(editor: Editor, from: number, to: number, text: string): void {
+	const cm = (editor as { cm?: Partial<CodeMirrorView> }).cm;
+	if (typeof cm?.dispatch === 'function') {
+		cm.dispatch({ changes: { from, to, insert: text }, effects: cm.scrollSnapshot?.() });
+		return;
+	}
+	editor.transaction({ changes: [{ from: editor.offsetToPos(from), to: editor.offsetToPos(to), text }] });
 }
