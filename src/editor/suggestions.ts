@@ -128,12 +128,16 @@ function strumSuggestions(lines: readonly string[], before: string, start: numbe
 	return suggestions.length > 0 ? { from: start, query: typed, suggestions } : null;
 }
 
-/** `%shape <chord>`: the song's chords without a shape, with the library's first fingering. */
+/**
+ * `%shape <chord>`: the song's chords without a shape, with the library's first fingering. The
+ * typed start matches in any case, so `f` finds `F` and `F#m`, and picking one writes its name.
+ */
 function shapeSuggestions(lines: readonly string[], typed: string, ch: number, tuning: Tuning): SuggestContext | null {
 	const song = parseSong(lines.join('\n'));
 	const shaped = new Set(song.shapes.map((shape) => shape.chord));
+	const start = typed.toLowerCase();
 	const suggestions = songChords(song)
-		.filter((chord) => !shaped.has(chord.text) && chord.text.startsWith(typed))
+		.filter((chord) => !shaped.has(chord.text) && chord.text.toLowerCase().startsWith(start))
 		.map((chord) => {
 			const [first] = libraryVoicings(chord.text, tuning);
 			const frets = first ? ` ${formatFrets(first.frets)}` : ' ';

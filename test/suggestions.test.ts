@@ -56,6 +56,14 @@ describe('autocomplete in a songsheet block', () => {
 		expect(found?.suggestions[1]?.detail).toBe('Not in the library');
 	});
 
+	it('matches the typed start of a chord after %shape in any case', () => {
+		const lines = ['F  F#m  Bb  C', 'la', '%shape f'];
+		expect(labels(...lines)).toEqual(['F', 'F#m']);
+		expect(labels(...lines.slice(0, 2), '%shape BB')).toEqual(['Bb']);
+		expect(at(...lines)?.from).toBe('%shape '.length);
+		expect(at(...lines)?.suggestions[0]?.text).toBe('F x x 3 2 1 1');
+	});
+
 	it('suggests nothing elsewhere', () => {
 		expect(at('Am  G')).toBeNull();
 		expect(at('100%')).toBeNull();

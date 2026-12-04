@@ -700,6 +700,7 @@ Checked on desktop with the Obsidian CLI; the tablet check is part of the exit c
         without a shape, with the library fingering
   - [x] ➕ Inside `%tab` / `%ascii` only the end line is suggested; `+draw` after a pattern name;
         `%c` and `%t` at the end of a line
+  - [x] ➕ Exit-check fix: `%shape` matches the typed chord in any case (`f` finds `F`, `F#m`)
 - [x] Syntax highlighting of chords and `%` directives in source mode, only if typing stays fast
       (R14, Could) (a mode named like the block, registered through Obsidian's legacy
       `window.CodeMirror.defineMode`; nothing happens when it is missing. Lines are read by the
