@@ -959,9 +959,19 @@ https://docs.obsidian.md/community-directory/submission-requirements-for-plugins
 - [x] Recheck the community store for a "Songfolio" name clash (on the day) (2026-12-07: none
       among the 11,346 plugins of `community-plugins.json`, mirror updated that day; recheck if
       the submission is on a later day)
-- [ ] Community store submission at community.obsidian.md (`manifest.json` on `main` says
-      `1.1.0`)
-  - [ ] ➕ Errors from the automated review fixed in `1.1.x` releases
+- [x] Community store submission at community.obsidian.md (`manifest.json` on `main` says
+      `1.1.0`) (submitted 2026-12-07; the automated review of `1.1.0` completed with no errors)
+  - [x] ➕ Errors from the automated review fixed in `1.1.x` releases (none. Passed: attestations
+        of `main.js` and `styles.css`, no vulnerable dependencies, no obfuscation, build
+        reproduced byte for byte. Two recommendations, clipboard access and vault enumeration:
+        the importer, and the "Song template" suggester before Obsidian 1.13, now named in the
+        README's Privacy section. Warnings fixed in `1.1.1`: `no-unsafe-*` on
+        `moment().format()` in `src/commands/note.ts` (the review cannot resolve Moment.js's
+        types; now called through a narrow type) and the `:has` on the strum tag (a plain
+        `:first-child` selector). Warnings kept, with reasons: `break-inside` / `break-after`
+        flagged as "multicolumn" (page breaks in print, supported); `!important` (overrides
+        alphaTab's inline styles, the footer and the print rows); `:has` on Obsidian's own
+        elements (the print title and the live preview block, narrow selectors))
 - [ ] ➕ Optional: announce on the forum ("Share & showcase") and Discord `#updates`
 
 ---

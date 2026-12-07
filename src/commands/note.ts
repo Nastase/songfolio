@@ -41,6 +41,18 @@ function templateProperties(app: App, settings: SongfolioSettings): Record<strin
 	return frontmatter ? structuredClone(frontmatter) : null;
 }
 
+/** Moment.js as far as Songfolio uses it: now, formatted. */
+type Now = () => { format(format: string): string };
+
+/**
+ * The current date and time in a Moment.js format, as `{{date:…}}` in a template asks for, with
+ * the Moment.js that Obsidian ships. Typed here: a type check that cannot resolve Moment.js's own
+ * types (Obsidian's community review) would otherwise read the call as `any`.
+ */
+function formatNow(format: string): string {
+	return (moment as unknown as Now)().format(format);
+}
+
 /**
  * Creates a song note in the song folder, named `Artist - Title`, with its properties and a
  * block holding `body`, then opens it.
@@ -52,9 +64,7 @@ export async function createSongNote(
 	body: string,
 ): Promise<TFile> {
 	const marker = { name: settings.markerProperty, value: settings.markerValue };
-	const properties = songProperties(values, marker, templateProperties(app, settings), (format) =>
-		moment().format(format),
-	);
+	const properties = songProperties(values, marker, templateProperties(app, settings), formatNow);
 	const artist = typeof values.artist === 'string' ? values.artist : null;
 
 	const folder = await songFolder(app, settings);
