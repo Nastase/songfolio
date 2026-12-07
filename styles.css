@@ -379,7 +379,7 @@
 	color: var(--text-error);
 }
 
-.songfolio-section-title:has(> .songfolio-strum-tag:first-child) .songfolio-strum-tag,
+.songfolio-section-title > .songfolio-strum-tag:first-child,
 .songfolio-strum-change .songfolio-strum-tag {
 	margin-left: 0;
 }
