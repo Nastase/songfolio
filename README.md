@@ -311,6 +311,13 @@ files in your vault.
 - Source-mode highlighting relies on an undocumented Obsidian feature (CodeMirror 5 modes). If a
   future Obsidian drops it, songs show as plain text in source mode, and nothing else changes.
 
+## Feedback
+
+Questions and ideas are welcome in the
+[forum thread](https://forum.obsidian.md/t/songfolio-guitar-songs-with-chords-strumming-patterns-and-tabs-from-one-code-block/122623).
+For a bug, or a chord sheet that does not come out right, open a
+[GitHub issue](https://github.com/Nastase/songfolio/issues).
+
 ## Development
 
 ```bash

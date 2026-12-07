@@ -973,7 +973,11 @@ https://docs.obsidian.md/community-directory/submission-requirements-for-plugins
         alphaTab's inline styles, the footer and the print rows); `:has` on Obsidian's own
         elements (the print title and the live preview block, narrow selectors). `1.1.1`
         published 2026-12-07; "Check for new releases" on the review page runs it again)
-- [ ] ➕ Optional: announce on the forum ("Share & showcase") and Discord `#updates`
+- [x] ➕ Optional: announce on the forum ("Share & showcase") and Discord `#updates` (forum
+      thread posted 2026-12-07 in Share & showcase → Plugins, linked from the README's new
+      Feedback section:
+      https://forum.obsidian.md/t/songfolio-guitar-songs-with-chords-strumming-patterns-and-tabs-from-one-code-block/122623.
+      Discord skipped: not a channel you follow, so feedback goes to the thread and GitHub issues)
 
 ---
 
