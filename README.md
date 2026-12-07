@@ -4,8 +4,7 @@ Write a guitar song once and play it from Obsidian: chords over lyrics, sections
 patterns, chord diagrams and tablature, all from one `songsheet` code block, with a header built
 from the note's properties and a clean PDF for your binder.
 
-<!-- SCREENSHOT: a song on screen, light theme: header with chord diagrams and a strumming
-     pattern, a verse with chords over lyrics, a tab (docs/images/song.png) -->
+![Amazing Grace in Songfolio: the header with chord diagrams and a waltz strumming pattern, an ASCII tab intro, and a verse with chords over lyrics](docs/images/song.png)
 
 - **Chords over lyrics** that stay aligned, from plain chord sheets you already have.
 - **Strumming patterns** drawn as arrows, checked against the time signature.
@@ -18,7 +17,7 @@ from the note's properties and a clean PDF for your binder.
 
 Works on desktop and mobile; PDF export needs the desktop app.
 
-<!-- SCREENSHOT: a printed page from Export to PDF (docs/images/print.png) -->
+![The first page of Amazing Grace exported to PDF on A4, in the light print style](docs/images/print.png)
 
 ## Installing
 

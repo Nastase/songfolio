@@ -945,8 +945,10 @@ https://docs.obsidian.md/community-directory/submission-requirements-for-plugins
 
 ### Release and submission (after the Phase 7 gate)
 
-- [ ] ➕ Screenshots made and the README placeholders replaced (images in the repo, linked
-      relatively: the directory resolves them)
+- [x] ➕ Screenshots made and the README placeholders replaced (images in the repo, linked
+      relatively: the directory resolves them) (`docs/images/song.png`: Amazing Grace in reading
+      view, light theme, header to Verse 1; `docs/images/print.png`: page 1 of its A4 export.
+      Made from a copy of the song without the dev note's text; a tablet shot can be added later)
 - [ ] ➕ Tag `1.1.0` (the Phase 7 task): `npm version minor` writes `versions.json`
       (`"1.1.0": "1.10.0"`); check the draft release's 3 files and attestation, then publish it
 - [ ] Recheck the community store for a "Songfolio" name clash (on the day)
