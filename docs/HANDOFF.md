@@ -759,9 +759,11 @@ Checked on desktop with the Obsidian CLI; the tablet check is part of the exit c
       Fair" got `duration: 1:30`; its ASCII boxes and the "Print layout" riff convert)
 - [x] ➕ README: transpose and capo commands, autocomplete, autoscroll (also highlighting, the
       ASCII conversion and the `duration` property)
-- [ ] Exit check: 5 of your songs, desktop and tablet, about 2 weeks, no blocking issue
+- [x] Exit check: 5 of your songs, desktop and tablet, about 2 weeks, no blocking issue
+      (confirmed by hand on 2026-12-07; the two issues found, the view moving on transpose and
+      `%shape` autocomplete in lowercase, were fixed on 2026-12-04)
 - [ ] ➕ Tag `1.1.0` with the release workflow
-- [ ] **Gate: v1 stable in use**
+- [x] **Gate: v1 stable in use**
 
 ---
 
@@ -951,7 +953,9 @@ https://docs.obsidian.md/community-directory/submission-requirements-for-plugins
       Made from a copy of the song without the dev note's text; a tablet shot can be added later)
 - [ ] ➕ Tag `1.1.0` (the Phase 7 task): `npm version minor` writes `versions.json`
       (`"1.1.0": "1.10.0"`); check the draft release's 3 files and attestation, then publish it
-- [ ] Recheck the community store for a "Songfolio" name clash (on the day)
+- [x] Recheck the community store for a "Songfolio" name clash (on the day) (2026-12-07: none
+      among the 11,346 plugins of `community-plugins.json`, mirror updated that day; recheck if
+      the submission is on a later day)
 - [ ] Community store submission at community.obsidian.md (`manifest.json` on `main` says
       `1.1.0`)
   - [ ] ➕ Errors from the automated review fixed in `1.1.x` releases
