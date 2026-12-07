@@ -971,7 +971,8 @@ https://docs.obsidian.md/community-directory/submission-requirements-for-plugins
         `:first-child` selector). Warnings kept, with reasons: `break-inside` / `break-after`
         flagged as "multicolumn" (page breaks in print, supported); `!important` (overrides
         alphaTab's inline styles, the footer and the print rows); `:has` on Obsidian's own
-        elements (the print title and the live preview block, narrow selectors))
+        elements (the print title and the live preview block, narrow selectors). `1.1.1`
+        published 2026-12-07; "Check for new releases" on the review page runs it again)
 - [ ] ➕ Optional: announce on the forum ("Share & showcase") and Discord `#updates`
 
 ---
