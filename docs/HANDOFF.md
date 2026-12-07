@@ -762,7 +762,7 @@ Checked on desktop with the Obsidian CLI; the tablet check is part of the exit c
 - [x] Exit check: 5 of your songs, desktop and tablet, about 2 weeks, no blocking issue
       (confirmed by hand on 2026-12-07; the two issues found, the view moving on transpose and
       `%shape` autocomplete in lowercase, were fixed on 2026-12-04)
-- [ ] ➕ Tag `1.1.0` with the release workflow
+- [x] ➕ Tag `1.1.0` with the release workflow (published 2026-12-07, see Phase 8)
 - [x] **Gate: v1 stable in use**
 
 ---
@@ -951,8 +951,11 @@ https://docs.obsidian.md/community-directory/submission-requirements-for-plugins
       relatively: the directory resolves them) (`docs/images/song.png`: Amazing Grace in reading
       view, light theme, header to Verse 1; `docs/images/print.png`: page 1 of its A4 export.
       Made from a copy of the song without the dev note's text; a tablet shot can be added later)
-- [ ] ➕ Tag `1.1.0` (the Phase 7 task): `npm version minor` writes `versions.json`
+- [x] ➕ Tag `1.1.0` (the Phase 7 task): `npm version minor` writes `versions.json`
       (`"1.1.0": "1.10.0"`); check the draft release's 3 files and attestation, then publish it
+      (published 2026-12-07 with release notes. Checked: `main.js`, `manifest.json`, `styles.css`;
+      `main.js` and `styles.css` attested and verified, `manifest.json` the tag's own; version
+      1.1.0, minAppVersion 1.10.0, the three licence notices at the end of `main.js`)
 - [x] Recheck the community store for a "Songfolio" name clash (on the day) (2026-12-07: none
       among the 11,346 plugins of `community-plugins.json`, mirror updated that day; recheck if
       the submission is on a later day)
