@@ -299,7 +299,9 @@ Songfolio works offline and makes no network requests. The chord library and the
 are inside the plugin, and nothing is sent anywhere. It changes only what you ask it to: a
 song's block and properties (transpose, capo, a fingering you pick, a converted tab), the notes
 its commands create, and the type of a song property that has none yet. **Import song from
-clipboard** reads the clipboard only when you run it.
+clipboard** reads the clipboard only when you run it. On Obsidian before 1.13, the "Song template"
+setting lists your notes' paths while you type, to suggest one; nothing else reads the list of
+files in your vault.
 
 ## Limits
 
