@@ -1,7 +1,7 @@
 import { readdirSync, readFileSync } from 'node:fs';
 import * as alphaTab from '@coderline/alphatab';
 import { describe, expect, it } from 'vitest';
-import { GUITAR, UKULELE } from '../src/model/instrument';
+import { GUITAR, UKULELE, resolveInstrument } from '../src/model/instrument';
 import type { TabBlock } from '../src/model/song';
 import { parseSong } from '../src/parser';
 import { checkTabTime, parseMeter } from '../src/parser/tab';
@@ -144,7 +144,7 @@ describe('alphaTex for a tab block', () => {
 		expect(lines).toEqual([4, 4]);
 	});
 
-	it('reads every %tab in the fixtures and dev-vault songs without errors', () => {
+	it('reads every %tab in the fixtures and dev-vault songs without errors, on their instrument', () => {
 		const songs = [
 			...readdirSync(new URL('./fixtures/', import.meta.url))
 				.filter((name) => name.endsWith('.songsheet'))
@@ -153,17 +153,23 @@ describe('alphaTex for a tab block', () => {
 				.filter((name) => name.endsWith('.md') && name !== 'Syntax errors.md')
 				.map((name) => new URL(`../dev-vault/Songs/${encodeURIComponent(name)}`, import.meta.url)),
 		];
+		/** A property of a dev-vault note, read from its frontmatter line. */
+		const property = (text: string, name: string) =>
+			new RegExp(`^${name}: *(.+)$`, 'm').exec(text.split(/^---$/m)[1] ?? '')?.[1] ?? null;
 		const tabs = songs.flatMap((url) => {
 			const text = readFileSync(url, 'utf8');
 			const block = /```songsheet\n([\s\S]*?)```/.exec(text)?.[1] ?? text;
+			const { instrument } = resolveInstrument(property(text, 'instrument'), GUITAR.id);
+			const tuning = parseTuning(property(text, 'tuning'), instrument);
 			return parseSong(block)
 				.sections.flatMap((section) => section.items)
 				.filter((item): item is TabBlock => item.kind === 'tab')
-				.map((tab) => ({ url: url.pathname, tab }));
+				.map((tab) => ({ url: url.pathname, tab, instrument, tuning }));
 		});
 		expect(tabs.length).toBeGreaterThan(0);
-		for (const { url, tab } of tabs) {
-			const messages = load(buildTex(tab.beats, standard, null, GUITAR).tex).diagnostics.map((d) => d.message);
+		expect(tabs.some((tab) => tab.instrument === UKULELE)).toBe(true);
+		for (const { url, tab, instrument, tuning } of tabs) {
+			const messages = load(buildTex(tab.beats, tuning, null, instrument).tex).diagnostics.map((d) => d.message);
 			expect(messages, `${url}, %tab on line ${tab.line}`).toEqual([]);
 		}
 	});
