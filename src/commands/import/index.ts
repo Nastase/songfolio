@@ -1,6 +1,7 @@
 import { Notice, type Editor } from 'obsidian';
-import { GUITAR, type Instrument } from '../../model/instrument';
+import { resolveInstrument } from '../../model/instrument';
 import type SongfolioPlugin from '../../main';
+import { readProperty } from '../frontmatter';
 import { createSongNote } from '../note';
 import { blockAt, findSongBlocks } from '../songBlocks';
 import { convertAsciiAt } from './asciiToTex';
@@ -25,18 +26,22 @@ export function registerImportCommand(plugin: SongfolioPlugin): void {
 	});
 }
 
-/** "Convert ASCII tab to %tab" (R16): the ASCII tab at the cursor gets a `%tab` block below it. */
+/**
+ * "Convert ASCII tab to %tab" (R16): the ASCII tab at the cursor gets a `%tab` block below it,
+ * with one line per string of the note's instrument.
+ */
 export function registerConvertTabCommand(plugin: SongfolioPlugin): void {
 	plugin.addCommand({
 		id: 'convert-ascii-tab',
 		name: 'Convert ASCII tab to %tab',
-		editorCallback: (editor) => convertTabAtCursor(editor, plugin.settings.blockName, GUITAR),
+		editorCallback: (editor) => convertTabAtCursor(editor, plugin.settings.blockName, plugin.settings.defaultInstrument),
 	});
 }
 
-function convertTabAtCursor(editor: Editor, blockName: string, instrument: Instrument): void {
+function convertTabAtCursor(editor: Editor, blockName: string, defaultInstrument: string): void {
 	const cursor = editor.getCursor().line;
 	const lines = editor.getValue().split('\n');
+	const { instrument } = resolveInstrument(readProperty(lines, 'instrument'), defaultInstrument);
 	const block = blockAt(findSongBlocks(lines, blockName), cursor);
 	const insertion =
 		block && cursor > block.start && cursor < block.end
@@ -48,7 +53,7 @@ function convertTabAtCursor(editor: Editor, blockName: string, instrument: Instr
 	}
 	const { converted } = insertion;
 	if (converted.lines.length === 0) {
-		new Notice(`No tab with ${instrument.strings} strings was found to convert.`);
+		new Notice(`No ${instrument.name.toLowerCase()} tab, with ${instrument.strings} strings, was found to convert.`);
 		return;
 	}
 

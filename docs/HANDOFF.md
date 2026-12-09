@@ -1186,8 +1186,9 @@ Guitar ukulele songs import needing only small fixes; 4-string ASCII tab convert
       not counting "baritone", "bass" or "tenor" before it unless that makes another name of the
       same instrument. The dropdown follows the paste until you pick one. Octaves are kept, so
       `Low G` is written `G3 C4 E4 A4`; until now the importer dropped them)
-- [ ] ASCII → `%tab`: string count from the song's instrument; the notices no longer say
-      "6 strings" (R22)
+- [x] ASCII → `%tab`: string count from the song's instrument; the notices no longer say
+      "6 strings" (R22) (2026-12-09: the command reads the note's `instrument`, as transpose does;
+      "No ukulele tab, with 4 strings, was found to convert.")
 - [ ] Starter `Songs.base`: an `instrument` column and a "By instrument" view (new bases only)
       (R22)
 - [ ] "Song property" default value `song` instead of `guitar_song` (`DEFAULT_SETTINGS` in

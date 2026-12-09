@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { GUITAR } from '../src/model/instrument';
+import { GUITAR, UKULELE } from '../src/model/instrument';
 import { asciiToTex, convertAsciiAt, RHYTHM_COMMENT } from '../src/commands/import/asciiToTex';
 
 /** The beats line of a conversion, without the comment and the :8. */
@@ -115,5 +115,21 @@ describe('converting the ASCII tab at a line of a block', () => {
 	it('converts raw tab lines too', () => {
 		const insertion = convertAsciiAt(['[Riff]', ...tab, 'C'].join('\n'), 2, GUITAR);
 		expect(insertion?.after).toBe(6);
+	});
+});
+
+describe('ukulele ASCII tab', () => {
+	const tab = ['A|-----0---3---|', 'E|---0---------|', 'C|-0-----------|', 'G|-------------|'];
+
+	it('reads 4 strings, A on top as string 1', () => {
+		const result = asciiToTex(tab, UKULELE);
+		expect(result.lines[1]).toBe(':8 0.3 0.2 0.1 3.1');
+		expect(result.wrongStringCount).toBe(0);
+	});
+
+	it('leaves out a 6-string tab, and a guitar song leaves out a 4-string one', () => {
+		const guitarTab = ['e|-0-|', 'B|---|', 'G|---|', 'D|---|', 'A|---|', 'E|---|'];
+		expect(asciiToTex(guitarTab, UKULELE)).toMatchObject({ lines: [], wrongStringCount: 1 });
+		expect(asciiToTex(tab, GUITAR)).toMatchObject({ lines: [], wrongStringCount: 1 });
 	});
 });
