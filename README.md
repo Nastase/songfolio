@@ -213,11 +213,15 @@ type, change it in the Properties view: click its icon and pick the type.
 ## Importing a song
 
 Copy the whole song from the site, from the title to the last line, then run **Import song from
-clipboard**. The dialog shows the pasted text, the title and artist it found (change them if they
-are wrong) and what it read: key, capo, tuning, sections, tabs. When the clipboard cannot be read,
-as can happen on Android, paste into the box.
+clipboard**. The dialog shows the pasted text, the title, artist and instrument it found (change
+them if they are wrong) and what it read: key, capo, tuning, sections, tabs. When the clipboard
+cannot be read, as can happen on Android, paste into the box.
 
 - Title, artist, key, capo, tuning, tempo and difficulty are read when the page shows them.
+- The instrument is the one the paste names: an Ultimate Guitar "Ukulele Chords" page, a tuning
+  only one instrument has (`G C E A`), or the instrument's name above the song. Otherwise it is
+  the default instrument. The tuning is read for that instrument, so `Low G` becomes
+  `G3 C4 E4 A4`.
 - Sections are kept as written; a label alone on a line, such as `Chorus:`, becomes a section.
 - Pasted ASCII tab goes into `%ascii` boxes, one per system, with the chord or label line just
   above it, so the chords stay over their columns.

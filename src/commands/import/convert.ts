@@ -5,7 +5,7 @@
  */
 
 import { isChordLine, isChordSymbol, TAB_SIZE } from '../../parser';
-import { GUITAR } from '../../model/instrument';
+import { GUITAR, INSTRUMENTS, nameKey, type Instrument } from '../../model/instrument';
 import { parseTuning } from '../../parser/tuning';
 import { findTabSystems, isTabLine } from './asciiTab';
 
@@ -17,17 +17,33 @@ export interface ImportedSong {
 	tuning: string | null;
 	tempo: number | null;
 	difficulty: string | null;
+	/** The instrument the paste names, by its title, tuning or words; null when it names none. */
+	named: Instrument | null;
+	/** The instrument the song is for, and the tuning was read for. */
+	instrument: Instrument;
 	/** Text of the songsheet block. */
 	body: string;
 }
 
-type Meta = Omit<ImportedSong, 'body'>;
+type Meta = Omit<ImportedSong, 'body' | 'named' | 'instrument'>;
+
+export interface ImportOptions {
+	/** The instrument of a paste that names none: the default instrument. */
+	instrument?: Instrument;
+	/** True when `instrument` was chosen, so it is used whatever the paste names. */
+	chosen?: boolean;
+}
 
 /** Reads a pasted song. */
-export function importSong(text: string): ImportedSong {
+export function importSong(text: string, options: ImportOptions = {}): ImportedSong {
 	const lines = cleanLines(text);
 	const meta: Meta = { title: null, artist: null, key: null, capo: null, tuning: null, tempo: null, difficulty: null };
-	const { kept, start } = readPreamble(lines, meta);
+	const { kept, start, titleLine, kind } = readPreamble(lines, meta);
+
+	const named = namedInstrument(kind, meta.tuning, lines.slice(0, start).filter((_, index) => index !== titleLine));
+	const fallback = options.instrument ?? GUITAR;
+	const instrument = options.chosen ? fallback : (named ?? fallback);
+	if (meta.tuning !== null) meta.tuning = readTuning(meta.tuning, instrument);
 
 	let body = [...kept, ...lines.slice(start)];
 	body = splitHeaderChords(body);
@@ -35,7 +51,7 @@ export function importSong(text: string): ImportedSong {
 	body = escapeDirectives(body);
 	body = wrapTabs(body);
 	body = collapseBlanks(body);
-	return { ...meta, body: body.length > 0 ? `${body.join('\n')}\n` : '' };
+	return { ...meta, named, instrument, body: body.length > 0 ? `${body.join('\n')}\n` : '' };
 }
 
 // --- Cleaning -------------------------------------------------------------------------------
@@ -78,19 +94,33 @@ const CHROME = [
 	/^\s*Author\b/i,
 ];
 
-/** `Wonderwall Chords by Oasis`, `Official Wonderwall Chords by Oasis`, `Song Tab by Artist`. */
+/**
+ * `Wonderwall Chords by Oasis`, `Official Wonderwall Chords by Oasis`, `Song Tab by Artist`,
+ * `Song Ukulele Chords by Artist`: the title, the kind of page and the artist.
+ */
 const UG_TITLE =
-	/^\s*(?:Official\s+)?(.+?)\s+(?:Chords|Tabs?|Bass Tabs?|Ukulele Chords|Guitar Pro|Power Tab)\s+by\s+(.+?)\s*$/i;
+	/^\s*(?:Official\s+)?(.+?)\s+((?:Ukulele\s+|Uke\s+)?(?:Chords|Tabs?)|Ukulele|Bass Tabs?|Guitar Pro|Power Tab)\s+by\s+(.+?)\s*$/i;
 /** Cifra Club's title and artist, run together when copied: `Last KissPearl Jam`. */
 const RUN_TOGETHER = /^(.*?[a-zß-ÿ0-9.!?'")\]])([A-ZÀ-Þ].*)$/;
 
+interface Preamble {
+	kept: string[];
+	/** Where the song starts. */
+	start: number;
+	/** The line the title was read from, or -1. */
+	titleLine: number;
+	/** The kind of an Ultimate Guitar page, from its title: `Chords`, `Ukulele Chords`. */
+	kind: string | null;
+}
+
 /**
  * Reads the lines before the song: the title, the facts and page text are taken out, anything
- * else is kept. Returns the kept lines and where the song starts.
+ * else is kept. The tuning is kept as written, to be read once the instrument is known.
  */
-function readPreamble(lines: readonly string[], meta: Meta): { kept: string[]; start: number } {
+function readPreamble(lines: readonly string[], meta: Meta): Preamble {
 	const kept: string[] = [];
-	let titleSeen = false;
+	let titleLine = -1;
+	let kind: string | null = null;
 	let index = 0;
 	for (; index < lines.length; index++) {
 		const line = lines[index] ?? '';
@@ -98,31 +128,33 @@ function readPreamble(lines: readonly string[], meta: Meta): { kept: string[]; s
 		if (readFacts(line, meta)) continue;
 		if (CHROME.some((pattern) => pattern.test(line))) continue;
 		if (isSongLine(line)) break;
-		if (!titleSeen) {
-			titleSeen = true;
-			readTitle(line, meta);
+		if (titleLine < 0) {
+			titleLine = index;
+			kind = readTitle(line, meta);
 			continue;
 		}
 		kept.push(line);
 	}
-	return { kept, start: index };
+	return { kept, start: index, titleLine, kind };
 }
 
 function isSongLine(line: string): boolean {
 	return HEADER.test(line) || sectionLabel(line) !== null || isTabLine(line) || isChordLine(line);
 }
 
-function readTitle(line: string, meta: Meta): void {
+/** Reads the title and artist; returns the kind of an Ultimate Guitar page. */
+function readTitle(line: string, meta: Meta): string | null {
 	const text = line.replace(/\s*\(ver\.?\s*\d+\)/i, '').trim();
 	const ug = UG_TITLE.exec(text);
 	if (ug) {
 		meta.title = ug[1]?.trim() || null;
-		meta.artist = ug[2]?.trim() || null;
-		return;
+		meta.artist = ug[3]?.trim() || null;
+		return ug[2] ?? null;
 	}
 	const joined = RUN_TOGETHER.exec(text);
 	meta.title = (joined ? joined[1] : text)?.trim() || null;
 	meta.artist = joined?.[2]?.trim() || null;
+	return null;
 }
 
 /** Reads the facts on a line, which may hold several: `Tuning: E A D G B EKey: F#mCapo: 2nd fret`. */
@@ -155,7 +187,7 @@ function readFact(label: string, value: string, meta: Meta): void {
 		case 'tuning':
 		case 'afinação':
 		case 'afinacao':
-			meta.tuning = readTuning(value);
+			meta.tuning = value;
 			break;
 		case 'difficulty':
 			meta.difficulty = readDifficulty(value);
@@ -178,11 +210,74 @@ const PORTUGUESE_TUNINGS: Record<string, string> = {
 	normal: 'standard',
 };
 
-/** A tuning as spaced notes, low to high, when it can be read; otherwise as written. */
-function readTuning(value: string): string {
-	const named = PORTUGUESE_TUNINGS[value.toLowerCase()] ?? value;
-	const tuning = parseTuning(named, GUITAR);
-	return tuning.valid ? tuning.notes.join(' ') : value;
+/**
+ * A tuning as spaced notes, in string order, when it can be read; otherwise as written. Octaves
+ * are kept when it has them, as low G does: `G3 C4 E4 A4`.
+ */
+function readTuning(value: string, instrument: Instrument): string {
+	const tuning = parseTuning(englishTuning(value), instrument);
+	if (!tuning.valid) return value;
+	const { notes, midi } = tuning;
+	return notes.map((note, index) => (midi ? `${note}${octaveOf(note, midi[index] ?? 0)}` : note)).join(' ');
+}
+
+/** The octave a note is written with, from its MIDI number: `Cb4` is 59, so the flat counts. */
+function octaveOf(note: string, midi: number): number {
+	const accidental = note.endsWith('#') ? 1 : note.endsWith('b') ? -1 : 0;
+	return Math.floor((midi - accidental) / 12) - 1;
+}
+
+function englishTuning(value: string): string {
+	return PORTUGUESE_TUNINGS[value.toLowerCase()] ?? value;
+}
+
+// --- Instrument --------------------------------------------------------------------------------
+
+/**
+ * Words before an instrument's name that make it another instrument: a baritone ukulele, a bass
+ * or tenor guitar. A name that holds the word (`tenor ukulele`) still counts.
+ */
+const OTHER_INSTRUMENT = new Set(['baritone', 'bass', 'tenor', 'portuguese', 'steel', 'lap']);
+
+/**
+ * The instrument a paste names: by the kind of an Ultimate Guitar page (`Ukulele Chords`), else
+ * by a tuning that reads on one instrument only (`G C E A`), else by the one instrument whose
+ * name is a word of the lines before the song. Null when none or several are named.
+ */
+function namedInstrument(kind: string | null, tuning: string | null, preamble: readonly string[]): Instrument | null {
+	if (kind !== null) {
+		const found = instrumentsIn(kind);
+		if (found.length === 1) return found[0] ?? null;
+	}
+	if (tuning !== null) {
+		const value = englishTuning(tuning);
+		const fits = INSTRUMENTS.filter((instrument) => parseTuning(value, instrument).valid);
+		if (fits.length === 1) return fits[0] ?? null;
+	}
+	const found = [...new Set(preamble.flatMap(instrumentsIn))];
+	return found.length === 1 ? (found[0] ?? null) : null;
+}
+
+/** The instruments named in a text, by their ids and other names, as whole words. */
+function instrumentsIn(text: string): Instrument[] {
+	const words = nameKey(text.replace(/[^\p{L}\p{N}]+/gu, ' ')).split(' ');
+	const found = new Set<Instrument>();
+	for (const instrument of INSTRUMENTS) {
+		for (const name of [instrument.id, ...instrument.aliases]) {
+			const parts = name.split(' ');
+			for (let at = 0; at + parts.length <= words.length; at++) {
+				if (parts.some((part, offset) => words[at + offset] !== part)) continue;
+				const before = words[at - 1];
+				if (before !== undefined && OTHER_INSTRUMENT.has(before) && !isName(`${before} ${name}`)) continue;
+				found.add(instrument);
+			}
+		}
+	}
+	return [...found];
+}
+
+function isName(name: string): boolean {
+	return INSTRUMENTS.some((instrument) => instrument.id === name || instrument.aliases.includes(name));
 }
 
 function readDifficulty(value: string): string {

@@ -1179,8 +1179,13 @@ Guitar ukulele songs import needing only small fixes; 4-string ASCII tab convert
       standard (defaults in `songNote.ts` per instrument) (R22) (2026-12-09: the instrument is the
       one chosen, the template's, or the setting; a template tuning that does not read on it is
       left out, so a 1.1 template with `tuning: E A D G B E` still makes a working ukulele song)
-- [ ] Importer: an instrument choice in the import modal (the setting by default); "ukulele" or
+- [x] Importer: an instrument choice in the import modal (the setting by default); "ukulele" or
       "uke" in the pasted header picks ukulele; the tuning is read against that instrument (R22)
+      (2026-12-09: the paste names its instrument by the Ultimate Guitar page kind, else a tuning
+      that reads on one instrument only, else one instrument's name as a word above the song,
+      not counting "baritone", "bass" or "tenor" before it unless that makes another name of the
+      same instrument. The dropdown follows the paste until you pick one. Octaves are kept, so
+      `Low G` is written `G3 C4 E4 A4`; until now the importer dropped them)
 - [ ] ASCII → `%tab`: string count from the song's instrument; the notices no longer say
       "6 strings" (R22)
 - [ ] Starter `Songs.base`: an `instrument` column and a "By instrument" view (new bases only)

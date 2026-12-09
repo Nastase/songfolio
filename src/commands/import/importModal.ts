@@ -1,12 +1,22 @@
-import { debounce, Modal, Setting, type App, type ButtonComponent, type TextComponent } from 'obsidian';
-import { GUITAR } from '../../model/instrument';
+import {
+	debounce,
+	Modal,
+	Setting,
+	type App,
+	type ButtonComponent,
+	type DropdownComponent,
+	type TextComponent,
+} from 'obsidian';
+import { instrumentById } from '../../model/instrument';
+import { INSTRUMENT_NAMES } from '../../settings/values';
 import { parseSong } from '../../parser';
 import { checkShapes } from '../../parser/shape';
 import { importSong, type ImportedSong } from './convert';
 
 /**
  * "Import song from clipboard" (R11): a paste box filled from the clipboard, the title and artist
- * found (editable), and a summary of what will be imported, updated as the text changes.
+ * found (editable), the instrument (the one the paste names, else the default instrument), and a
+ * summary of what will be imported, updated as the text changes.
  * The clipboard cannot always be read (on Android it may be refused), so the box can be pasted
  * into by hand.
  */
@@ -17,15 +27,20 @@ export class ImportModal extends Modal {
 	/** Fields you typed in keep your text when the paste changes. */
 	private titleEdited = false;
 	private artistEdited = false;
+	/** The instrument picked in the dropdown; until then it follows the paste. */
+	private chosenInstrument: string | null = null;
 
 	private paste!: HTMLTextAreaElement;
 	private titleField!: TextComponent;
 	private artistField!: TextComponent;
+	private instrumentField!: DropdownComponent;
 	private summaryEl!: HTMLElement;
 	private button: ButtonComponent | null = null;
 
+	/** `defaultInstrument` is the instrument of a paste that names none. */
 	constructor(
 		app: App,
+		private readonly defaultInstrument: string,
 		private readonly onSubmit: (song: ImportedSong, title: string, artist: string | null) => void,
 	) {
 		super(app);
@@ -62,6 +77,16 @@ export class ImportModal extends Modal {
 				this.artistEdited = true;
 			});
 		});
+		new Setting(contentEl).setName('Instrument').addDropdown((dropdown) => {
+			this.instrumentField = dropdown;
+			dropdown
+				.addOptions(INSTRUMENT_NAMES)
+				.setValue(this.defaultInstrument)
+				.onChange((value) => {
+					this.chosenInstrument = value;
+					this.update();
+				});
+		});
 
 		this.summaryEl = contentEl.createDiv({ cls: 'songfolio-import-summary' });
 		new Setting(contentEl).addButton((button) => {
@@ -95,7 +120,10 @@ export class ImportModal extends Modal {
 
 	private update(): void {
 		const text = this.paste.value;
-		this.song = text.trim() === '' ? null : importSong(text);
+		const chosen = this.chosenInstrument;
+		const instrument = instrumentById(chosen ?? this.defaultInstrument);
+		this.song = text.trim() === '' ? null : importSong(text, { instrument, chosen: chosen !== null });
+		if (chosen === null) this.instrumentField.setValue((this.song?.instrument ?? instrument).id);
 		if (!this.titleEdited) {
 			this.title = this.song?.title ?? '';
 			this.titleField.setValue(this.title);
@@ -113,7 +141,7 @@ export class ImportModal extends Modal {
 		const song = this.song;
 		if (!song) return;
 		const parsed = parseSong(song.body);
-		const errors = parsed.errors.length + checkShapes(parsed, GUITAR).length;
+		const errors = parsed.errors.length + checkShapes(parsed, song.instrument).length;
 		const items = parsed.sections.flatMap((section) => section.items);
 		const named = parsed.sections.filter((section) => section.name !== null).length;
 		const tabs = items.filter((item) => item.kind === 'ascii').length;

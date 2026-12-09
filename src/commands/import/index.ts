@@ -13,9 +13,9 @@ export function registerImportCommand(plugin: SongfolioPlugin): void {
 		id: 'import-song-from-clipboard',
 		name: 'Import song from clipboard',
 		callback: () => {
-			new ImportModal(app, (song, title, artist) => {
+			new ImportModal(app, plugin.settings.defaultInstrument, (song, title, artist) => {
 				const { key, capo, tuning, tempo, difficulty, body } = song;
-				const values = { title, artist, key, capo, tuning, tempo, difficulty };
+				const values = { title, artist, instrument: song.instrument.id, key, capo, tuning, tempo, difficulty };
 				createSongNote(app, plugin.settings, values, body).catch((error: unknown) => {
 					console.error('Songfolio: could not import the song', error);
 					new Notice(`Could not import the song: ${error instanceof Error ? error.message : String(error)}`);

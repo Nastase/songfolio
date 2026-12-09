@@ -2,6 +2,7 @@ import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { findTabSystems, isTabLine } from '../src/commands/import/asciiTab';
 import { importSong } from '../src/commands/import/convert';
+import { GUITAR, UKULELE } from '../src/model/instrument';
 import { parseSong } from '../src/parser';
 
 const fixtureDir = new URL('./fixtures/ug/', import.meta.url);
@@ -55,6 +56,71 @@ describe('synthetic pastes', () => {
 		expect(song.body).toBe(read(fixtureDir, 'cifra-club.songsheet'));
 		expect(parseSong(song.body).errors).toEqual([]);
 		expectWordsKept(input, song.body);
+	});
+});
+
+describe('instrument', () => {
+	const paste = (...lines: string[]) => [...lines, '[Verse]', 'C', 'la'].join('\n');
+	const named = (text: string) => importSong(text).named?.id ?? null;
+
+	it('reads a self-written Ultimate Guitar ukulele paste', () => {
+		const input = read(fixtureDir, 'ukulele.txt');
+		const song = importSong(input);
+		expect(song).toMatchObject({
+			title: 'My Bonnie Lies over the Ocean',
+			artist: 'Traditional',
+			key: 'C',
+			tuning: 'G C E A',
+			named: UKULELE,
+			instrument: UKULELE,
+		});
+		expect(song.body).toBe(read(fixtureDir, 'ukulele.songsheet'));
+		expect(parseSong(song.body).errors).toEqual([]);
+		expectWordsKept(input, song.body);
+	});
+
+	it('is named by the kind of an Ultimate Guitar page', () => {
+		expect(named(paste('Song Ukulele Chords by Band'))).toBe('ukulele');
+		expect(named(paste('Song Ukulele by Band'))).toBe('ukulele');
+		expect(named(paste('Guitar Man Ukulele Chords by Band'))).toBe('ukulele');
+		expect(named(paste('Song Chords by Band'))).toBeNull();
+		expect(named(paste('Song Bass Tabs by Band'))).toBeNull();
+	});
+
+	it('is named by a tuning that reads on one instrument only', () => {
+		expect(named(paste('Song Chords by Band', 'Tuning: G C E A'))).toBe('ukulele');
+		expect(named(paste('Song Chords by Band', 'Tuning: G3 C4 E4 A4'))).toBe('ukulele');
+		expect(named(paste('Song Chords by Band', 'Tuning: E A D G B E'))).toBe('guitar');
+		expect(named(paste('Song Chords by Band', 'Tuning: Standard'))).toBeNull();
+	});
+
+	it('is named by a word before the song, unless another instrument is meant', () => {
+		expect(named(paste('Song', 'Played on uke, capo off'))).toBe('ukulele');
+		expect(named(paste('Song', 'Arranjo para violão'))).toBe('guitar');
+		expect(named(paste('Song', 'Tenor ukulele'))).toBe('ukulele');
+		expect(named(paste('Song', 'Baritone ukulele'))).toBeNull();
+		expect(named(paste('Song', 'Bass guitar'))).toBeNull();
+		expect(named(paste('Song', 'Ukulele or guitar'))).toBeNull();
+	});
+
+	it('is not named by the title of a song', () => {
+		expect(named(paste('My Ukulele'))).toBeNull();
+	});
+
+	it('reads the tuning for the instrument named, else the default, keeping octaves', () => {
+		const uke = paste('Song Ukulele Chords by Band', 'Tuning: Low G');
+		expect(importSong(uke).tuning).toBe('G3 C4 E4 A4');
+		expect(importSong(paste('Song Ukulele Chords by Band', 'Tuning: g3c4e4a4')).tuning).toBe('G3 C4 E4 A4');
+		expect(importSong(paste('Song Ukulele Chords by Band', 'Tuning: Standard')).tuning).toBe('G C E A');
+		const plain = paste('Song Chords by Band', 'Tuning: Standard');
+		expect(importSong(plain, { instrument: UKULELE })).toMatchObject({ instrument: UKULELE, tuning: 'G C E A' });
+		expect(importSong(plain)).toMatchObject({ instrument: GUITAR, tuning: 'E A D G B E' });
+		expect(importSong(paste('Song Chords by Band', 'Tuning: E2 A2 D3 G3 B3 Cb4')).tuning).toBe('E2 A2 D3 G3 B3 Cb4');
+	});
+
+	it('keeps an instrument that was chosen', () => {
+		const song = importSong(paste('Song Ukulele Chords by Band', 'Tuning: G C E A'), { instrument: GUITAR, chosen: true });
+		expect(song).toMatchObject({ named: UKULELE, instrument: GUITAR, tuning: 'G C E A' });
 	});
 });
 
