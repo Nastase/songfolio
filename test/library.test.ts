@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { GUITAR } from '../src/model/instrument';
+import { GUITAR, INSTRUMENTS, UKULELE } from '../src/model/instrument';
 import { libraryEntries, libraryFingerings } from '../src/render/header/library';
 
 /** The first fingering's frets, as written in a `%shape` line. */
@@ -7,15 +7,16 @@ const first = (symbol: string) =>
 	libraryFingerings(symbol, GUITAR)[0]?.frets.map((fret) => (fret === null ? 'x' : String(fret))).join(' ');
 
 describe('library entries', () => {
-	it('reads every chord of the library', () => {
-		const unread = libraryEntries(GUITAR).filter((entry) => entry.chord === null).map((entry) => entry.symbol);
-		expect(unread).toEqual([]);
+	it.each(INSTRUMENTS)('reads every chord of the $id library', (instrument) => {
+		const entries = libraryEntries(instrument);
+		expect(entries.length).toBeGreaterThan(0);
+		expect(entries.filter((entry) => entry.chord === null).map((entry) => entry.symbol)).toEqual([]);
 	});
 
-	it('has no two chords with the same notes and bass, except for the spelling of the bass', () => {
+	it.each(INSTRUMENTS)('has no two $id chords with the same notes and bass, except for the spelling of the bass', (instrument) => {
 		const seen = new Map<string, string>();
 		const repeats: string[] = [];
-		for (const { symbol, chord } of libraryEntries(GUITAR)) {
+		for (const { symbol, chord } of libraryEntries(instrument)) {
 			if (!chord) continue;
 			const key = `${chord.rootChroma}|${chord.tones}|${chord.bassChroma ?? ''}`;
 			const earlier = seen.get(key);
@@ -25,8 +26,8 @@ describe('library entries', () => {
 		expect(repeats).toEqual([]);
 	});
 
-	it('covers the 12 keys', () => {
-		expect(new Set(libraryEntries(GUITAR).map((entry) => entry.key)).size).toBe(12);
+	it.each(INSTRUMENTS)('covers the 12 keys on $id', (instrument) => {
+		expect(new Set(libraryEntries(instrument).map((entry) => entry.key)).size).toBe(12);
 	});
 });
 
@@ -82,5 +83,24 @@ describe('libraryFingerings', () => {
 		expect(libraryFingerings('Dmadd11', GUITAR)).toEqual([]);
 		expect(libraryFingerings('Hm', GUITAR)).toEqual([]);
 		expect(libraryFingerings('', GUITAR)).toEqual([]);
+	});
+});
+
+describe('ukulele library', () => {
+	const frets = (symbol: string) =>
+		libraryFingerings(symbol, UKULELE).map((fingering) => fingering.frets.join(' '));
+
+	it('gives 4 frets per fingering, from G to A', () => {
+		expect(libraryFingerings('C', UKULELE)[0]).toEqual({ frets: [0, 0, 0, 3], fingers: [0, 0, 0, 3], barres: [] });
+		expect(frets('Am')[0]).toBe('2 0 0 0');
+		expect(frets('G7')[0]).toBe('0 2 1 2');
+		expect(frets('F')[0]).toBe('2 0 1 0');
+	});
+
+	it('finds the ukulele suffixes the guitar library has not', () => {
+		for (const symbol of ['C13b9', 'C7#9b13', 'C7b9#5', 'C7b9b13', 'Cm9b5']) {
+			expect(frets(symbol).length, symbol).toBeGreaterThan(0);
+			expect(libraryFingerings(symbol, GUITAR), symbol).toEqual([]);
+		}
 	});
 });
