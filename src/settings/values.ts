@@ -34,7 +34,7 @@ export const DEFAULT_SETTINGS: SongfolioSettings = {
 	autoscrollSpeed: 30,
 	songFolder: 'Songs',
 	markerProperty: 'type',
-	markerValue: 'guitar_song',
+	markerValue: 'song',
 	templatePath: '',
 };
 

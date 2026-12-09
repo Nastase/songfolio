@@ -8,7 +8,7 @@ import {
 	STARTER_BLOCK,
 } from '../src/commands/songNote';
 
-const marker = { name: 'type', value: 'guitar_song' };
+const marker = { name: 'type', value: 'song' };
 const formatDate = (format: string) => `<${format}>`;
 
 describe('songProperties', () => {
@@ -25,7 +25,7 @@ describe('songProperties', () => {
 			status: 'to_start',
 			started: null,
 			tags: [],
-			type: 'guitar_song',
+			type: 'song',
 		});
 	});
 
@@ -51,7 +51,7 @@ describe('songProperties', () => {
 
 	it('always gives the marker its value', () => {
 		const props = songProperties({ title: 'Song' }, marker, { type: 'note' }, formatDate);
-		expect(props.type).toBe('guitar_song');
+		expect(props.type).toBe('song');
 	});
 
 	it('gives the default instrument and its standard tuning', () => {

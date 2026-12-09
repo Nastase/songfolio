@@ -1192,7 +1192,7 @@ Guitar ukulele songs import needing only small fixes; 4-string ASCII tab convert
 - [x] Starter `Songs.base`: an `instrument` column and a "By instrument" view (new bases only)
       (R22) (2026-12-09: the column after the artist in every view but "By instrument", which
       comes after "By artist")
-- [ ] "Song property" default value `song` instead of `guitar_song` (`DEFAULT_SETTINGS` in
+- [x] "Song property" default value `song` instead of `guitar_song` (`DEFAULT_SETTINGS` in
       `src/settings/values.ts`; the placeholder follows). Only new installs, and installs whose
       settings were never saved, get it: `saveSettings` stores every setting, so a vault where any
       setting was changed keeps `guitar_song`
@@ -1202,7 +1202,8 @@ Guitar ukulele songs import needing only small fixes; 4-string ASCII tab convert
       `or` inside the base's `and`)
 - [ ] ➕ Bases made by 1.1 filter on `guitar_song` only and are never rewritten: the release
       notes and README say how to add `song` to the filter, or to make the base again
-- [ ] Tests (`test/base.test.ts`, `test/song-note.test.ts`), README (Song property default) and
+      (2026-12-09: README done; release notes in Phase 13)
+- [x] Tests (`test/base.test.ts`, `test/song-note.test.ts`), README (Song property default) and
       the dev vault's `Songs.base` updated; the dev-vault songs keep `guitar_song`, so they check
       that both values are listed
 - [ ] Autocomplete: the `%shape` detail names the instrument's string order (R22)

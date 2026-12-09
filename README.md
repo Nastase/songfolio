@@ -197,9 +197,15 @@ settings (`Songs` by default), named "Artist - Title".
 - **Import song from clipboard** reads a song copied from Ultimate Guitar or Cifra Club. See
   [Importing a song](#importing-a-song).
 
-Every new and imported song gets the **Song property** of the settings (`type: guitar_song` by
-default), which is how the base finds songs: give your existing songs the same property to list
-them. `status` takes `to_start`, `learning`, `polishing` or `learned`.
+Every new and imported song gets the **Song property** of the settings (`type: song` by default),
+which is how the base finds songs: give your existing songs the same property to list them.
+`status` takes `to_start`, `learning`, `polishing` or `learned`.
+
+Songfolio 1.1 gave songs `type: guitar_song`, and keeps doing so where you had changed any
+setting. A base made by **Create starter songs base** lists songs with either value. A
+`Songs.base` made by 1.1 lists `guitar_song` only. To see new songs in it too, rename it and run
+the command again for a new one, or, in a text editor, change its line
+`- note.type == "guitar_song"` to `- note.type == "song" || note.type == "guitar_song"`.
 
 To add your own properties, point **Song template** at a note: its properties are added to every
 new and imported song, and its values replace the defaults. `{{title}}`, `{{date}}` and `{{time}}`
@@ -296,7 +302,7 @@ style, whatever the theme, and waits for every tab to be drawn.
 | Space after lyric lines | On | Half a line after each lyric line, apart from the next chords |
 | Autoscroll speed | 30 | Lines per minute, for songs without `duration` |
 | Song folder | `Songs` | Where new and imported songs and the starter base go |
-| Song property | `type: guitar_song` | Given to every new and imported song; the base lists the notes that have it |
+| Song property | `type: song` | Given to every new and imported song; the base lists the notes that have it |
 | Song template | none | A note whose properties are added to new and imported songs |
 
 ## Privacy
