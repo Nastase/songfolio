@@ -1206,7 +1206,9 @@ Guitar ukulele songs import needing only small fixes; 4-string ASCII tab convert
 - [x] Tests (`test/base.test.ts`, `test/song-note.test.ts`), README (Song property default) and
       the dev vault's `Songs.base` updated; the dev-vault songs keep `guitar_song`, so they check
       that both values are listed
-- [ ] Autocomplete: the `%shape` detail names the instrument's string order (R22)
+- [x] Autocomplete: the `%shape` detail names the instrument's string order (R22) (2026-12-09:
+      already so since Phase 9, through `stringOrder`; tests added for the ukulele detail and
+      library fingering)
 - [ ] Import fixtures in `test/fixtures/ug/`, public-domain or self-written text only
 
 ### Phase 12: baritone ukulele and cavaquinho

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { GUITAR } from '../src/model/instrument';
+import { GUITAR, UKULELE } from '../src/model/instrument';
 import { parseTuning } from '../src/parser/tuning';
 import { suggestAt } from '../src/editor/suggestions';
 
@@ -68,5 +68,23 @@ describe('autocomplete in a songsheet block', () => {
 	it('suggests nothing elsewhere', () => {
 		expect(at('Am  G')).toBeNull();
 		expect(at('100%')).toBeNull();
+	});
+});
+
+describe('autocomplete for a ukulele song', () => {
+	const uke = (...lines: string[]) => {
+		const line = lines.length - 1;
+		return suggestAt(lines, line, (lines[line] ?? '').length, parseTuning(null, UKULELE), UKULELE);
+	};
+
+	it('names the ukulele string order in the %shape detail', () => {
+		expect(at('%sh')?.suggestions[0]?.detail).toBe('Chord fingering, low E to high E');
+		expect(uke('%sh')?.suggestions[0]?.detail).toBe('Chord fingering, G to A');
+	});
+
+	it('suggests the ukulele library fingering after %shape', () => {
+		const [c] = uke('C  F', 'la', '%shape ')?.suggestions ?? [];
+		expect(c?.label).toBe('C');
+		expect(c?.text).toBe('C 0 0 0 3');
 	});
 });
