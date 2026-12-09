@@ -1,0 +1,102 @@
+/**
+ * The fretted instruments a song can be for: string count, standard and named tunings, highest
+ * fret, and how messages name the strings. Chord data is kept with the chord library
+ * (`src/render/header/library.ts`), by instrument id.
+ * Pure TypeScript: no Obsidian imports, so it can be unit-tested.
+ *
+ * Strings are always listed in diagram order, left to right, which is also the order of `%shape`
+ * frets and `tuning` notes: low E to high E on guitar.
+ */
+
+import type { ParseError } from './song';
+
+export interface Instrument {
+	/** What the `instrument` property and the setting store, e.g. 'guitar'. */
+	id: string;
+	/** Shown in the header and the settings, e.g. 'Guitar'. */
+	name: string;
+	/** Other names accepted for the instrument, lower case, spaces between words. */
+	aliases: readonly string[];
+	strings: number;
+	/** Standard tuning without octaves, in diagram order. */
+	standard: readonly string[];
+	/** Standard tuning as MIDI notes, in diagram order. */
+	standardMidi: readonly number[];
+	/** Tuning names people write instead of notes: lower case, spaces between words. */
+	tunings: Readonly<Record<string, string>>;
+	/** Highest fret a `%shape` may use. */
+	maxFret: number;
+	/** True when the strings do not go from low to high, as the high G of a ukulele. */
+	reentrant: boolean;
+	/** The strings in diagram order, as messages name them: 'low E to high E'. */
+	stringOrder: string;
+	/** The notes of a tuning in diagram order, as messages name them: 'low to high'. */
+	tuningOrder: string;
+	/** The track name of a `%tab` staff (alphaTex `\track`). */
+	track: string;
+}
+
+export const GUITAR: Instrument = {
+	id: 'guitar',
+	name: 'Guitar',
+	aliases: ['violão', 'violao'],
+	strings: 6,
+	standard: ['E', 'A', 'D', 'G', 'B', 'E'],
+	standardMidi: [40, 45, 50, 55, 59, 64],
+	tunings: {
+		standard: 'E A D G B E',
+		'e standard': 'E A D G B E',
+		'drop d': 'D A D G B E',
+		'half step down': 'Eb Ab Db Gb Bb Eb',
+		'eb standard': 'Eb Ab Db Gb Bb Eb',
+		'whole step down': 'D G C F A D',
+		'd standard': 'D G C F A D',
+		'open d': 'D A D F# A D',
+		'open g': 'D G D G B D',
+	},
+	maxFret: 24,
+	reentrant: false,
+	stringOrder: 'low E to high E',
+	tuningOrder: 'low to high',
+	track: 'Guitar',
+};
+
+/** Every instrument, in the order the settings list them. */
+export const INSTRUMENTS: readonly Instrument[] = [GUITAR];
+
+/** A name as instruments and tunings are matched: any case, spaces and hyphens alike. */
+export function nameKey(value: string): string {
+	return value.trim().toLowerCase().replace(/[\s-]+/g, ' ');
+}
+
+/** The instrument with this id, or guitar. */
+export function instrumentById(id: string): Instrument {
+	return INSTRUMENTS.find((instrument) => instrument.id === id) ?? GUITAR;
+}
+
+export interface ResolvedInstrument {
+	instrument: Instrument;
+	/** Set for a value that names no instrument; the default instrument is used. */
+	error: ParseError | null;
+}
+
+/**
+ * Reads the `instrument` property: an instrument's id or one of its other names. Empty means the
+ * default instrument, and so does a value that names none, with an error shown on the block.
+ */
+export function resolveInstrument(value: string | null, defaultId: string): ResolvedInstrument {
+	const fallback = instrumentById(defaultId);
+	const name = nameKey(value ?? '');
+	if (name === '') return { instrument: fallback, error: null };
+	const found = INSTRUMENTS.find((instrument) => instrument.id === name || instrument.aliases.includes(name));
+	if (found) return { instrument: found, error: null };
+	const known = INSTRUMENTS.map((instrument) => instrument.id);
+	const list = known.length > 1 ? `${known.slice(0, -1).join(', ')} or ${known[known.length - 1]}` : known.join('');
+	return {
+		instrument: fallback,
+		error: {
+			line: null,
+			message: `Instrument ${(value ?? '').trim()} is not known; use ${list}. The song is shown for ${fallback.id}.`,
+		},
+	};
+}
