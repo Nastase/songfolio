@@ -1200,9 +1200,9 @@ Guitar ukulele songs import needing only small fixes; 4-string ASCII tab convert
       `guitar_song` (one value when they are the same), so songs from 1.1 and 1.2 appear together
       (`starterBase` in `src/commands/template/base.ts`) (2026-12-09: `LEGACY_MARKER_VALUE`, an
       `or` inside the base's `and`)
-- [ ] ➕ Bases made by 1.1 filter on `guitar_song` only and are never rewritten: the release
+- [x] ➕ Bases made by 1.1 filter on `guitar_song` only and are never rewritten: the release
       notes and README say how to add `song` to the filter, or to make the base again
-      (2026-12-09: README done; release notes in Phase 13)
+      (2026-12-09: README done; the 1.2.0 release notes say the same)
 - [x] Tests (`test/base.test.ts`, `test/song-note.test.ts`), README (Song property default) and
       the dev vault's `Songs.base` updated; the dev-vault songs keep `guitar_song`, so they check
       that both values are listed
