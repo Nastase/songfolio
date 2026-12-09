@@ -66,4 +66,9 @@ export default class SongfolioPlugin extends Plugin {
 	applySettings() {
 		for (const block of this.blocks) block.applySettings();
 	}
+
+	/** Draws the blocks on screen again after a change to what they show. */
+	redrawSongs() {
+		for (const block of this.blocks) block.redraw();
+	}
 }

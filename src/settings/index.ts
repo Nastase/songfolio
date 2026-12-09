@@ -9,9 +9,11 @@ import {
 import type SongfolioPlugin from '../main';
 import {
 	DEFAULT_SETTINGS,
+	INSTRUMENT_NAMES,
 	LABELS,
 	LYRICS_FONTS,
 	NEW_SONGS_HEADING,
+	REDRAWING,
 	RESTYLING,
 	withSetting,
 	type SettingKey,
@@ -40,6 +42,10 @@ export class SongfolioSettingTab extends PluginSettingTab {
 					{
 						...LABELS.blockName,
 						control: { type: 'text', key: 'blockName', placeholder: DEFAULT_SETTINGS.blockName },
+					},
+					{
+						...LABELS.defaultInstrument,
+						control: { type: 'dropdown', key: 'defaultInstrument', options: INSTRUMENT_NAMES },
 					},
 					{
 						...LABELS.lyricsFont,
@@ -89,11 +95,15 @@ export class SongfolioSettingTab extends PluginSettingTab {
 		await this.store(key as SettingKey, value);
 	}
 
-	/** Cleans and saves one setting, and restyles the songs on screen when it changes their look. */
+	/**
+	 * Cleans and saves one setting, and restyles or redraws the songs on screen when it changes
+	 * their look or what they show.
+	 */
 	private async store(key: SettingKey, value: unknown): Promise<void> {
 		this.plugin.settings = withSetting(this.plugin.settings, key, value);
 		await this.plugin.saveSettings();
 		if (RESTYLING.has(key)) this.plugin.applySettings();
+		if (REDRAWING.has(key)) this.plugin.redrawSongs();
 	}
 
 	/** The song property row: its name and its value, in two fields. */
@@ -127,6 +137,13 @@ export class SongfolioSettingTab extends PluginSettingTab {
 				.setPlaceholder(DEFAULT_SETTINGS.blockName)
 				.setValue(settings.blockName)
 				.onChange((value) => this.store('blockName', value)),
+		);
+
+		row(LABELS.defaultInstrument).addDropdown((dropdown) =>
+			dropdown
+				.addOptions(INSTRUMENT_NAMES)
+				.setValue(settings.defaultInstrument)
+				.onChange((value) => this.store('defaultInstrument', value)),
 		);
 
 		row(LABELS.lyricsFont).addDropdown((dropdown) =>

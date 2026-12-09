@@ -23,7 +23,7 @@ import { TabView } from './tab';
 /** What a block needs from the plugin. */
 export interface SongBlockHost {
 	app: App;
-	settings: { lyricsFont: LyricsFont; lyricSpacing: boolean; blockName: string };
+	settings: { lyricsFont: LyricsFont; lyricSpacing: boolean; blockName: string; defaultInstrument: string };
 	/** Blocks on screen, so a settings change can reach them. */
 	blocks: Set<SongBlock>;
 	scroller: AutoScroller;
@@ -122,6 +122,14 @@ export class SongBlock extends MarkdownRenderChild implements ScrollTarget {
 		if (button) showScrolling(button, scrolling);
 	}
 
+	/** Draws the whole block again, its tabs included, for a setting that changes what it shows. */
+	redraw(): void {
+		if (!this.meta) return;
+		this.removeTabs();
+		this.containerEl.empty();
+		this.render(this.meta);
+	}
+
 	/** Applies settings that only change styling, without parsing again. */
 	applySettings(): void {
 		const root = this.containerEl.querySelector<HTMLElement>('.songfolio');
@@ -215,9 +223,7 @@ export class SongBlock extends MarkdownRenderChild implements ScrollTarget {
 			this.renderHeader(meta, header);
 			return;
 		}
-		this.removeTabs();
-		this.containerEl.empty();
-		this.render(meta);
+		this.redraw();
 	}
 
 	/** Opens the shape chooser; a pick is written to this block, which then renders again. */

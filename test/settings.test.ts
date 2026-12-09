@@ -24,6 +24,12 @@ describe('withSetting', () => {
 		}
 	});
 
+	it('accepts only a known instrument id as the default instrument', () => {
+		expect(withSetting(settings, 'defaultInstrument', 'ukulele').defaultInstrument).toBe('ukulele');
+		expect(withSetting(settings, 'defaultInstrument', 'banjo').defaultInstrument).toBe('guitar');
+		expect(withSetting(settings, 'defaultInstrument', 3).defaultInstrument).toBe('guitar');
+	});
+
 	it('accepts only the known lyrics fonts and a true toggle', () => {
 		expect(withSetting(settings, 'lyricsFont', 'text').lyricsFont).toBe('text');
 		expect(withSetting(settings, 'lyricsFont', 'serif').lyricsFont).toBe('monospace');

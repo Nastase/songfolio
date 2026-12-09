@@ -1,11 +1,15 @@
 /** Songfolio's settings, their defaults, labels and how a new value is cleaned. No Obsidian. */
 
+import { INSTRUMENTS, instrumentById } from '../model/instrument';
+
 /** Font for chords and lyrics: monospace keeps the spacing as typed, text uses the theme font. */
 export type LyricsFont = 'monospace' | 'text';
 
 export interface SongfolioSettings {
 	/** Code block language that Songfolio renders. */
 	blockName: string;
+	/** Id of the instrument of songs whose `instrument` property is empty. */
+	defaultInstrument: string;
 	lyricsFont: LyricsFont;
 	/** Half a line of space after each line with lyrics, so it stands apart from the next chords. */
 	lyricSpacing: boolean;
@@ -24,6 +28,7 @@ export type SettingKey = keyof SongfolioSettings;
 
 export const DEFAULT_SETTINGS: SongfolioSettings = {
 	blockName: 'songsheet',
+	defaultInstrument: 'guitar',
 	lyricsFont: 'monospace',
 	lyricSpacing: true,
 	autoscrollSpeed: 30,
@@ -36,11 +41,18 @@ export const DEFAULT_SETTINGS: SongfolioSettings = {
 /** Settings that change how songs on screen look: open songs are restyled when they change. */
 export const RESTYLING: ReadonlySet<SettingKey> = new Set(['lyricsFont', 'lyricSpacing']);
 
+/** Settings that change what songs on screen show: open songs are drawn again when they change. */
+export const REDRAWING: ReadonlySet<SettingKey> = new Set(['defaultInstrument']);
+
 /** Name and description of each setting row, shared by both ways of drawing the settings. */
 export const LABELS = {
 	blockName: {
 		name: 'Code block name',
 		desc: 'Language name of the code blocks this plugin renders. Reload the plugin after changing it.',
+	},
+	defaultInstrument: {
+		name: 'Default instrument',
+		desc: 'Instrument of songs without an instrument property: their chord diagrams, shapes, tuning and tabs.',
 	},
 	lyricsFont: {
 		name: 'Lyrics font',
@@ -73,6 +85,11 @@ export const LYRICS_FONTS: Record<LyricsFont, string> = {
 	text: 'Theme text font',
 };
 
+/** The instruments by id, as the default instrument dropdown lists them. */
+export const INSTRUMENT_NAMES: Record<string, string> = Object.fromEntries(
+	INSTRUMENTS.map((instrument) => [instrument.id, instrument.name]),
+);
+
 export const NEW_SONGS_HEADING = 'New songs';
 
 /** The settings with one value changed, cleaned as typed: trimmed, and the default when empty. */
@@ -86,6 +103,8 @@ export function withSetting(settings: SongfolioSettings, key: SettingKey, value:
 		case 'songFolder':
 		case 'templatePath':
 			return { ...settings, [key]: text };
+		case 'defaultInstrument':
+			return { ...settings, defaultInstrument: instrumentById(text).id };
 		case 'lyricsFont':
 			return { ...settings, lyricsFont: value === 'text' ? 'text' : 'monospace' };
 		case 'lyricSpacing':
