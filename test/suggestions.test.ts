@@ -8,7 +8,7 @@ const standard = parseTuning(null, GUITAR);
 /** Suggestions with the cursor at the end of the last line. */
 function at(...lines: string[]) {
 	const line = lines.length - 1;
-	return suggestAt(lines, line, (lines[line] ?? '').length, standard);
+	return suggestAt(lines, line, (lines[line] ?? '').length, standard, GUITAR);
 }
 
 const labels = (...lines: string[]) => at(...lines)?.suggestions.map((item) => item.label) ?? null;

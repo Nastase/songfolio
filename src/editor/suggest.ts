@@ -38,9 +38,10 @@ export class SongSuggest extends EditorSuggest<Suggestion> {
 		if (!block || cursor.line <= block.start || cursor.line >= block.end) return null;
 
 		const frontmatter = file ? this.app.metadataCache.getFileCache(file)?.frontmatter : undefined;
-		const tuning = parseTuning(readMeta(frontmatter, '').tuning, GUITAR);
+		const instrument = GUITAR;
+		const tuning = parseTuning(readMeta(frontmatter, '').tuning, instrument);
 		const body = lines.slice(block.start + 1, block.end);
-		const context = suggestAt(body, cursor.line - block.start - 1, cursor.ch, tuning);
+		const context = suggestAt(body, cursor.line - block.start - 1, cursor.ch, tuning, instrument);
 		if (!context) return null;
 
 		this.found = context.suggestions;

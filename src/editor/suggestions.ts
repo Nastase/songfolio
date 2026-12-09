@@ -6,7 +6,7 @@
 
 import { parseSong } from '../parser';
 import { songChords } from '../parser/chords';
-import { GUITAR } from '../model/instrument';
+import type { Instrument } from '../model/instrument';
 import { formatFrets, playableShapes } from '../parser/shape';
 import { patternKey } from '../parser/strum';
 import type { Tuning } from '../parser/tuning';
@@ -33,7 +33,8 @@ export interface SuggestContext {
 
 interface Directive {
 	name: string;
-	detail: string;
+	/** What the directive does; some depend on the song's instrument. */
+	detail: string | ((instrument: Instrument) => string);
 	/** Text after the name: a space for directives with arguments. */
 	after: string;
 }
@@ -41,7 +42,7 @@ interface Directive {
 const DIRECTIVES: readonly Directive[] = [
 	{ name: 'pattern', detail: 'Strumming pattern: name, 8 or 16, slots', after: ' ' },
 	{ name: 'strum', detail: 'Use a pattern from here on', after: ' ' },
-	{ name: 'shape', detail: 'Chord fingering, low E to high E', after: ' ' },
+	{ name: 'shape', detail: (instrument) => `Chord fingering, ${instrument.stringOrder}`, after: ' ' },
 	{ name: 'tab', detail: 'Tab in alphaTex, until %endtab', after: '' },
 	{ name: 'ascii', detail: 'ASCII tab, until %endascii', after: '' },
 ];
@@ -59,9 +60,16 @@ const BLOCK = /^\s*%(tab|ascii|endtab|endascii)\s*$/;
 
 /**
  * Suggestions for the cursor at column `ch` of line `line` in a block's source lines, or null
- * when there is nothing to suggest. `tuning` gives the library fingering written after a chord.
+ * when there is nothing to suggest. The song's instrument and `tuning` give the library fingering
+ * written after a chord.
  */
-export function suggestAt(lines: readonly string[], line: number, ch: number, tuning: Tuning): SuggestContext | null {
+export function suggestAt(
+	lines: readonly string[],
+	line: number,
+	ch: number,
+	tuning: Tuning,
+	instrument: Instrument,
+): SuggestContext | null {
 	const text = lines[line] ?? '';
 	const before = text.slice(0, ch);
 	const open = openBlock(lines, line);
@@ -81,7 +89,9 @@ export function suggestAt(lines: readonly string[], line: number, ch: number, tu
 	if (directive) {
 		const typed = directive[2] ?? '';
 		const from = (directive[1] ?? '').length;
-		const suggestions = DIRECTIVES.filter((item) => item.name.startsWith(typed)).map((item) => directiveSuggestion(item));
+		const suggestions = DIRECTIVES.filter((item) => item.name.startsWith(typed)).map((item) =>
+			directiveSuggestion(item, instrument),
+		);
 		return suggestions.length > 0 ? { from, query: `%${typed}`, suggestions } : null;
 	}
 
@@ -96,16 +106,17 @@ export function suggestAt(lines: readonly string[], line: number, ch: number, tu
 	if (strum) return strumSuggestions(lines, before, strum[0].length);
 
 	const shape = SHAPE.exec(before);
-	if (shape) return shapeSuggestions(lines, shape[1] ?? '', ch, tuning);
+	if (shape) return shapeSuggestions(lines, shape[1] ?? '', ch, tuning, instrument);
 
 	return null;
 }
 
-function directiveSuggestion(item: Directive): Suggestion {
+function directiveSuggestion(item: Directive, instrument: Instrument): Suggestion {
 	const label = `%${item.name}`;
-	if (item.after !== '') return { label, detail: item.detail, text: label + item.after };
+	const detail = typeof item.detail === 'string' ? item.detail : item.detail(instrument);
+	if (item.after !== '') return { label, detail, text: label + item.after };
 	// A block: its end line too, with the cursor on the empty line between.
-	return { label, detail: item.detail, text: `${label}\n\n%end${item.name}`, cursor: { line: 1, ch: 0 } };
+	return { label, detail, text: `${label}\n\n%end${item.name}`, cursor: { line: 1, ch: 0 } };
 }
 
 /** `%strum <name>`: the block's patterns; once a name is written, `+draw`. */
@@ -133,14 +144,20 @@ function strumSuggestions(lines: readonly string[], before: string, start: numbe
  * `%shape <chord>`: the song's chords without a shape, with the library's first fingering. The
  * typed start matches in any case, so `f` finds `F` and `F#m`, and picking one writes its name.
  */
-function shapeSuggestions(lines: readonly string[], typed: string, ch: number, tuning: Tuning): SuggestContext | null {
+function shapeSuggestions(
+	lines: readonly string[],
+	typed: string,
+	ch: number,
+	tuning: Tuning,
+	instrument: Instrument,
+): SuggestContext | null {
 	const song = parseSong(lines.join('\n'));
-	const shaped = new Set(playableShapes(song, GUITAR).map((shape) => shape.chord));
+	const shaped = new Set(playableShapes(song, instrument).map((shape) => shape.chord));
 	const start = typed.toLowerCase();
 	const suggestions = songChords(song)
 		.filter((chord) => !shaped.has(chord.text) && chord.text.toLowerCase().startsWith(start))
 		.map((chord) => {
-			const [first] = libraryVoicings(chord.text, tuning, GUITAR);
+			const [first] = libraryVoicings(chord.text, tuning, instrument);
 			const frets = first ? ` ${formatFrets(first.frets)}` : ' ';
 			return {
 				label: chord.text,
