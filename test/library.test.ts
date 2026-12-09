@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { GUITAR, INSTRUMENTS, UKULELE } from '../src/model/instrument';
+import { BARITONE_UKULELE, CAVAQUINHO, GUITAR, INSTRUMENTS, UKULELE } from '../src/model/instrument';
 import { libraryEntries, libraryFingerings } from '../src/render/header/library';
 
 /** The first fingering's frets, as written in a `%shape` line. */
@@ -102,5 +102,38 @@ describe('ukulele library', () => {
 			expect(frets(symbol).length, symbol).toBeGreaterThan(0);
 			expect(libraryFingerings(symbol, GUITAR), symbol).toEqual([]);
 		}
+	});
+});
+
+describe('baritone ukulele library', () => {
+	const frets = (symbol: string, instrument = BARITONE_UKULELE) =>
+		libraryFingerings(symbol, instrument).map((fingering) => fingering.frets.join(' '));
+
+	it('is the ukulele library with each chord a fifth higher', () => {
+		// D G B E: the ukulele C shape is G, its F shape C, its G7 shape D7.
+		expect(frets('G')[0]).toBe('0 0 0 3');
+		expect(frets('C')[0]).toBe('2 0 1 0');
+		expect(frets('D7')[0]).toBe('0 2 1 2');
+		for (const [baritone, ukulele] of [['G', 'C'], ['Em', 'Am'], ['Bb7', 'Eb7'], ['F#m7b5', 'Bm7b5']] as const) {
+			expect(frets(baritone), baritone).toEqual(frets(ukulele, UKULELE));
+		}
+	});
+});
+
+describe('cavaquinho library', () => {
+	const frets = (symbol: string) => libraryFingerings(symbol, CAVAQUINHO).map((fingering) => fingering.frets.join(' '));
+
+	it('gives 4 frets per fingering, from low D to high D', () => {
+		expect(libraryFingerings('C', CAVAQUINHO)[0]).toEqual({ frets: [2, 0, 1, 2], fingers: [2, 0, 1, 3], barres: [] });
+		expect(frets('G')[0]).toBe('0 0 0 0');
+	});
+
+	it('reads frets above 15', () => {
+		expect(frets('Cdim7')).toContain('16 14 13 13');
+	});
+
+	it('has the 14 chord types of its data only', () => {
+		expect(frets('C7(9)')).toEqual([]);
+		expect(frets('Caug')).toEqual([]);
 	});
 });

@@ -1,5 +1,14 @@
 import { describe, expect, it } from 'vitest';
-import { GUITAR, INSTRUMENTS, UKULELE, instrumentById, nameKey, resolveInstrument } from '../src/model/instrument';
+import {
+	BARITONE_UKULELE,
+	CAVAQUINHO,
+	GUITAR,
+	INSTRUMENTS,
+	UKULELE,
+	instrumentById,
+	nameKey,
+	resolveInstrument,
+} from '../src/model/instrument';
 import { parseTuning } from '../src/parser/tuning';
 
 describe('instrument registry', () => {
@@ -42,6 +51,14 @@ describe('instrument property', () => {
 		for (const value of ['ukulele', 'Uke', 'soprano ukulele', 'Concert-Ukulele', 'tenor  ukulele']) {
 			expect(resolveInstrument(value, 'guitar')).toEqual({ instrument: UKULELE, error: null });
 		}
+		for (const value of ['baritone ukulele', 'Baritone-Ukulele', 'baritone uke']) {
+			expect(resolveInstrument(value, 'guitar')).toEqual({ instrument: BARITONE_UKULELE, error: null });
+		}
+		for (const value of ['cavaquinho', 'Cavaco']) {
+			expect(resolveInstrument(value, 'guitar')).toEqual({ instrument: CAVAQUINHO, error: null });
+		}
+		// Baritone and tenor alone name other instruments too.
+		expect(resolveInstrument('baritone', 'guitar').error).not.toBeNull();
 	});
 
 	it('uses the default instrument when empty', () => {
@@ -53,7 +70,7 @@ describe('instrument property', () => {
 			instrument: GUITAR,
 			error: {
 				line: null,
-				message: 'Instrument banjo is not known; use guitar or ukulele. The song is shown for guitar.',
+				message: 'Instrument banjo is not known; use guitar, ukulele, baritone ukulele or cavaquinho. The song is shown for guitar.',
 			},
 		});
 		for (const value of ['tenor', 'baritone', 'guitarra']) {

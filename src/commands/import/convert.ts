@@ -237,14 +237,19 @@ function englishTuning(value: string): string {
 
 /**
  * Words before an instrument's name that make it another instrument: a baritone ukulele, a bass
- * or tenor guitar. A name that holds the word (`tenor ukulele`) still counts.
+ * or tenor guitar. A name that holds the word counts for its own instrument (`tenor ukulele`,
+ * `baritone ukulele`).
  */
 const OTHER_INSTRUMENT = new Set(['baritone', 'bass', 'tenor', 'portuguese', 'steel', 'lap']);
 
 /**
  * The instrument a paste names: by the kind of an Ultimate Guitar page (`Ukulele Chords`), else
- * by a tuning that reads on one instrument only (`G C E A`), else by the one instrument whose
- * name is a word of the lines before the song. Null when none or several are named.
+ * by its tuning, else by the one instrument whose name is a word of the lines before the song.
+ * Null when none or several are named.
+ *
+ * A tuning names the one instrument with a standard or named tuning of those notes (`G C E A`,
+ * the ukulele, not a baritone ukulele tuned up a fourth), else the one instrument it reads on
+ * (`Eb Ab Db Gb Bb Eb`).
  */
 function namedInstrument(kind: string | null, tuning: string | null, preamble: readonly string[]): Instrument | null {
 	if (kind !== null) {
@@ -254,6 +259,8 @@ function namedInstrument(kind: string | null, tuning: string | null, preamble: r
 	if (tuning !== null) {
 		const value = englishTuning(tuning);
 		const fits = INSTRUMENTS.filter((instrument) => parseTuning(value, instrument).valid);
+		const known = fits.filter((instrument) => isKnownTuning(value, instrument));
+		if (known.length === 1) return known[0] ?? null;
 		if (fits.length === 1) return fits[0] ?? null;
 	}
 	const found = [...new Set(preamble.flatMap(instrumentsIn))];
@@ -270,7 +277,8 @@ function instrumentsIn(text: string): Instrument[] {
 			for (let at = 0; at + parts.length <= words.length; at++) {
 				if (parts.some((part, offset) => words[at + offset] !== part)) continue;
 				const before = words[at - 1];
-				if (before !== undefined && OTHER_INSTRUMENT.has(before) && !isName(`${before} ${name}`)) continue;
+				// `baritone ukulele` names the baritone, not the ukulele; `tenor ukulele` the ukulele.
+				if (before !== undefined && OTHER_INSTRUMENT.has(before) && namedBy(`${before} ${name}`) !== instrument) continue;
 				found.add(instrument);
 			}
 		}
@@ -278,8 +286,19 @@ function instrumentsIn(text: string): Instrument[] {
 	return [...found];
 }
 
-function isName(name: string): boolean {
-	return INSTRUMENTS.some((instrument) => instrument.id === name || instrument.aliases.includes(name));
+/** True when the notes are the instrument's standard tuning or one of its named tunings. */
+function isKnownTuning(value: string, instrument: Instrument): boolean {
+	const tuning = parseTuning(value, instrument);
+	if (!tuning.valid) return false;
+	return Object.values(instrument.tunings).some((notes) => {
+		const named = parseTuning(notes, instrument);
+		return named.valid && named.offsets.every((offset, string) => offset === tuning.offsets[string]);
+	});
+}
+
+/** The instrument with this id or other name, if any. */
+function namedBy(name: string): Instrument | undefined {
+	return INSTRUMENTS.find((instrument) => instrument.id === name || instrument.aliases.includes(name));
 }
 
 function readDifficulty(value: string): string {

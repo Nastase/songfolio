@@ -91,8 +91,54 @@ export const UKULELE: Instrument = {
 	exampleShape: 'C 0 0 0 3',
 };
 
+/**
+ * The ukulele's intervals with every string a fifth lower, as the top four strings of a guitar.
+ * Its library is the ukulele's with each chord name moved up a fifth.
+ */
+export const BARITONE_UKULELE: Instrument = {
+	id: 'baritone ukulele',
+	name: 'Baritone ukulele',
+	aliases: ['baritone uke'],
+	strings: 4,
+	standard: ['D', 'G', 'B', 'E'],
+	standardMidi: [50, 55, 59, 64],
+	tunings: { standard: 'D G B E' },
+	maxFret: 19,
+	reentrant: false,
+	stringOrder: 'low D to high E',
+	tuningOrder: 'low to high',
+	track: 'Baritone ukulele',
+	exampleShape: 'C 2 0 1 0',
+};
+
+/**
+ * The Brazilian cavaquinho, D G B D. It sounds an octave above the top four strings of a guitar
+ * (chords-db writes D3, which only a `%tab` staff would hear).
+ */
+export const CAVAQUINHO: Instrument = {
+	id: 'cavaquinho',
+	name: 'Cavaquinho',
+	aliases: ['cavaco'],
+	strings: 4,
+	standard: ['D', 'G', 'B', 'D'],
+	standardMidi: [62, 67, 71, 74],
+	tunings: {
+		standard: 'D G B D',
+		samba: 'D G B D',
+		// Read as C4 G4 A4 D5: the C is the lowest string.
+		portuguese: 'C G A D',
+		portuguesa: 'C G A D',
+	},
+	maxFret: 17,
+	reentrant: false,
+	stringOrder: 'low D to high D',
+	tuningOrder: 'low to high',
+	track: 'Cavaquinho',
+	exampleShape: 'C 2 0 1 2',
+};
+
 /** Every instrument, in the order the settings list them. */
-export const INSTRUMENTS: readonly Instrument[] = [GUITAR, UKULELE];
+export const INSTRUMENTS: readonly Instrument[] = [GUITAR, UKULELE, BARITONE_UKULELE, CAVAQUINHO];
 
 /** A name as instruments and tunings are matched: any case, spaces and hyphens alike. */
 export function nameKey(value: string): string {

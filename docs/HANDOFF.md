@@ -1248,13 +1248,21 @@ for every chord, and a `%tab`.
       D fingerings and keeps its label. Guitar is unchanged. An instrument flag, `carriesBass`)
 - [x] ➕ **Decide:** the missing cavaquinho chord types (no 9ths, aug or 6(9)) (2026-12-09: count
       the gaps this phase and decide afterwards; until then a placeholder, or a `%shape`)
-- [ ] Build script `baritone-ukulele` mode: from `ukulele.json`, keys moved up 7 semitones. Tests
+- [x] Build script `baritone-ukulele` mode: from `ukulele.json`, keys moved up 7 semitones. Tests
       on the G, C and D7 shapes (R23) (the ukulele data has no slash chords, so the script stops
-      if it ever meets one rather than leaving them out)
+      if it ever meets one rather than leaving them out) (2026-12-09: G is the ukulele C shape,
+      `0003`, C its F shape, `2010`, D7 its G7 shape, `0212`. Frets are now written in base 36,
+      which is hex up to 15: the cavaquinho data has a fret 16. The guitar and ukulele data
+      regenerate unchanged)
 - [ ] ➕ Library lookup: the slash-chord fallback and the library of a tuning that is another
       instrument's standard, in `libraryVoicings`
-- [ ] `chords/cavaquinho.ts` from `cavaquinho.json` (R23)
-- [ ] Registry entries (D3 G3 B3 E4; D3 G3 B3 D4) and their named tunings (R23)
+- [x] `chords/cavaquinho.ts` from `cavaquinho.json` (R23) (2026-12-09: 168 chords, 1,052
+      fingerings; "Used in" updated in `THIRD_PARTY_NOTICES.md`)
+- [x] Registry entries (D3 G3 B3 E4; D3 G3 B3 D4) and their named tunings (R23) (2026-12-09:
+      `BARITONE_UKULELE`, id `baritone ukulele`, alias `baritone uke`, frets to 19; `CAVAQUINHO`,
+      alias `cavaco`, D4 G4 B4 D5, frets to 17. The importer now names an instrument by a tuning
+      that is its standard or a named one before one it merely reads on (`G C E A` reads on all
+      three 4-string instruments), and `baritone ukulele` above a song names the baritone)
 - [ ] ➕ Count how many chords of the dev-vault songs have no cavaquinho fingering (its library
       has only 14 suffixes)
 

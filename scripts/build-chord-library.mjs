@@ -6,9 +6,15 @@
 //   curl -sfLo /tmp/guitar.json https://raw.githubusercontent.com/tabsy-gr/chords-db/<COMMIT>/lib/guitar.json
 //   npm run build:chords -- --instrument guitar /tmp/guitar.json
 //
-// Each fingering becomes one short string: one fret per string in diagram order (hex, `x` muted),
-// one finger per string (`0` none, `1`–`4`, `T` thumb), then the frets held by a barre (hex).
-// Frets are absolute. Fingering ids, sources, MIDI notes and the capo flag are not kept.
+// chords-db has no baritone ukulele. Its library comes from the ukulele data: the baritone's
+// strings (D G B E) are the ukulele's (G C E A) a fifth lower, so each ukulele shape is the chord
+// a fifth higher on the baritone (the ukulele C shape is the baritone G):
+//   npm run build:chords -- --instrument baritone-ukulele /tmp/ukulele.json
+//
+// Each fingering becomes one short string: one fret per string in diagram order (base 36, which
+// is hex up to fret 15; `x` muted), one finger per string (`0` none, `1`–`4`, `T` thumb), then the
+// frets held by a barre (base 36). Frets are absolute. Fingering ids, sources, MIDI notes and the
+// capo flag are not kept.
 
 import { readFileSync, writeFileSync } from 'node:fs';
 
@@ -23,45 +29,59 @@ if (!id || !input) {
 	process.exit(1);
 }
 
+/** Instruments built from another instrument's data, with the semitones its chord names move. */
+const DERIVED = { 'baritone-ukulele': { from: 'ukulele', name: 'Baritone ukulele', move: 7 } };
+
 const OUT = `src/render/header/chords/${id}.ts`;
+const derived = DERIVED[id];
 const data = JSON.parse(readFileSync(input, 'utf8'));
-if (data.instrument?.id !== id) throw new Error(`Not the ${id} data of chords-db.`);
-const NAME = data.instrument.name;
+const source = derived ? derived.from : id;
+if (data.instrument?.id !== source) throw new Error(`Not the ${source} data of chords-db.`);
+const ORIGIN = derived
+	? `${derived.name} fingerings: the ${source} fingerings with each chord name moved up a\n * fifth,`
+	: `${data.instrument.name} fingerings`;
 const STRINGS = data.instrument.tunings?.standard?.length;
 if (!Number.isInteger(STRINGS) || STRINGS < 1) throw new Error('No standard tuning in the data.');
+const KEYS = data.instrument.keys;
+if (KEYS?.length !== 12) throw new Error('Not 12 keys in the data.');
 
-const hex = (fret) => {
-	if (!Number.isInteger(fret) || fret < 0 || fret > 15) throw new Error(`Fret out of range: ${fret}`);
-	return fret.toString(16);
+// `x` is a muted string, so frets go up to 32 (`w`).
+const fretText = (fret) => {
+	if (!Number.isInteger(fret) || fret < 0 || fret > 32) throw new Error(`Fret out of range: ${fret}`);
+	return fret.toString(36);
 };
 
 function encode(voicing, where) {
 	const { frets, fingers, barres = [] } = voicing;
 	if (frets.length !== STRINGS || fingers.length !== STRINGS) throw new Error(`${where}: not ${STRINGS} strings`);
-	const fretText = frets.map((fret) => (fret === -1 ? 'x' : hex(fret))).join('');
+	const fretsText = frets.map((fret) => (fret === -1 ? 'x' : fretText(fret))).join('');
 	const fingerText = fingers
 		.map((finger) => {
 			if (finger === 'T' || (Number.isInteger(finger) && finger >= 0 && finger <= 4)) return String(finger);
 			throw new Error(`${where}: finger ${finger}`);
 		})
 		.join('');
-	return fretText + fingerText + barres.map(hex).join('');
+	return fretsText + fingerText + barres.map(fretText).join('');
 }
 
 const lines = [];
 let count = 0;
-for (const key of data.instrument.keys) {
-	for (const chord of data.chords[key] ?? []) {
+for (const [index, key] of KEYS.entries()) {
+	// A derived library's chords in this key are the source's shapes `move` semitones lower.
+	const from = derived ? KEYS[(index - derived.move + 12) % 12] : key;
+	for (const chord of data.chords[from] ?? []) {
 		if (/\s/.test(chord.key + chord.suffix)) throw new Error(`Space in ${chord.key} ${chord.suffix}`);
+		// A moved slash chord would need its bass checked against the new lowest string.
+		if (derived && chord.suffix.includes('/')) throw new Error(`Slash chord ${chord.key}${chord.suffix}`);
 		const voicings = chord.voicings.map((voicing) => encode(voicing, voicing.id));
 		count += voicings.length;
-		lines.push(`\t'${chord.key} ${chord.suffix} ${voicings.join(' ')}',`);
+		lines.push(`\t'${derived ? key : chord.key} ${chord.suffix} ${voicings.join(' ')}',`);
 	}
 }
 
-const source = `/*! @license
- * ${NAME} fingerings from chords-db by Tabsy, https://github.com/tabsy-gr/chords-db, commit
- * ${COMMIT}.
+const text = `/*! @license
+ * ${ORIGIN} from chords-db by Tabsy,
+ * https://github.com/tabsy-gr/chords-db, commit ${COMMIT}.
  *
  * MIT License
  *
@@ -91,12 +111,12 @@ const source = `/*! @license
 // in main.js, which is all the plugin ships of this data.
 //
 // One chord per entry: its key, its suffix, then its fingerings in the library's order. A
-// fingering is ${STRINGS} frets in diagram order (hex, x muted), ${STRINGS} fingers (0 none, 1-4,
-// T thumb), then the frets held by a barre (hex).
+// fingering is ${STRINGS} frets in diagram order (base 36, x muted), ${STRINGS} fingers (0 none,
+// 1-4, T thumb), then the frets held by a barre (base 36).
 
 export const CHORDS: readonly string[] = [
 ${lines.join('\n')}
 ];
 `;
-writeFileSync(OUT, source);
-console.log(`${OUT}: ${lines.length} chords, ${count} fingerings, ${source.length} bytes`);
+writeFileSync(OUT, text);
+console.log(`${OUT}: ${lines.length} chords, ${count} fingerings, ${text.length} bytes`);

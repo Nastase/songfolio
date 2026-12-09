@@ -91,6 +91,10 @@ describe('instrument', () => {
 		expect(named(paste('Song Chords by Band', 'Tuning: G C E A'))).toBe('ukulele');
 		expect(named(paste('Song Chords by Band', 'Tuning: G3 C4 E4 A4'))).toBe('ukulele');
 		expect(named(paste('Song Chords by Band', 'Tuning: E A D G B E'))).toBe('guitar');
+		expect(named(paste('Song Chords by Band', 'Tuning: Eb Ab Db Gb Bb Eb'))).toBe('guitar');
+		expect(named(paste('Song Chords by Band', 'Tuning: D G B D'))).toBe('cavaquinho');
+		expect(named(paste('Song Chords by Band', 'Tuning: D G B E'))).toBe('baritone ukulele');
+		expect(named(paste('Song Chords by Band', 'Tuning: A C E G'))).toBeNull();
 		expect(named(paste('Song Chords by Band', 'Tuning: Standard'))).toBeNull();
 	});
 
@@ -98,7 +102,10 @@ describe('instrument', () => {
 		expect(named(paste('Song', 'Played on uke, capo off'))).toBe('ukulele');
 		expect(named(paste('Song', 'Arranjo para violão'))).toBe('guitar');
 		expect(named(paste('Song', 'Tenor ukulele'))).toBe('ukulele');
-		expect(named(paste('Song', 'Baritone ukulele'))).toBeNull();
+		expect(named(paste('Song', 'Baritone ukulele'))).toBe('baritone ukulele');
+		expect(named(paste('Song', 'Baritone uke, capo 2'))).toBe('baritone ukulele');
+		expect(named(paste('Song', 'Baritone guitar'))).toBeNull();
+		expect(named(paste('Song', 'Cifra para cavaco'))).toBe('cavaquinho');
 		expect(named(paste('Song', 'Bass guitar'))).toBeNull();
 		expect(named(paste('Song', 'Ukulele or guitar'))).toBeNull();
 	});

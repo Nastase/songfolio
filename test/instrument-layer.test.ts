@@ -28,7 +28,7 @@ const FOUR: Instrument = {
 	exampleShape: 'C 0 0 0 3',
 };
 
-/** Two chords in the generated library format: frets, fingers, then barres (hex). */
+/** Three chords in the generated library format: frets, fingers, then barres (base 36). */
 const DATA = ['C major 00030003', 'A minor 20002000', 'D major 222022202'];
 
 const errorsOf = (source: string) => checkShapes(parseSong(source), FOUR).map((error) => error.message);

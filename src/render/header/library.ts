@@ -8,6 +8,8 @@
 
 import type { Instrument } from '../../model/instrument';
 import { readChord, type Chord } from '../../parser/chord';
+import { CHORDS as BARITONE_UKULELE_CHORDS } from './chords/baritone-ukulele';
+import { CHORDS as CAVAQUINHO_CHORDS } from './chords/cavaquinho';
 import { CHORDS as GUITAR_CHORDS } from './chords/guitar';
 import { CHORDS as UKULELE_CHORDS } from './chords/ukulele';
 
@@ -37,6 +39,8 @@ export interface LibraryEntry {
 const CHORD_DATA: Readonly<Record<string, readonly string[]>> = {
 	guitar: GUITAR_CHORDS,
 	ukulele: UKULELE_CHORDS,
+	'baritone ukulele': BARITONE_UKULELE_CHORDS,
+	cavaquinho: CAVAQUINHO_CHORDS,
 };
 
 /** Library suffixes that are words rather than chord symbols. */
@@ -85,11 +89,11 @@ export function chordLibrary(data: readonly string[], strings: number): ChordLib
 		const fingers: Finger[] = [];
 		for (let string = 0; string < strings; string++) {
 			const fret = text.charAt(string);
-			frets.push(fret === 'x' ? null : parseInt(fret, 16));
+			frets.push(fret === 'x' ? null : parseInt(fret, 36));
 			const finger = text.charAt(strings + string);
 			fingers.push(finger === 'T' ? 'T' : Number(finger));
 		}
-		const barres = [...text.slice(strings * 2)].map((fret) => parseInt(fret, 16));
+		const barres = [...text.slice(strings * 2)].map((fret) => parseInt(fret, 36));
 		return { frets, fingers, barres };
 	}
 

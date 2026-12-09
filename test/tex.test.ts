@@ -1,7 +1,7 @@
 import { readdirSync, readFileSync } from 'node:fs';
 import * as alphaTab from '@coderline/alphatab';
 import { describe, expect, it } from 'vitest';
-import { GUITAR, UKULELE, resolveInstrument } from '../src/model/instrument';
+import { BARITONE_UKULELE, CAVAQUINHO, GUITAR, UKULELE, resolveInstrument } from '../src/model/instrument';
 import type { TabBlock } from '../src/model/song';
 import { parseSong } from '../src/parser';
 import { checkTabTime, parseMeter } from '../src/parser/tab';
@@ -76,6 +76,22 @@ describe('ukulele tab', () => {
 		};
 		expect(pitches('high g')).toEqual([60, 64, 67, 72]);
 		expect(pitches('low g')).toEqual([55, 60, 64, 72]);
+	});
+});
+
+describe('baritone ukulele and cavaquinho tab', () => {
+	it('writes their tunings with octaves, high to low', () => {
+		expect(tuningTex(parseTuning(null, BARITONE_UKULELE), BARITONE_UKULELE)).toBe('\\tuning (E4 B3 G3 D3)');
+		const cavaquinho = (text: string | null) => tuningTex(parseTuning(text, CAVAQUINHO), CAVAQUINHO);
+		expect(cavaquinho(null)).toBe('\\tuning (D5 B4 G4 D4)');
+		expect(cavaquinho('samba')).toBe('\\tuning (D5 B4 G4 D4)');
+		expect(cavaquinho('D G B E')).toBe('\\tuning (E5 B4 G4 D4)');
+		expect(cavaquinho('Portuguese')).toBe('\\tuning (D5 A4 G4 C4)');
+	});
+
+	it('names the tracks', () => {
+		expect(buildTex('0.1', parseTuning(null, CAVAQUINHO), null, CAVAQUINHO).tex).toContain('\\track "Cavaquinho"');
+		expect(buildTex('0.1', parseTuning(null, BARITONE_UKULELE), null, BARITONE_UKULELE).tex).toContain('\\track "Baritone ukulele"');
 	});
 });
 

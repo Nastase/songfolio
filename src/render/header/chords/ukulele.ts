@@ -1,6 +1,6 @@
 /*! @license
- * Ukulele fingerings from chords-db by Tabsy, https://github.com/tabsy-gr/chords-db, commit
- * 43f8b4a7ba7b61b90bb48f8721ae918a4f421d64.
+ * Ukulele fingerings from chords-db by Tabsy,
+ * https://github.com/tabsy-gr/chords-db, commit 43f8b4a7ba7b61b90bb48f8721ae918a4f421d64.
  *
  * MIT License
  *
@@ -30,8 +30,8 @@
 // in main.js, which is all the plugin ships of this data.
 //
 // One chord per entry: its key, its suffix, then its fingerings in the library's order. A
-// fingering is 4 frets in diagram order (hex, x muted), 4 fingers (0 none, 1-4,
-// T thumb), then the frets held by a barre (hex).
+// fingering is 4 frets in diagram order (base 36, x muted), 4 fingers (0 none,
+// 1-4, T thumb), then the frets held by a barre (base 36).
 
 export const CHORDS: readonly string[] = [
 	'C major 00030003 043302113 543332113 57871243',
