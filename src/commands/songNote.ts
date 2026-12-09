@@ -4,7 +4,8 @@
  * Pure TypeScript: no Obsidian imports, so it can be unit-tested.
  */
 
-import { GUITAR } from '../model/instrument';
+import { GUITAR, resolveInstrument, type Instrument } from '../model/instrument';
+import { parseTuning } from '../parser/tuning';
 
 /** The spec's song properties, in the order they are written. */
 export const SONG_PROPERTIES = [
@@ -52,13 +53,18 @@ export const STATUSES = ['to_start', 'learning', 'polishing', 'learned'] as cons
 /** Values of a new song. Null or missing means unknown: the template or the default is kept. */
 export type SongValues = { title: string } & Partial<Record<Exclude<SongProperty, 'title'>, unknown>>;
 
+/** Defaults of a song for an instrument: its id and standard tuning. */
+function defaults(instrument: Instrument): Record<SongProperty, unknown> {
+	return { ...DEFAULTS, instrument: instrument.id, tuning: instrument.standard.join(' ') };
+}
+
 const DEFAULTS: Record<SongProperty, unknown> = {
 	title: null,
 	artist: null,
-	instrument: GUITAR.id,
+	instrument: null,
 	key: null,
 	capo: 0,
-	tuning: GUITAR.standard.join(' '),
+	tuning: null,
 	tempo: null,
 	duration: null,
 	time: '4/4',
@@ -81,21 +87,35 @@ export type FormatDate = (format: string) => string;
 /**
  * The properties of a new song, in order: the song properties, then the marker, then the
  * template's other properties. Values given win over the template, which wins over the defaults;
- * the marker always has its value.
+ * the marker always has its value. The instrument is the one given, the template's, or the
+ * default instrument (an id); the default tuning is that instrument's standard, and a template
+ * tuning that does not fit the instrument (a guitar tuning in a ukulele song) is left out.
  */
 export function songProperties(
 	values: SongValues,
 	marker: Marker,
 	template: Record<string, unknown> | null,
 	formatDate: FormatDate,
+	defaultInstrument: string = GUITAR.id,
 ): Record<string, unknown> {
 	const filled = template ? fillPlaceholders(template, values.title, formatDate) : {};
+	const given = (name: SongProperty): unknown => {
+		const value = (values as Record<string, unknown>)[name];
+		return value !== null && value !== undefined && value !== '' ? value : undefined;
+	};
+	const named = given('instrument') ?? filled.instrument;
+	const { instrument } = resolveInstrument(typeof named === 'string' ? named : null, defaultInstrument);
+	const fallback = defaults(instrument);
+	if (typeof filled.tuning === 'string' && !parseTuning(filled.tuning, instrument).valid) {
+		delete filled.tuning;
+	}
+
 	const result: Record<string, unknown> = {};
 	for (const name of SONG_PROPERTIES) {
-		const given = (values as Record<string, unknown>)[name];
-		if (given !== null && given !== undefined && given !== '') result[name] = given;
+		const value = given(name);
+		if (value !== undefined) result[name] = value;
 		else if (name in filled) result[name] = filled[name];
-		else result[name] = DEFAULTS[name];
+		else result[name] = fallback[name];
 	}
 	result[marker.name] = marker.value;
 	for (const [name, value] of Object.entries(filled)) {

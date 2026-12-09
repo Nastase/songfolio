@@ -14,8 +14,8 @@ export function registerTemplateCommands(plugin: SongfolioPlugin): void {
 		id: 'new-song',
 		name: 'New song',
 		callback: () => {
-			new NewSongModal(app, ({ title, artist }) => {
-				createSongNote(app, plugin.settings, { title, artist }, STARTER_BLOCK).catch((error: unknown) =>
+			new NewSongModal(app, plugin.settings.defaultInstrument, (song) => {
+				createSongNote(app, plugin.settings, song, STARTER_BLOCK).catch((error: unknown) =>
 					report('Could not create the song', error),
 				);
 			}).open();

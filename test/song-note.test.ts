@@ -54,6 +54,33 @@ describe('songProperties', () => {
 		expect(props.type).toBe('guitar_song');
 	});
 
+	it('gives the default instrument and its standard tuning', () => {
+		const props = songProperties({ title: 'Song' }, marker, null, formatDate, 'ukulele');
+		expect(props).toMatchObject({ instrument: 'ukulele', tuning: 'G C E A' });
+	});
+
+	it('takes the tuning from the instrument given, or the template\'s instrument', () => {
+		const given = songProperties({ title: 'Song', instrument: 'ukulele' }, marker, null, formatDate);
+		expect(given).toMatchObject({ instrument: 'ukulele', tuning: 'G C E A' });
+		const templated = songProperties({ title: 'Song' }, marker, { instrument: 'Uke' }, formatDate);
+		expect(templated).toMatchObject({ instrument: 'Uke', tuning: 'G C E A' });
+	});
+
+	it('keeps a template tuning that fits the instrument, and leaves out one that does not', () => {
+		const template = { tuning: 'E A D G B E' };
+		const uke = songProperties({ title: 'Song', instrument: 'ukulele' }, marker, template, formatDate);
+		expect(uke.tuning).toBe('G C E A');
+		const lowG = songProperties({ title: 'Song', instrument: 'ukulele' }, marker, { tuning: 'low g' }, formatDate);
+		expect(lowG.tuning).toBe('low g');
+		const guitar = songProperties({ title: 'Song' }, marker, { tuning: 'drop d' }, formatDate);
+		expect(guitar.tuning).toBe('drop d');
+	});
+
+	it('keeps a tuning given, even one that does not fit', () => {
+		const props = songProperties({ title: 'Song', instrument: 'ukulele', tuning: 'E A D G B E' }, marker, null, formatDate);
+		expect(props.tuning).toBe('E A D G B E');
+	});
+
 	it('keeps template values that are not text', () => {
 		const props = songProperties({ title: 'Song' }, marker, { rating: 3, done: false }, formatDate);
 		expect(props).toMatchObject({ rating: 3, done: false });

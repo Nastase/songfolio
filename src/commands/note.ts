@@ -64,7 +64,8 @@ export async function createSongNote(
 	body: string,
 ): Promise<TFile> {
 	const marker = { name: settings.markerProperty, value: settings.markerValue };
-	const properties = songProperties(values, marker, templateProperties(app, settings), formatNow);
+	const template = templateProperties(app, settings);
+	const properties = songProperties(values, marker, template, formatNow, settings.defaultInstrument);
 	const artist = typeof values.artist === 'string' ? values.artist : null;
 
 	const folder = await songFolder(app, settings);

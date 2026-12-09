@@ -1175,8 +1175,10 @@ Guitar ukulele songs import needing only small fixes; 4-string ASCII tab convert
 - [x] **Decide:** the exit check's 3 Ultimate Guitar ukulele pastes (2026-12-09: real pastes go
       in the gitignored `test/fixtures/private/ug/`, read by the "private pastes" test with their
       expected values in `expected.json`; the committed fixtures are self-written)
-- [ ] New song command and modal: `instrument` from the setting, `tuning` from that instrument's
-      standard (defaults in `songNote.ts` per instrument) (R22)
+- [x] New song command and modal: `instrument` from the setting, `tuning` from that instrument's
+      standard (defaults in `songNote.ts` per instrument) (R22) (2026-12-09: the instrument is the
+      one chosen, the template's, or the setting; a template tuning that does not read on it is
+      left out, so a 1.1 template with `tuning: E A D G B E` still makes a working ukulele song)
 - [ ] Importer: an instrument choice in the import modal (the setting by default); "ukulele" or
       "uke" in the pasted header picks ukulele; the tuning is read against that instrument (R22)
 - [ ] ASCII → `%tab`: string count from the song's instrument; the notices no longer say

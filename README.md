@@ -188,8 +188,9 @@ note's name.
 Three commands build the library. New and imported songs go in the **Song folder** of the
 settings (`Songs` by default), named "Artist - Title".
 
-- **New song** asks for the title and artist, then creates a note with every song property
-  filled in and an empty `songsheet` block.
+- **New song** asks for the title, artist and instrument (the default instrument first), then
+  creates a note with every song property filled in, the tuning being the instrument's standard,
+  and an empty `songsheet` block.
 - **Create starter songs base** creates `Songs.base` in the song folder with the views "Learning
   now", "To start", "By artist" and "Learned". An existing `Songs.base` is opened unchanged.
 - **Import song from clipboard** reads a song copied from Ultimate Guitar or Cifra Club. See

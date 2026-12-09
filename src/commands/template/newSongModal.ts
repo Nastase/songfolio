@@ -1,19 +1,24 @@
 import { Modal, Setting, type App, type ButtonComponent } from 'obsidian';
+import { INSTRUMENT_NAMES } from '../../settings/values';
 
-export interface TitleAndArtist {
+export interface NewSong {
 	title: string;
 	artist: string | null;
+	/** Instrument id. */
+	instrument: string;
 }
 
-/** Asks for the title and artist of a new song; the title is required. */
+/** Asks for the title, artist and instrument of a new song; the title is required. */
 export class NewSongModal extends Modal {
 	private title = '';
 	private artist = '';
 	private button: ButtonComponent | null = null;
 
+	/** `instrument` is the one chosen first: the default instrument setting. */
 	constructor(
 		app: App,
-		private readonly onSubmit: (song: TitleAndArtist) => void,
+		private instrument: string,
+		private readonly onSubmit: (song: NewSong) => void,
 	) {
 		super(app);
 	}
@@ -34,6 +39,12 @@ export class NewSongModal extends Modal {
 			text.setPlaceholder('Artist').onChange((value) => (this.artist = value));
 			this.submitOnEnter(text.inputEl);
 		});
+		new Setting(contentEl).setName('Instrument').addDropdown((dropdown) =>
+			dropdown
+				.addOptions(INSTRUMENT_NAMES)
+				.setValue(this.instrument)
+				.onChange((value) => (this.instrument = value)),
+		);
 		new Setting(contentEl).addButton((button) => {
 			this.button = button;
 			button.setButtonText('Create').setCta().setDisabled(true).onClick(() => this.submit());
@@ -57,6 +68,6 @@ export class NewSongModal extends Modal {
 		const title = this.title.trim();
 		if (title === '') return;
 		this.close();
-		this.onSubmit({ title, artist: this.artist.trim() || null });
+		this.onSubmit({ title, artist: this.artist.trim() || null, instrument: this.instrument });
 	}
 }
