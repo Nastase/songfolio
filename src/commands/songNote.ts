@@ -4,6 +4,8 @@
  * Pure TypeScript: no Obsidian imports, so it can be unit-tested.
  */
 
+import { GUITAR } from '../model/instrument';
+
 /** The spec's song properties, in the order they are written. */
 export const SONG_PROPERTIES = [
 	'title',
@@ -53,7 +55,7 @@ const DEFAULTS: Record<SongProperty, unknown> = {
 	artist: null,
 	key: null,
 	capo: 0,
-	tuning: 'E A D G B E',
+	tuning: GUITAR.standard.join(' '),
 	tempo: null,
 	duration: null,
 	time: '4/4',
