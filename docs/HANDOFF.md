@@ -1209,7 +1209,19 @@ Guitar ukulele songs import needing only small fixes; 4-string ASCII tab convert
 - [x] Autocomplete: the `%shape` detail names the instrument's string order (R22) (2026-12-09:
       already so since Phase 9, through `stringOrder`; tests added for the ukulele detail and
       library fingering)
-- [ ] Import fixtures in `test/fixtures/ug/`, public-domain or self-written text only
+- [x] Import fixtures in `test/fixtures/ug/`, public-domain or self-written text only
+      (2026-12-09: `ukulele.txt`, "My Bonnie Lies over the Ocean" as an Ultimate Guitar ukulele
+      page with a 4-string intro tab)
+- [ ] ➕ Exit check: 3 real Ultimate Guitar ukulele pastes in `test/fixtures/private/ug/` (with
+      `instrument` in `expected.json`), and the new song and import modals on the Android tablet
+      (2026-12-09, desktop through the Obsidian CLI: New song with Ukulele picked writes
+      `instrument: ukulele` and `tuning: G C E A`; the import modal picks Ukulele from the
+      fixture's paste; a 4-string `%ascii` box in a ukulele note converts to `%tab`)
+
+**For Phase 12:** the importer ignores an instrument name after "baritone" (`OTHER_INSTRUMENT`
+in `src/commands/import/convert.ts`) unless the two words are themselves a name, so the baritone
+entry's aliases (`baritone ukulele`, `baritone uke`) make a paste name it with no other change.
+The Ultimate Guitar title pattern knows `Ukulele Chords` only.
 
 ### Phase 12: baritone ukulele and cavaquinho
 
