@@ -138,6 +138,11 @@ describe('facts', () => {
 		});
 	});
 
+	it('leaves out the autoscroll speed of an Ultimate Guitar page', () => {
+		const song = importSong('Song Ukulele Chords by Band\nSpeed: 0.2\n0.2\nTranspose\n[Intro]\nC');
+		expect(song.body).toBe('[Intro]\nC\n');
+	});
+
 	it('writes a named tuning as notes', () => {
 		expect(facts('Tuning: Half Step Down').tuning).toBe('Eb Ab Db Gb Bb Eb');
 		expect(facts('Afinação: Meio tom abaixo').tuning).toBe('Eb Ab Db Gb Bb Eb');

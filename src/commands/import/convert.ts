@@ -87,9 +87,11 @@ const HEADER = /^\s*\[[^\]]+\]/;
 const FACT_LABEL = /(Tuning|Key|Capo|Difficulty|Tempo|BPM|Tom|Afinação|Afinacao)\s*:/g;
 const CIFRA_CAPO = /Capotraste\s+(?:na\s+)?(\d+)/i;
 
-/** Page text around the song on Ultimate Guitar: buttons, counters, credits. */
+/** Page text around the song on Ultimate Guitar: buttons, counters, credits, autoscroll speed. */
 const CHROME = [
 	/^\s*\d[\d,.]*\s*views/i,
+	/^\s*Speed\s*:/i,
+	/^\s*\d+(\.\d+)?\s*$/,
 	/^\s*(Tempo|Transpose|Autoscroll|Font|Chords|Strumming|Print|Edit|Official|Pro)\s*$/i,
 	/^\s*Author\b/i,
 ];
