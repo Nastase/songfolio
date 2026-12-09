@@ -1094,9 +1094,9 @@ guitar songs render and export to PDF the same as before (before/after PNGs from
       instrument through shape, tuning, library, layout and tex (2026-12-09: same expected values,
       call sites pass `GUITAR`; `test/instrument-layer.test.ts` also covers ASCII conversion and
       transpose)
-- [ ] Before/after PDF comparison of the guitar songs; check one song on the Android tablet
-      (2026-12-09: desktop done, all 14 songs in `dev-vault/Songs` at A4, 25 pages identical at
-      60 and 150 dpi; the tablet check is open)
+- [x] Before/after PDF comparison of the guitar songs; check one song on the Android tablet
+      (2026-12-09: all 14 songs in `dev-vault/Songs` at A4, 25 pages identical at 60 and 150 dpi;
+      Chord diagrams and Greensleeves checked on the tablet)
 - [x] `refactor` commits, one per layer
 
 **For Phase 10:** the instrument is still `GUITAR` where the song's should be resolved:
