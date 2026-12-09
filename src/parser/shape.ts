@@ -9,14 +9,11 @@
 import type { Instrument } from '../model/instrument';
 import type { ChordShape, ParseError, Song } from '../model/song';
 
-const USAGE = 'Write the shape as %shape <chord> <frets>, e.g. %shape C x 3 2 0 1 0.';
-
 export interface ShapeResult {
-	/** Null when the line has no chord or no frets. */
+	/** Null when the line has no chord or no frets; `checkShapes` reports it. */
 	shape: ChordShape | null;
 	/** The chord when it could be read, even if the frets have errors. */
 	chord: string | null;
-	errors: ParseError[];
 }
 
 /**
@@ -28,7 +25,7 @@ export interface ShapeResult {
 export function parseShape(args: string, line: number): ShapeResult {
 	const [chord, ...words] = args.trim().split(/\s+/).filter((word) => word !== '');
 	if (!chord || words.length === 0) {
-		return { shape: null, chord: chord ?? null, errors: [{ line, message: USAGE }] };
+		return { shape: null, chord: chord ?? null };
 	}
 
 	const tokens = words.length === 1 ? [...(words[0] ?? '')] : words;
@@ -42,7 +39,7 @@ export function parseShape(args: string, line: number): ShapeResult {
 
 	const shape: ChordShape = { chord, frets, line };
 	if (unread.length > 0) shape.unread = unread;
-	return { shape, chord, errors: [] };
+	return { shape, chord };
 }
 
 /** The problems of one shape on an instrument: bad frets, the wrong string count, every string muted. */
@@ -73,14 +70,16 @@ export function shapeErrors(shape: ChordShape, instrument: Instrument): ParseErr
 
 /**
  * The errors of every `%shape` line of a song, repeats of a chord included, measured against its
- * instrument.
+ * instrument. A line without a chord or frets gets the instrument's example.
  */
 export function checkShapes(song: Song, instrument: Instrument): ParseError[] {
 	return song.directives
 		.filter((directive) => directive.name === 'shape')
 		.flatMap(({ args, line }) => {
 			const { shape } = parseShape(args, line);
-			return shape ? shapeErrors(shape, instrument) : [];
+			if (shape) return shapeErrors(shape, instrument);
+			const message = `Write the shape as %shape <chord> <frets>, e.g. %shape ${instrument.exampleShape}.`;
+			return [{ line, message }];
 		});
 }
 

@@ -24,7 +24,6 @@ describe('%shape', () => {
 		expect(parseShape('C 8 10 10 9 8 8', 3)).toEqual({
 			shape: { chord: 'C', frets: [8, 10, 10, 9, 8, 8], line: 3 },
 			chord: 'C',
-			errors: [],
 		});
 	});
 
@@ -49,8 +48,9 @@ describe('%shape', () => {
 	it('reports a line without frets or chord', () => {
 		const usage = 'Write the shape as %shape <chord> <frets>, e.g. %shape C x 3 2 0 1 0.';
 		expect(errorsOf('')).toEqual([{ line: 7, message: usage }]);
-		expect(parseShape('', 7)).toEqual({ shape: null, chord: null, errors: [{ line: 7, message: usage }] });
-		expect(parseShape('C', 7)).toEqual({ shape: null, chord: 'C', errors: [{ line: 7, message: usage }] });
+		expect(errorsOf('C')).toEqual([{ line: 7, message: usage }]);
+		expect(parseShape('', 7)).toEqual({ shape: null, chord: null });
+		expect(parseShape('C', 7)).toEqual({ shape: null, chord: 'C' });
 	});
 
 	it('reports the wrong number of strings', () => {

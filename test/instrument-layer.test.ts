@@ -25,6 +25,7 @@ const FOUR: Instrument = {
 	stringOrder: 'G to A',
 	tuningOrder: 'G to A',
 	track: 'Four',
+	exampleShape: 'C 0 0 0 3',
 };
 
 /** Two chords in the generated library format: frets, fingers, then barres (hex). */

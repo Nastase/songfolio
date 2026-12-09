@@ -34,6 +34,8 @@ export interface Instrument {
 	tuningOrder: string;
 	/** The track name of a `%tab` staff (alphaTex `\track`). */
 	track: string;
+	/** The arguments of a `%shape` line for C, as messages give an example: 'C x 3 2 0 1 0'. */
+	exampleShape: string;
 }
 
 export const GUITAR: Instrument = {
@@ -59,6 +61,7 @@ export const GUITAR: Instrument = {
 	stringOrder: 'low E to high E',
 	tuningOrder: 'low to high',
 	track: 'Guitar',
+	exampleShape: 'C x 3 2 0 1 0',
 };
 
 /** Every instrument, in the order the settings list them. */

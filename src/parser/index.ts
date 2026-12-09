@@ -186,7 +186,6 @@ export function parseSong(source: string): Song {
 	/** A chord's first `%shape` line counts, even with errors: a later one is a repeat. */
 	function addShape(args: string, line: number) {
 		const result = parseShape(args, line);
-		errors.push(...result.errors);
 		if (result.chord === null) return;
 		const earlier = shapeLines.get(result.chord);
 		if (earlier !== undefined) {
