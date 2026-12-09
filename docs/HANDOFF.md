@@ -1233,11 +1233,26 @@ The Ultimate Guitar title pattern knows `Ukulele Chords` only.
 **Exit:** one dev-vault song for each instrument renders, with a diagram or a clear placeholder
 for every chord, and a `%tab`.
 
-- [ ] **Decide:** cavaquinho named tunings besides the standard D G B D (regional tunings differ;
-      settle with real songs in hand)
-- [ ] Build script `baritone-ukulele` mode: from `ukulele.json`, keys moved up 7 semitones; slash
-      chords whose bass is not the lowest note on the baritone are left out. Tests on the G, C
-      and D7 shapes (R23)
+- [x] **Decide:** cavaquinho named tunings besides the standard D G B D (regional tunings differ;
+      settle with real songs in hand) (2026-12-09: `standard` and `samba` = D G B D, the
+      Brazilian tuning, sounding D4 G4 B4 D5 (chords-db writes D3; the instrument sounds an octave
+      up, which only the `%tab` staff uses); `portuguese` and `portuguesa` = C G A D, read as
+      C4 G4 A4 D5 with the C lowest. D G B E, the top four strings of a guitar, is written as
+      notes and has no name. G G B D and A A C# E were dropped: no source found)
+- [x] ➕ **Decide:** diagrams for a tuning whose notes are another instrument's standard
+      (2026-12-09: a cavaquinho in D G B E takes the baritone ukulele library, with the same notes;
+      retuning the D G B D fingerings would drop every shape with an open top string. The rule is
+      generic: same string count and the same notes, string by string)
+- [x] ➕ **Decide:** slash chords on instruments that do not carry the bass (2026-12-09: ukulele,
+      baritone ukulele and cavaquinho have no slash chords in their libraries; `D/F#` shows the
+      D fingerings and keeps its label. Guitar is unchanged. An instrument flag, `carriesBass`)
+- [x] ➕ **Decide:** the missing cavaquinho chord types (no 9ths, aug or 6(9)) (2026-12-09: count
+      the gaps this phase and decide afterwards; until then a placeholder, or a `%shape`)
+- [ ] Build script `baritone-ukulele` mode: from `ukulele.json`, keys moved up 7 semitones. Tests
+      on the G, C and D7 shapes (R23) (the ukulele data has no slash chords, so the script stops
+      if it ever meets one rather than leaving them out)
+- [ ] ➕ Library lookup: the slash-chord fallback and the library of a tuning that is another
+      instrument's standard, in `libraryVoicings`
 - [ ] `chords/cavaquinho.ts` from `cavaquinho.json` (R23)
 - [ ] Registry entries (D3 G3 B3 E4; D3 G3 B3 D4) and their named tunings (R23)
 - [ ] ➕ Count how many chords of the dev-vault songs have no cavaquinho fingering (its library
