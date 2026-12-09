@@ -64,8 +64,35 @@ export const GUITAR: Instrument = {
 	exampleShape: 'C x 3 2 0 1 0',
 };
 
+/**
+ * Soprano, concert and tenor ukulele: the same strings and chord shapes. The G string is re-entrant
+ * (high, G4) unless the tuning gives it an octave lower (`low g`, G3); diagrams are the same
+ * either way, and only a `%tab` staff sounds the octave.
+ */
+export const UKULELE: Instrument = {
+	id: 'ukulele',
+	name: 'Ukulele',
+	aliases: ['uke', 'soprano ukulele', 'concert ukulele', 'tenor ukulele'],
+	strings: 4,
+	standard: ['G', 'C', 'E', 'A'],
+	standardMidi: [67, 60, 64, 69],
+	tunings: {
+		standard: 'G C E A',
+		'high g': 'G C E A',
+		'low g': 'G3 C4 E4 A4',
+		// Every string 2 semitones up: the shapes keep their names, and the header shows the sounding key.
+		'd tuning': 'A D F# B',
+	},
+	maxFret: 19,
+	reentrant: true,
+	stringOrder: 'G to A',
+	tuningOrder: 'G to A',
+	track: 'Ukulele',
+	exampleShape: 'C 0 0 0 3',
+};
+
 /** Every instrument, in the order the settings list them. */
-export const INSTRUMENTS: readonly Instrument[] = [GUITAR];
+export const INSTRUMENTS: readonly Instrument[] = [GUITAR, UKULELE];
 
 /** A name as instruments and tunings are matched: any case, spaces and hyphens alike. */
 export function nameKey(value: string): string {

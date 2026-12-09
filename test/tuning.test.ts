@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { GUITAR } from '../src/model/instrument';
+import { GUITAR, UKULELE } from '../src/model/instrument';
 import { checkTuning, parseTuning } from '../src/parser/tuning';
 
 const notesOf = (text: string | null) => {
@@ -84,5 +84,43 @@ describe('tuning property', () => {
 			},
 		]);
 		expect(checkTuning(parseTuning('DADGBE', GUITAR), GUITAR)).toEqual([]);
+	});
+});
+
+describe('ukulele tuning', () => {
+	const tuning = (text: string | null) => parseTuning(text, UKULELE);
+
+	it('is G C E A, high G, when empty or standard', () => {
+		const high = { valid: true, notes: ['G', 'C', 'E', 'A'], offsets: [0, 0, 0, 0], shift: 0 };
+		expect(tuning(null)).toEqual(high);
+		expect(tuning('standard')).toEqual(high);
+		expect(tuning('High-G')).toEqual(high);
+		expect(tuning('gcea')).toEqual(high);
+	});
+
+	it('keeps the low G an octave down, with the same chord shapes', () => {
+		const low = { valid: true, notes: ['G', 'C', 'E', 'A'], offsets: [0, 0, 0, 0], shift: 0, midi: [55, 60, 64, 69] };
+		expect(tuning('low g')).toEqual(low);
+		expect(tuning('G3 C4 E4 A4')).toEqual(low);
+	});
+
+	it('reads D tuning as every string 2 semitones up', () => {
+		expect(tuning('D tuning')).toEqual({
+			valid: true,
+			notes: ['A', 'D', 'F#', 'B'],
+			offsets: [2, 2, 2, 2],
+			shift: 2,
+		});
+	});
+
+	it('names the strings from G to A when the tuning is not 4 notes', () => {
+		expect(checkTuning(tuning('E A D G B E'), UKULELE)).toEqual([
+			{
+				line: null,
+				message:
+					'Tuning E A D G B E is not 4 notes from G to A, such as G C E A; chord diagrams and tabs use standard tuning.',
+			},
+		]);
+		expect(tuning('drop d')).toEqual({ valid: false, text: 'drop d' });
 	});
 });

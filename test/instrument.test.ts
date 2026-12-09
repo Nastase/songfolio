@@ -1,14 +1,24 @@
 import { describe, expect, it } from 'vitest';
-import { GUITAR, instrumentById, nameKey, resolveInstrument } from '../src/model/instrument';
+import { GUITAR, INSTRUMENTS, UKULELE, instrumentById, nameKey, resolveInstrument } from '../src/model/instrument';
+import { parseTuning } from '../src/parser/tuning';
 
 describe('instrument registry', () => {
-	it('lists the guitar strings in diagram order', () => {
-		expect(GUITAR.standard).toHaveLength(GUITAR.strings);
-		expect(GUITAR.standardMidi).toHaveLength(GUITAR.strings);
+	it.each(INSTRUMENTS)('lists the $id strings in diagram order, standard tuning first', (instrument) => {
+		expect(instrument.standard).toHaveLength(instrument.strings);
+		expect(instrument.standardMidi).toHaveLength(instrument.strings);
+		const standard = parseTuning(instrument.tunings.standard ?? null, instrument);
+		expect(standard).toMatchObject({ valid: true, notes: instrument.standard, shift: 0 });
+	});
+
+	it.each(INSTRUMENTS)('reads every $id named tuning', (instrument) => {
+		for (const name of Object.keys(instrument.tunings)) {
+			expect(parseTuning(name, instrument).valid, name).toBe(true);
+		}
 	});
 
 	it('finds an instrument by id, and guitar for an unknown id', () => {
 		expect(instrumentById('guitar')).toBe(GUITAR);
+		expect(instrumentById('ukulele')).toBe(UKULELE);
 		expect(instrumentById('banjo')).toBe(GUITAR);
 	});
 
@@ -27,15 +37,27 @@ describe('instrument property', () => {
 
 	it('reads ids and other names in any case', () => {
 		for (const value of ['guitar', 'Guitar', 'GUITAR', 'violão', 'Violao']) {
-			expect(resolveInstrument(value, 'guitar')).toEqual({ instrument: GUITAR, error: null });
+			expect(resolveInstrument(value, 'ukulele')).toEqual({ instrument: GUITAR, error: null });
 		}
+		for (const value of ['ukulele', 'Uke', 'soprano ukulele', 'Concert-Ukulele', 'tenor  ukulele']) {
+			expect(resolveInstrument(value, 'guitar')).toEqual({ instrument: UKULELE, error: null });
+		}
+	});
+
+	it('uses the default instrument when empty', () => {
+		expect(resolveInstrument(null, 'ukulele')).toEqual({ instrument: UKULELE, error: null });
 	});
 
 	it('reports a value that names no instrument and uses the default', () => {
 		expect(resolveInstrument(' banjo ', 'guitar')).toEqual({
 			instrument: GUITAR,
-			error: { line: null, message: 'Instrument banjo is not known; use guitar. The song is shown for guitar.' },
+			error: {
+				line: null,
+				message: 'Instrument banjo is not known; use guitar or ukulele. The song is shown for guitar.',
+			},
 		});
-		expect(resolveInstrument('tenor', 'guitar').error).not.toBeNull();
+		for (const value of ['tenor', 'baritone', 'guitarra']) {
+			expect(resolveInstrument(value, 'guitar').error, value).not.toBeNull();
+		}
 	});
 });
