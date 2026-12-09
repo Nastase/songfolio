@@ -1,5 +1,5 @@
 import { setIcon } from 'obsidian';
-import type { Instrument } from '../../model/instrument';
+import { GUITAR, type Instrument } from '../../model/instrument';
 import type { SongMeta, StrumPattern } from '../../model/song';
 import { soundingKey } from '../../parser/key';
 import { formatDuration } from '../../parser/properties';
@@ -40,7 +40,7 @@ export function renderHeader(meta: SongMeta, context: HeaderContext, el: HTMLEle
 	const { patterns, time, instrument, tuning, diagrams, onPick } = context;
 	el.createDiv({ cls: 'songfolio-title', text: meta.title });
 	if (meta.artist) el.createDiv({ cls: 'songfolio-artist', text: meta.artist });
-	renderFacts(meta, tuning, el);
+	renderFacts(meta, instrument, tuning, el);
 	const notes = tuning.valid ? tuning.notes : instrument.standard;
 	renderChords(diagrams, stringNames(notes, instrument.reentrant), el, onPick);
 	renderPatterns(patterns, time, el);
@@ -78,10 +78,12 @@ export function showScrolling(button: HTMLElement, scrolling: boolean): void {
 	button.toggleClass('is-active', scrolling);
 }
 
-function renderFacts(meta: SongMeta, tuning: Tuning, el: HTMLElement): void {
+function renderFacts(meta: SongMeta, instrument: Instrument, tuning: Tuning, el: HTMLElement): void {
 	// A tuning that cannot be read counts as standard, as for the diagrams.
 	const shift = tuning.valid ? tuning.shift : 0;
 	const facts: [string, string | null][] = [
+		// Guitar is what a song is for unless it says otherwise.
+		['Instrument', instrument.id === GUITAR.id ? null : instrument.name],
 		['Key', meta.key],
 		['Sounding key', soundingKey(meta.key, meta.capo, shift)],
 		['Capo', meta.capo === null ? null : String(meta.capo)],

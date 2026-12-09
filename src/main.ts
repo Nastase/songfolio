@@ -40,7 +40,13 @@ export default class SongfolioPlugin extends Plugin {
 		registerConvertTabCommand(this);
 		registerTransposeCommands(this);
 		registerScrollCommand(this);
-		this.registerEditorSuggest(new SongSuggest(this.app, () => this.settings.blockName));
+		this.registerEditorSuggest(
+			new SongSuggest(
+				this.app,
+				() => this.settings.blockName,
+				() => this.settings.defaultInstrument,
+			),
+		);
 		this.register(registerHighlighting(window, this.settings.blockName));
 		this.addSettingTab(new SongfolioSettingTab(this.app, this));
 	}

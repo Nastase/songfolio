@@ -8,7 +8,7 @@ import { songChords } from '../parser/chords';
 import { checkTabTime, parseMeter, type Meter } from '../parser/tab';
 import { checkTuning, parseTuning, type Tuning } from '../parser/tuning';
 import { checkShapes, playableShapes } from '../parser/shape';
-import { GUITAR, type Instrument } from '../model/instrument';
+import { resolveInstrument, type Instrument, type ResolvedInstrument } from '../model/instrument';
 import type { LyricsFont } from '../settings';
 import { editOnClick } from './editOnClick';
 import { renderControls, renderHeader, showScrolling } from './header';
@@ -150,9 +150,10 @@ export class SongBlock extends MarkdownRenderChild implements ScrollTarget {
 		if (this.print) root.setCssProps({ '--songfolio-print-width': `${this.print.width}px` });
 
 		const time = parseTime(meta.time);
-		const instrument = GUITAR;
+		const { instrument, error } = this.instrumentOf(meta);
 		const tuning = parseTuning(meta.tuning, instrument);
 		const errors = [
+			...(error ? [error] : []),
 			...checkShapes(song, instrument),
 			...song.errors,
 			...checkTuning(tuning, instrument),
@@ -178,12 +179,17 @@ export class SongBlock extends MarkdownRenderChild implements ScrollTarget {
 	private renderHeader(meta: SongMeta, el: HTMLElement): void {
 		const { song } = this;
 		const time = parseTime(meta.time);
-		const instrument = GUITAR;
+		const { instrument } = this.instrumentOf(meta);
 		const tuning = parseTuning(meta.tuning, instrument);
 		const diagrams = chordDiagrams(songChords(song), playableShapes(song, instrument), tuning, instrument);
 		const onPick = (diagram: ChordDiagram, choices: ShapeChoice[], names: readonly string[]) =>
 			this.chooseShape(diagram, choices, names);
 		renderHeader(meta, { patterns: song.patterns, time, instrument, tuning, diagrams, onPick }, el);
+	}
+
+	/** The song's instrument: its `instrument` property, or the default instrument setting. */
+	private instrumentOf(meta: SongMeta): ResolvedInstrument {
+		return resolveInstrument(meta.instrument, this.host.settings.defaultInstrument);
 	}
 
 	/** Transposes this block's chords in the note, and the `key` property; the block then renders again. */
@@ -194,7 +200,7 @@ export class SongBlock extends MarkdownRenderChild implements ScrollTarget {
 			return;
 		}
 		const song = { sourcePath: this.sourcePath, fenceStart: info.lineStart, source: this.source };
-		transposeRenderedSong(this.host.app, this.host.settings.blockName, song, semitones);
+		transposeRenderedSong(this.host.app, this.host.settings, song, semitones);
 	}
 
 	private addTab(tab: TabBlock, el: HTMLElement, instrument: Instrument, tuning: Tuning, meter: Meter | null): void {
@@ -207,9 +213,9 @@ export class SongBlock extends MarkdownRenderChild implements ScrollTarget {
 	}
 
 	/**
-	 * Redraws the block when a property it uses changed. `time` and `tuning` change the errors,
-	 * the strum drawings and the tabs, so the whole block is drawn again; any other property
-	 * changes only the header, and the tabs are kept.
+	 * Redraws the block when a property it uses changed. `time`, `tuning` and `instrument` change
+	 * the errors, the strum drawings and the tabs, so the whole block is drawn again; any other
+	 * property changes only the header, and the tabs are kept.
 	 */
 	private update(): void {
 		const meta = readMeta(this.cachedFrontmatter(), this.basename());
@@ -218,7 +224,12 @@ export class SongBlock extends MarkdownRenderChild implements ScrollTarget {
 		this.meta = meta;
 
 		const header = this.containerEl.querySelector<HTMLElement>('.songfolio-header');
-		if (previous && header && meta.time === previous.time && meta.tuning === previous.tuning) {
+		const sameBody =
+			previous !== null &&
+			meta.time === previous.time &&
+			meta.tuning === previous.tuning &&
+			meta.instrument === previous.instrument;
+		if (header && sameBody) {
 			header.empty();
 			this.renderHeader(meta, header);
 			return;

@@ -9,7 +9,7 @@ import {
 } from 'obsidian';
 import { blockAt, findSongBlocks } from '../commands/songBlocks';
 import { readMeta } from '../parser/properties';
-import { GUITAR } from '../model/instrument';
+import { resolveInstrument } from '../model/instrument';
 import { parseTuning } from '../parser/tuning';
 import { suggestAt, type Suggestion } from './suggestions';
 
@@ -24,6 +24,7 @@ export class SongSuggest extends EditorSuggest<Suggestion> {
 	constructor(
 		app: App,
 		private readonly blockName: () => string,
+		private readonly defaultInstrument: () => string,
 	) {
 		super(app);
 	}
@@ -38,8 +39,9 @@ export class SongSuggest extends EditorSuggest<Suggestion> {
 		if (!block || cursor.line <= block.start || cursor.line >= block.end) return null;
 
 		const frontmatter = file ? this.app.metadataCache.getFileCache(file)?.frontmatter : undefined;
-		const instrument = GUITAR;
-		const tuning = parseTuning(readMeta(frontmatter, '').tuning, instrument);
+		const meta = readMeta(frontmatter, '');
+		const { instrument } = resolveInstrument(meta.instrument, this.defaultInstrument());
+		const tuning = parseTuning(meta.tuning, instrument);
 		const body = lines.slice(block.start + 1, block.end);
 		const context = suggestAt(body, cursor.line - block.start - 1, cursor.ch, tuning, instrument);
 		if (!context) return null;
