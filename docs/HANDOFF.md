@@ -1293,8 +1293,10 @@ for every chord, and a `%tab`.
       each, a ukulele note example, low G, moved tunings, slash chords and the library gaps; the
       property and settings tables, `%shape`, `%tab` string numbers, Limits and Credits.
       `test/readme.test.ts` reads an example's instrument from the front matter above it)
-- [ ] `manifest.json` and `package.json` description and keywords; the overview line in
-      `CLAUDE.md`
+- [x] `manifest.json` and `package.json` description and keywords; the overview line in
+      `CLAUDE.md` (2026-12-09: "Render songs for guitar, ukulele and cavaquinho with chords,
+      lyrics, strumming patterns and tablature from one code block."; keywords `ukulele`,
+      `baritone-ukulele`, `cavaquinho`. `minAppVersion` stays 1.10.0: no newer API since 1.1.1)
 - [ ] Release notes; tag `1.2.0` as in Phase 8; post in the forum thread
 
 ---
