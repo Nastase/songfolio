@@ -1212,7 +1212,7 @@ Guitar ukulele songs import needing only small fixes; 4-string ASCII tab convert
 - [x] Import fixtures in `test/fixtures/ug/`, public-domain or self-written text only
       (2026-12-09: `ukulele.txt`, "My Bonnie Lies over the Ocean" as an Ultimate Guitar ukulele
       page with a 4-string intro tab)
-- [ ] ➕ Exit check: 3 real Ultimate Guitar ukulele pastes in `test/fixtures/private/ug/` (with
+- [x] ➕ Exit check: 3 real Ultimate Guitar ukulele pastes in `test/fixtures/private/ug/` (with
       `instrument` in `expected.json`), and the new song and import modals on the Android tablet
       (2026-12-09, desktop through the Obsidian CLI: New song with Ukulele picked writes
       `instrument: ukulele` and `tuning: G C E A`; the import modal picks Ukulele from the
@@ -1221,7 +1221,7 @@ Guitar ukulele songs import needing only small fixes; 4-string ASCII tab convert
       ukulele pages, titled "… Ukulele Chords by …", all name the ukulele and read `G C E A`, with
       no parse errors and every chord in the ukulele library. One fix: the pages' autoscroll
       "Speed: 0.2" lines were kept as song text. Left as is: an author's fingering note above the
-      song, "Fadd9 2-0-3-0 or 0-0-1-0", stays a text line to delete. Tablet still to check)
+      song, "Fadd9 2-0-3-0 or 0-0-1-0", stays a text line to delete. Tablet checked the same day: both modals and the imports work)
 
 **For Phase 12:** the importer ignores an instrument name after "baritone" (`OTHER_INSTRUMENT`
 in `src/commands/import/convert.ts`) unless the two words are themselves a name, so the baritone
