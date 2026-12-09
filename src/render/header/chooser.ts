@@ -11,7 +11,8 @@ export class ShapeChooser extends Modal {
 		app: App,
 		private readonly diagram: ChordDiagram,
 		private readonly choices: readonly ShapeChoice[],
-		private readonly tuning: readonly string[],
+		/** The strings as screen readers name them (see `stringNames`). */
+		private readonly names: readonly string[],
 		private readonly onPick: (frets: (number | null)[] | null) => void,
 	) {
 		super(app);
@@ -31,7 +32,7 @@ export class ShapeChooser extends Modal {
 				attr: { 'aria-pressed': String(choice.current) },
 			});
 			option.toggleClass('is-current', choice.current);
-			drawVoicing(option, chord, choice.voicing, this.tuning);
+			drawVoicing(option, chord, choice.voicing, this.names);
 			const caption = [choice.label, choice.current ? 'Current' : null].filter((part) => part !== null).join(' · ');
 			option.createDiv({ cls: 'songfolio-chooser-caption', text: caption });
 

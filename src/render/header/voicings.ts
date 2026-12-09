@@ -4,7 +4,7 @@
  * Pure: no Obsidian imports, unit-tested.
  */
 
-import { GUITAR } from '../../model/instrument';
+import type { Instrument } from '../../model/instrument';
 import type { ChordShape, ChordSymbol } from '../../model/song';
 import type { Tuning } from '../../parser/tuning';
 import { libraryFingerings, type Finger, type LibraryFingering } from './library';
@@ -12,7 +12,7 @@ import { libraryFingerings, type Finger, type LibraryFingering } from './library
 /** Frets a hand can cover: a library shape moved to another tuning must still fit. */
 const HAND_SPAN = 4;
 
-/** A finger held across strings at one fret. Strings count from 0, the low E string. */
+/** A finger held across strings at one fret. Strings count from 0, the leftmost (low E on guitar). */
 export interface Barre {
 	fret: number;
 	from: number;
@@ -21,7 +21,7 @@ export interface Barre {
 
 /** One way to play a chord. */
 export interface Voicing {
-	/** One per string, low E to high E: the fret, 0 for open, null for muted. */
+	/** One per string, in diagram order: the fret, 0 for open, null for muted. */
 	frets: (number | null)[];
 	/** Finger per string (1 index to 4 little, `T` thumb, 0 none); null when not known. */
 	fingers: Finger[] | null;
@@ -50,10 +50,11 @@ export function chordDiagrams(
 	chords: readonly ChordSymbol[],
 	shapes: readonly ChordShape[],
 	tuning: Tuning,
+	instrument: Instrument,
 ): ChordDiagram[] {
 	const shapesByChord = new Map(shapes.map((shape) => [shape.chord, shape]));
 	return chords.map((chord) => {
-		const voicings = libraryVoicings(chord.text, tuning);
+		const voicings = libraryVoicings(chord.text, tuning, instrument);
 		const shape = shapesByChord.get(chord.text) ?? null;
 		if (!shape) return { chord, voicings, shape, shown: voicings[0] ?? null, index: voicings[0] ? 0 : null };
 
@@ -63,9 +64,9 @@ export function chordDiagrams(
 	});
 }
 
-/** The library's fingerings of a chord, moved to the tuning. Empty when it has none. */
-export function libraryVoicings(symbol: string, tuning: Tuning): Voicing[] {
-	const voicings = libraryFingerings(symbol, GUITAR).map(fromLibrary);
+/** The instrument's library fingerings of a chord, moved to the tuning. Empty when it has none. */
+export function libraryVoicings(symbol: string, tuning: Tuning, instrument: Instrument): Voicing[] {
+	const voicings = libraryFingerings(symbol, instrument).map(fromLibrary);
 	// A tuning that moves every string the same keeps the shapes; one that cannot be read
 	// counts as standard.
 	if (!tuning.valid || tuning.shift !== null) return voicings;

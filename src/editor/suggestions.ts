@@ -140,7 +140,7 @@ function shapeSuggestions(lines: readonly string[], typed: string, ch: number, t
 	const suggestions = songChords(song)
 		.filter((chord) => !shaped.has(chord.text) && chord.text.toLowerCase().startsWith(start))
 		.map((chord) => {
-			const [first] = libraryVoicings(chord.text, tuning);
+			const [first] = libraryVoicings(chord.text, tuning, GUITAR);
 			const frets = first ? ` ${formatFrets(first.frets)}` : ' ';
 			return {
 				label: chord.text,

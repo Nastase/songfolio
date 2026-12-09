@@ -1,24 +1,26 @@
 import { setIcon } from 'obsidian';
+import type { Instrument } from '../../model/instrument';
 import type { SongMeta, StrumPattern } from '../../model/song';
 import { soundingKey } from '../../parser/key';
 import { formatDuration } from '../../parser/properties';
 import type { TimeSignature } from '../../parser/strum';
-import { GUITAR } from '../../model/instrument';
 import type { Tuning } from '../../parser/tuning';
 import { SCROLL_BUTTON } from '../scroll';
 import { renderPattern } from '../strum';
 import { renderChord } from './diagram';
+import { stringNames } from './diagramLayout';
 import { shapeChoices, type ChordDiagram, type ShapeChoice } from './voicings';
 
 /** What the header reads besides the properties. */
 export interface HeaderContext {
 	patterns: readonly StrumPattern[];
 	time: TimeSignature;
+	instrument: Instrument;
 	tuning: Tuning;
 	/** One per distinct chord of the song, in order of first appearance. */
 	diagrams: readonly ChordDiagram[];
 	/** Opens the shape chooser for a chord (R4). Diagrams are only pickable when given. */
-	onPick?: (diagram: ChordDiagram, choices: ShapeChoice[], strings: readonly string[]) => void;
+	onPick?: (diagram: ChordDiagram, choices: ShapeChoice[], names: readonly string[]) => void;
 }
 
 /** What the song's buttons do. Not drawn in print. */
@@ -35,11 +37,12 @@ export interface Controls {
  * or not (R5).
  */
 export function renderHeader(meta: SongMeta, context: HeaderContext, el: HTMLElement): void {
-	const { patterns, time, tuning, diagrams, onPick } = context;
+	const { patterns, time, instrument, tuning, diagrams, onPick } = context;
 	el.createDiv({ cls: 'songfolio-title', text: meta.title });
 	if (meta.artist) el.createDiv({ cls: 'songfolio-artist', text: meta.artist });
 	renderFacts(meta, tuning, el);
-	renderChords(diagrams, tuning.valid ? tuning.notes : GUITAR.standard, el, onPick);
+	const notes = tuning.valid ? tuning.notes : instrument.standard;
+	renderChords(diagrams, stringNames(notes, instrument.reentrant), el, onPick);
 	renderPatterns(patterns, time, el);
 }
 
@@ -100,7 +103,7 @@ function renderFacts(meta: SongMeta, tuning: Tuning, el: HTMLElement): void {
 
 function renderChords(
 	diagrams: readonly ChordDiagram[],
-	strings: readonly string[],
+	names: readonly string[],
 	el: HTMLElement,
 	onPick: HeaderContext['onPick'],
 ): void {
@@ -109,8 +112,8 @@ function renderChords(
 	for (const diagram of diagrams) {
 		// A chord with nothing to choose between (one fingering, or none) is not pickable.
 		const choices = shapeChoices(diagram);
-		const pick = onPick && choices.length > 0 ? () => onPick(diagram, choices, strings) : undefined;
-		renderChord(diagram, strings, row, pick);
+		const pick = onPick && choices.length > 0 ? () => onPick(diagram, choices, names) : undefined;
+		renderChord(diagram, names, row, pick);
 	}
 }
 

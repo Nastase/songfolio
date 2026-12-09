@@ -3,7 +3,6 @@
  * Pure: no Obsidian imports, unit-tested.
  */
 
-import { GUITAR } from '../../model/instrument';
 import type { Finger } from './library';
 import type { Voicing } from './voicings';
 
@@ -11,7 +10,7 @@ import type { Voicing } from './voicings';
 export const MIN_FRETS = 4;
 
 export interface DotLayout {
-	/** String, from 0 (low E). */
+	/** String, from 0 (the leftmost: low E on guitar). */
 	string: number;
 	/** Row from 1, the first fret shown. */
 	row: number;
@@ -71,17 +70,24 @@ export function layoutDiagram(voicing: Voicing): DiagramLayout {
 }
 
 /**
- * Text for screen readers: `C: low E muted, A fret 3, D fret 2, G open, B fret 1, high E open`.
- * Strings are named after the tuning, low to high.
+ * How screen readers name the strings, in diagram order: after the tuning's notes, with the first
+ * and last called `low` and `high` (`low E`, `A`, …, `high E`). A re-entrant instrument (the high
+ * G of a ukulele) has no such ends, so its strings are named by their notes only.
  */
-export function describeVoicing(
-	chord: string,
-	voicing: Voicing,
-	tuning: readonly string[] = GUITAR.standard,
-): string {
+export function stringNames(notes: readonly string[], reentrant: boolean): string[] {
+	if (reentrant) return [...notes];
+	return notes.map((note, string) =>
+		string === 0 ? `low ${note}` : string === notes.length - 1 ? `high ${note}` : note,
+	);
+}
+
+/**
+ * Text for screen readers: `C: low E muted, A fret 3, D fret 2, G open, B fret 1, high E open`,
+ * with the strings named by `stringNames`.
+ */
+export function describeVoicing(chord: string, voicing: Voicing, names: readonly string[]): string {
 	const strings = voicing.frets.map((fret, string) => {
-		const note = tuning[string] ?? `string ${string + 1}`;
-		const name = string === 0 ? `low ${note}` : string === voicing.frets.length - 1 ? `high ${note}` : note;
+		const name = names[string] ?? `string ${string + 1}`;
 		if (fret === null) return `${name} muted`;
 		return fret === 0 ? `${name} open` : `${name} fret ${fret}`;
 	});
@@ -107,8 +113,9 @@ export const DIAGRAM = {
 	markerSize: 2.6,
 } as const;
 
-export function diagramWidth(): number {
-	return DIAGRAM.left + DIAGRAM.stringGap * 5 + DIAGRAM.right;
+/** Width of a diagram with this many strings. */
+export function diagramWidth(strings: number): number {
+	return DIAGRAM.left + DIAGRAM.stringGap * (strings - 1) + DIAGRAM.right;
 }
 
 export function diagramHeight(fretCount: number): number {

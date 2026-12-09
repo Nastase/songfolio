@@ -1,8 +1,9 @@
 import { describe, expect, it } from 'vitest';
+import { GUITAR } from '../src/model/instrument';
 import type { ChordShape } from '../src/model/song';
 import { parseSong } from '../src/parser';
 import { songChords } from '../src/parser/chords';
-import { GUITAR } from '../src/model/instrument';
+import { playableShapes } from '../src/parser/shape';
 import { parseTuning } from '../src/parser/tuning';
 import {
 	chordDiagrams,
@@ -23,7 +24,7 @@ const text = (voicing: Voicing | null | undefined) =>
 
 const diagramsOf = (source: string, tuning = standard) => {
 	const song = parseSong(source);
-	return chordDiagrams(songChords(song), song.shapes, tuning);
+	return chordDiagrams(songChords(song), playableShapes(song, GUITAR), tuning, GUITAR);
 };
 
 describe('library fingerings', () => {
@@ -41,51 +42,51 @@ describe('library fingerings', () => {
 	});
 
 	it('lists every fingering of a chord, the open one first', () => {
-		const voicings = libraryVoicings('C', standard);
+		const voicings = libraryVoicings('C', standard, GUITAR);
 		expect(voicings.length).toBeGreaterThan(1);
 		expect(text(voicings[0])).toBe('x 3 2 0 1 0');
 		expect(voicings[0]?.fingers).toEqual([0, 3, 2, 0, 1, 0]);
 	});
 
 	it('finds chords by alias, enharmonic tonic and bass', () => {
-		expect(text(libraryVoicings('Am', standard)[0])).toBe('x 0 2 2 1 0');
-		expect(libraryVoicings('Db', standard).length).toBeGreaterThan(0);
-		expect(text(libraryVoicings('G/B', standard)[0])).toBe('x 2 0 0 0 3');
+		expect(text(libraryVoicings('Am', standard, GUITAR)[0])).toBe('x 0 2 2 1 0');
+		expect(libraryVoicings('Db', standard, GUITAR).length).toBeGreaterThan(0);
+		expect(text(libraryVoicings('G/B', standard, GUITAR)[0])).toBe('x 2 0 0 0 3');
 	});
 
 	it('has none for a chord missing from the library', () => {
-		expect(libraryVoicings('C7/E', standard)).toEqual([]);
-		expect(libraryVoicings('Hm', standard)).toEqual([]);
+		expect(libraryVoicings('C7/E', standard, GUITAR)).toEqual([]);
+		expect(libraryVoicings('Hm', standard, GUITAR)).toEqual([]);
 	});
 });
 
 describe('other tunings', () => {
 	it('keeps the shapes when every string moves the same', () => {
-		expect(libraryVoicings('G', parseTuning('Eb Ab Db Gb Bb Eb', GUITAR))).toEqual(libraryVoicings('G', standard));
+		expect(libraryVoicings('G', parseTuning('Eb Ab Db Gb Bb Eb', GUITAR), GUITAR)).toEqual(libraryVoicings('G', standard, GUITAR));
 	});
 
 	it('uses standard shapes when the tuning cannot be read', () => {
-		expect(libraryVoicings('G', parseTuning('banjo', GUITAR))).toEqual(libraryVoicings('G', standard));
+		expect(libraryVoicings('G', parseTuning('banjo', GUITAR), GUITAR)).toEqual(libraryVoicings('G', standard, GUITAR));
 	});
 
 	it('moves each string by its offset: drop D plays the low string 2 frets higher', () => {
-		expect(text(libraryVoicings('E', dropD)[0])).toBe('2 2 2 1 0 0');
-		expect(text(libraryVoicings('G', dropD)[0])).toBe('5 2 0 0 0 3');
+		expect(text(libraryVoicings('E', dropD, GUITAR)[0])).toBe('2 2 2 1 0 0');
+		expect(text(libraryVoicings('G', dropD, GUITAR)[0])).toBe('5 2 0 0 0 3');
 	});
 
 	it('keeps a fingering whose moved strings are muted, finger numbers and all', () => {
-		const [d] = libraryVoicings('D', dropD);
+		const [d] = libraryVoicings('D', dropD, GUITAR);
 		expect(text(d)).toBe('x x 0 2 3 2');
 		expect(d?.fingers).not.toBeNull();
 	});
 
 	it('drops finger numbers from a moved fingering', () => {
-		expect(libraryVoicings('E', dropD)[0]?.fingers).toBeNull();
+		expect(libraryVoicings('E', dropD, GUITAR)[0]?.fingers).toBeNull();
 	});
 
 	it('leaves out fingerings that become unplayable', () => {
-		const moved = libraryVoicings('G', dropD);
-		expect(moved.length).toBeLessThanOrEqual(libraryVoicings('G', standard).length);
+		const moved = libraryVoicings('G', dropD, GUITAR);
+		expect(moved.length).toBeLessThanOrEqual(libraryVoicings('G', standard, GUITAR).length);
 		for (const voicing of moved) {
 			const fretted = voicing.frets.filter((fret): fret is number => fret !== null && fret > 0);
 			expect(Math.max(...fretted) - Math.min(...fretted)).toBeLessThan(4);
@@ -150,7 +151,7 @@ describe('chord diagrams', () => {
 
 	it('follows the order of the chords and ignores shapes for chords not in the song', () => {
 		const shapes: ChordShape[] = [{ chord: 'F', frets: [1, 3, 3, 2, 1, 1], line: 1 }];
-		const diagrams = chordDiagrams(songChords(parseSong('G C\nla\n')), shapes, standard);
+		const diagrams = chordDiagrams(songChords(parseSong('G C\nla\n')), shapes, standard, GUITAR);
 		expect(diagrams.map((diagram) => diagram.chord.text)).toEqual(['G', 'C']);
 		expect(diagrams.every((diagram) => diagram.shape === null)).toBe(true);
 	});
@@ -161,7 +162,7 @@ describe('shape choices', () => {
 
 	it('offers every library fingering, the first as the default that removes the line', () => {
 		const choices = choicesOf('C\nla\n');
-		expect(choices.length).toBe(libraryVoicings('C', standard).length);
+		expect(choices.length).toBe(libraryVoicings('C', standard, GUITAR).length);
 		expect(choices[0]).toMatchObject({ label: 'Default', frets: null, current: true });
 		expect(choices[1]).toMatchObject({ label: null, current: false });
 		expect(choices[1]?.frets).toEqual(choices[1]?.voicing.frets);
@@ -197,6 +198,6 @@ describe('shape choices', () => {
 
 	it('offers the fingerings moved to the tuning', () => {
 		const choices = choicesOf('G\nla\n', dropD);
-		expect(choices.map((choice) => choice.voicing)).toEqual(libraryVoicings('G', dropD));
+		expect(choices.map((choice) => choice.voicing)).toEqual(libraryVoicings('G', dropD, GUITAR));
 	});
 });

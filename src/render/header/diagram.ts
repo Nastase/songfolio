@@ -20,7 +20,7 @@ import type { ChordDiagram, Voicing } from './voicings';
  */
 export function renderChord(
 	diagram: ChordDiagram,
-	tuning: readonly string[],
+	names: readonly string[],
 	el: HTMLElement,
 	onPick?: () => void,
 ): HTMLElement {
@@ -32,13 +32,13 @@ export function renderChord(
 	if (!shown) {
 		card.addClass('songfolio-diagram-missing');
 		const message = `${diagram.chord.text} is not in the chord library. Add a %shape line for it.`;
-		drawPlaceholder(card, message);
+		drawPlaceholder(card, names.length, message);
 		const caption = card.createDiv({ cls: 'songfolio-diagram-caption', text: 'Add %shape' });
 		setTooltip(caption, message);
 		return card;
 	}
 
-	drawVoicing(card, diagram.chord.text, shown, tuning);
+	drawVoicing(card, diagram.chord.text, shown, names);
 	return card;
 }
 
@@ -55,13 +55,16 @@ function makePickable(card: HTMLElement, chord: string, onPick: () => void): voi
 	});
 }
 
-/** Draws one fingering of a chord, for the header and the shape chooser. */
-export function drawVoicing(el: HTMLElement, chord: string, voicing: Voicing, tuning: readonly string[]): void {
-	drawDiagram(el, layoutDiagram(voicing), describeVoicing(chord, voicing, tuning));
+/**
+ * Draws one fingering of a chord, for the header and the shape chooser. `names` names the strings
+ * for screen readers (see `stringNames`).
+ */
+export function drawVoicing(el: HTMLElement, chord: string, voicing: Voicing, names: readonly string[]): void {
+	drawDiagram(el, layoutDiagram(voicing), describeVoicing(chord, voicing, names));
 }
 
-function createDiagramSvg(el: HTMLElement, fretCount: number, label: string): SVGSVGElement {
-	const width = diagramWidth();
+function createDiagramSvg(el: HTMLElement, strings: number, fretCount: number, label: string): SVGSVGElement {
+	const width = diagramWidth(strings);
 	const height = diagramHeight(fretCount);
 	return el.createSvg('svg', {
 		cls: 'songfolio-diagram-svg',
@@ -75,19 +78,20 @@ function createDiagramSvg(el: HTMLElement, fretCount: number, label: string): SV
 	});
 }
 
-function drawGrid(svg: SVGSVGElement, fretCount: number, nut: boolean): void {
-	for (let string = 0; string < 6; string++) {
+function drawGrid(svg: SVGSVGElement, strings: number, fretCount: number, nut: boolean): void {
+	for (let string = 0; string < strings; string++) {
 		line(svg, 'songfolio-diagram-string', stringX(string), fretY(0), stringX(string), fretY(fretCount));
 	}
 	for (let fret = 0; fret <= fretCount; fret++) {
 		const cls = fret === 0 && nut ? 'songfolio-diagram-nut' : 'songfolio-diagram-fret';
-		line(svg, cls, stringX(0), fretY(fret), stringX(5), fretY(fret));
+		line(svg, cls, stringX(0), fretY(fret), stringX(strings - 1), fretY(fret));
 	}
 }
 
 function drawDiagram(el: HTMLElement, layout: DiagramLayout, label: string): void {
-	const svg = createDiagramSvg(el, layout.fretCount, label);
-	drawGrid(svg, layout.fretCount, layout.startFret === 1);
+	const strings = layout.markers.length;
+	const svg = createDiagramSvg(el, strings, layout.fretCount, label);
+	drawGrid(svg, strings, layout.fretCount, layout.startFret === 1);
 
 	if (layout.startFret > 1) {
 		text(svg, 'songfolio-diagram-base-fret', String(layout.startFret), D.left - 5, rowY(1) + 2.5, 'end');
@@ -131,10 +135,10 @@ function drawDiagram(el: HTMLElement, layout: DiagramLayout, label: string): voi
 	}
 }
 
-function drawPlaceholder(el: HTMLElement, label: string): void {
-	const svg = createDiagramSvg(el, MIN_FRETS, label);
-	drawGrid(svg, MIN_FRETS, true);
-	const centre = (stringX(0) + stringX(5)) / 2;
+function drawPlaceholder(el: HTMLElement, strings: number, label: string): void {
+	const svg = createDiagramSvg(el, strings, MIN_FRETS, label);
+	drawGrid(svg, strings, MIN_FRETS, true);
+	const centre = (stringX(0) + stringX(strings - 1)) / 2;
 	text(svg, 'songfolio-diagram-unknown', '?', centre, fretY(MIN_FRETS / 2) + 6, 'middle');
 }
 

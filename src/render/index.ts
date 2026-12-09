@@ -172,10 +172,10 @@ export class SongBlock extends MarkdownRenderChild implements ScrollTarget {
 		const time = parseTime(meta.time);
 		const instrument = GUITAR;
 		const tuning = parseTuning(meta.tuning, instrument);
-		const diagrams = chordDiagrams(songChords(song), playableShapes(song, instrument), tuning);
-		const onPick = (diagram: ChordDiagram, choices: ShapeChoice[], strings: readonly string[]) =>
-			this.chooseShape(diagram, choices, strings);
-		renderHeader(meta, { patterns: song.patterns, time, tuning, diagrams, onPick }, el);
+		const diagrams = chordDiagrams(songChords(song), playableShapes(song, instrument), tuning, instrument);
+		const onPick = (diagram: ChordDiagram, choices: ShapeChoice[], names: readonly string[]) =>
+			this.chooseShape(diagram, choices, names);
+		renderHeader(meta, { patterns: song.patterns, time, instrument, tuning, diagrams, onPick }, el);
 	}
 
 	/** Transposes this block's chords in the note, and the `key` property; the block then renders again. */
@@ -221,10 +221,10 @@ export class SongBlock extends MarkdownRenderChild implements ScrollTarget {
 	}
 
 	/** Opens the shape chooser; a pick is written to this block, which then renders again. */
-	private chooseShape(diagram: ChordDiagram, choices: ShapeChoice[], strings: readonly string[]): void {
+	private chooseShape(diagram: ChordDiagram, choices: ShapeChoice[], names: readonly string[]): void {
 		const { app } = this.host;
 		const target = { ctx: this.ctx, el: this.containerEl, sourcePath: this.sourcePath, source: this.source };
-		new ShapeChooser(app, diagram, choices, strings, (frets) => {
+		new ShapeChooser(app, diagram, choices, names, (frets) => {
 			void saveShape(app, target, diagram.chord.text, frets);
 		}).open();
 	}

@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { describeVoicing, layoutDiagram } from '../src/render/header/diagramLayout';
+import { GUITAR } from '../src/model/instrument';
+import { describeVoicing, layoutDiagram, stringNames } from '../src/render/header/diagramLayout';
 import type { Voicing } from '../src/render/header/voicings';
 
 const voicing = (frets: (number | null)[], fingers: number[] | null = null, barres: Voicing['barres'] = []) => ({
@@ -66,13 +67,13 @@ describe('chord diagram layout', () => {
 
 describe('chord diagram description', () => {
 	it('names every string from low to high', () => {
-		expect(describeVoicing('C', voicing([null, 3, 2, 0, 1, 0]))).toBe(
+		expect(describeVoicing('C', voicing([null, 3, 2, 0, 1, 0]), stringNames(GUITAR.standard, false))).toBe(
 			'C: low E muted, A fret 3, D fret 2, G open, B fret 1, high E open',
 		);
 	});
 
 	it('names the strings after the tuning', () => {
-		expect(describeVoicing('G', voicing([5, 2, 0, 0, 0, 3]), ['D', 'A', 'D', 'G', 'B', 'E'])).toBe(
+		expect(describeVoicing('G', voicing([5, 2, 0, 0, 0, 3]), stringNames(['D', 'A', 'D', 'G', 'B', 'E'], false))).toBe(
 			'G: low D fret 5, A fret 2, D open, G open, B open, high E fret 3',
 		);
 	});
