@@ -1067,23 +1067,44 @@ guitar songs render and export to PDF the same as before (before/after PNGs from
       charts, Ultimate Guitar and chords-db write it and as the diagram draws it left to right,
       so C is `%shape C 0003`. Messages say "from G to A", not "low to high", because of the
       high G)
-- [ ] `src/model/instrument.ts` with the guitar entry; replace `STRING_COUNT`, `MAX_FRET`,
-      `STANDARD_TUNING`, `STANDARD_MIDI` and the literal `6`s listed above (R21)
-- [ ] `parseShape` without the count check; `checkShapes(song, instrument)` with the same
-      messages for guitar
-- [ ] `parseTuning(text, instrument)` and `checkTuning` messages from the instrument; octaves kept
-      as optional MIDI per string
-- [ ] Build script `--instrument <id>`; `guitarChords.ts` moves to `chords/guitar.ts`
+- [x] `src/model/instrument.ts` with the guitar entry; replace `STRING_COUNT`, `MAX_FRET`,
+      `STANDARD_TUNING`, `STANDARD_MIDI` and the literal `6`s listed above (R21) (2026-12-09:
+      `GUITAR`, `INSTRUMENTS`, `instrumentById`, and `resolveInstrument` for the property, built and
+      tested but not wired up yet. An entry names its strings for messages with `stringOrder`
+      ("low E to high E") and `tuningOrder` ("low to high"). Chord data stays with the library,
+      keyed by id)
+- [x] `parseShape` without the count check; `checkShapes(song, instrument)` with the same
+      messages for guitar (2026-12-09: `parseShape` only reads; `Song.shapes` holds every readable
+      line, with `unread` words. `checkShapes` reads the `%shape` directives, so a repeated line's
+      frets are still reported, and `playableShapes` gives the shapes diagrams, transpose and
+      autocomplete use)
+- [x] `parseTuning(text, instrument)` and `checkTuning` messages from the instrument; octaves kept
+      as optional MIDI per string (2026-12-09: `midi` only when every note has an octave; notes
+      without octaves keep the standard octaves)
+- [x] Build script `--instrument <id>`; `guitarChords.ts` moves to `chords/guitar.ts`
       (regenerated, identical data); `library.ts` decodes by the instrument's string count, one
-      index per instrument
-- [ ] Diagram width and grid from the string count; `describeVoicing` leaves out "low" and
-      "high" for a re-entrant instrument
-- [ ] `tex.ts` tuning and track name from the instrument; `transpose/edit.ts` uses the
-      instrument's highest fret
-- [ ] Tests: the existing ones against the guitar entry; a table test sends a fake 4-string
-      instrument through shape, tuning, library, layout and tex
+      index per instrument (2026-12-09: `chordLibrary(data, strings)` is the decoder the fake
+      instrument test uses; the string count in the script comes from the data's standard tuning)
+- [x] Diagram width and grid from the string count; `describeVoicing` leaves out "low" and
+      "high" for a re-entrant instrument (2026-12-09: through `stringNames(notes, reentrant)`)
+- [x] `tex.ts` tuning and track name from the instrument; `transpose/edit.ts` uses the
+      instrument's highest fret (2026-12-09: also `asciiToTex`, whose `notSixStrings` is now
+      `wrongStringCount`, and autocomplete's `%shape` detail)
+- [x] Tests: the existing ones against the guitar entry; a table test sends a fake 4-string
+      instrument through shape, tuning, library, layout and tex (2026-12-09: same expected values,
+      call sites pass `GUITAR`; `test/instrument-layer.test.ts` also covers ASCII conversion and
+      transpose)
 - [ ] Before/after PDF comparison of the guitar songs; check one song on the Android tablet
-- [ ] `refactor` commits, one per layer
+      (2026-12-09: desktop done, all 14 songs in `dev-vault/Songs` at A4, 25 pages identical at
+      60 and 150 dpi; the tablet check is open)
+- [x] `refactor` commits, one per layer
+
+**For Phase 10:** the instrument is still `GUITAR` where the song's should be resolved:
+`src/render/index.ts` (both `render` and `renderHeader`), `src/editor/suggest.ts`,
+`src/commands/transpose/index.ts`, `src/commands/import/index.ts` (ASCII → `%tab`),
+`src/commands/import/importModal.ts` and `convert.ts`, and the template tuning in
+`src/commands/songNote.ts`. The `%shape` usage error in `src/parser/shape.ts` still gives a guitar
+example (`%shape C x 3 2 0 1 0`), since the parser does not know the instrument.
 
 ### Phase 10: ukulele (GCEA, high and low G)
 
