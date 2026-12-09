@@ -176,9 +176,14 @@ function readTones(text: string): number | null {
 			}
 		}
 	}
+	/** The 9 that a 9, 11 or 13 implies: an altered 9 (`13b9`) replaces it. */
+	let impliedNinth = false;
 	if (extension > 0) {
 		seventh = majorSeventh ? 11 : dim ? 9 : 10;
-		if (extension >= 9) added |= bit(2);
+		if (extension >= 9) {
+			added |= bit(2);
+			impliedNinth = true;
+		}
 		if (extension === 11) added |= bit(5);
 		if (extension === 13) added |= bit(9);
 		// Cifra writes the major seventh after the number: `7M`, `9M`.
@@ -267,7 +272,8 @@ function readTones(text: string): number | null {
 
 	/**
 	 * Applies one degree. A 4 suspends the third and an altered 5th or 7th replaces the plain
-	 * one; everything else adds a note, and so does any degree written with `add`.
+	 * one, as an altered 9th replaces the 9th of a 9, 11 or 13 chord; everything else adds a note,
+	 * and so does any degree written with `add`.
 	 */
 	function applyDegree({ num, alteration }: Degree, viaAdd: boolean): boolean {
 		const flat = alteration === 'flat';
@@ -297,6 +303,8 @@ function readTones(text: string): number | null {
 				seventh = alteration === 'major' || sharp ? 11 : flat ? 10 : dim ? 9 : 10;
 				return true;
 			case 9:
+				if ((flat || sharp) && impliedNinth) added &= ~bit(2);
+				if (!flat && !sharp) impliedNinth = false;
 				added |= bit(flat ? 1 : sharp ? 3 : 2);
 				return true;
 			case 11:

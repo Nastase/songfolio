@@ -141,6 +141,23 @@ describe('readChord: qualities', () => {
 		expectSame('C7b9#11', 'C7#11b9');
 	});
 
+	it('reads the ukulele library suffixes the guitar library has not', () => {
+		expect(semitones('C13b9')).toEqual([0, 1, 4, 7, 9, 10]);
+		expect(semitones('C7#9b13')).toEqual([0, 3, 4, 7, 8, 10]);
+		expect(semitones('C7b9#5')).toEqual([0, 1, 4, 8, 10]);
+		expect(semitones('C7b9b13')).toEqual([0, 1, 4, 7, 8, 10]);
+		expect(semitones('Cm9b5')).toEqual([0, 2, 3, 6, 10]);
+	});
+
+	it('replaces the 9th of a 9, 11 or 13 chord with an altered 9th', () => {
+		expect(semitones('C13#9')).toEqual([0, 3, 4, 7, 9, 10]);
+		expect(semitones('C11b9')).toEqual([0, 1, 4, 5, 7, 10]);
+		expectSame('C13(b9)', 'C13b9');
+		expectSame('C7(b9,13)', 'C13b9');
+		// Written both ways, both 9ths are played.
+		expect(semitones('C13(9,b9)')).toEqual([0, 1, 2, 4, 7, 9, 10]);
+	});
+
 	it('reads omitted notes', () => {
 		expect(semitones('C7no5')).toEqual([0, 4, 10]);
 		expect(semitones('Comit3')).toEqual([0, 7]);
