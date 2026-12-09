@@ -203,6 +203,8 @@ export interface SongMeta {
 	/** The `title` property, or the file name when it is empty. */
 	title: string;
 	artist: string | null;
+	/** The `instrument` property as written; null when empty (the default instrument). */
+	instrument: string | null;
 	key: string | null;
 	/** Null when there is no capo (0 or empty). */
 	capo: number | null;

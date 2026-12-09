@@ -11,6 +11,7 @@ export function readMeta(frontmatter: unknown, basename: string): SongMeta {
 	return {
 		title: readText(props.title) ?? basename,
 		artist: readText(props.artist),
+		instrument: readText(props.instrument),
 		key: readText(props.key),
 		capo: capo ? capo : null,
 		tuning: readText(props.tuning),

@@ -8,6 +8,7 @@ describe('readMeta', () => {
 				{
 					title: 'Oh! Susanna',
 					artist: 'Stephen Foster',
+					instrument: 'Ukulele',
 					key: 'G',
 					capo: 2,
 					tuning: 'E A D G B E',
@@ -21,6 +22,7 @@ describe('readMeta', () => {
 		).toEqual({
 			title: 'Oh! Susanna',
 			artist: 'Stephen Foster',
+			instrument: 'Ukulele',
 			key: 'G',
 			capo: 2,
 			tuning: 'E A D G B E',

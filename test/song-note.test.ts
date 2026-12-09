@@ -18,6 +18,7 @@ describe('songProperties', () => {
 		expect(props).toMatchObject({
 			title: 'Song',
 			artist: null,
+			instrument: 'guitar',
 			capo: 0,
 			tuning: 'E A D G B E',
 			time: '4/4',

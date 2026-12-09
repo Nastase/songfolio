@@ -10,6 +10,7 @@ import { GUITAR } from '../model/instrument';
 export const SONG_PROPERTIES = [
 	'title',
 	'artist',
+	'instrument',
 	'key',
 	'capo',
 	'tuning',
@@ -30,6 +31,7 @@ export type SongProperty = (typeof SONG_PROPERTIES)[number];
 export const PROPERTY_TYPES: Record<SongProperty, 'text' | 'number' | 'date' | 'tags'> = {
 	title: 'text',
 	artist: 'text',
+	instrument: 'text',
 	key: 'text',
 	capo: 'number',
 	tuning: 'text',
@@ -53,6 +55,7 @@ export type SongValues = { title: string } & Partial<Record<Exclude<SongProperty
 const DEFAULTS: Record<SongProperty, unknown> = {
 	title: null,
 	artist: null,
+	instrument: GUITAR.id,
 	key: null,
 	capo: 0,
 	tuning: GUITAR.standard.join(' '),
