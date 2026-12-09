@@ -192,7 +192,8 @@ settings (`Songs` by default), named "Artist - Title".
   creates a note with every song property filled in, the tuning being the instrument's standard,
   and an empty `songsheet` block.
 - **Create starter songs base** creates `Songs.base` in the song folder with the views "Learning
-  now", "To start", "By artist" and "Learned". An existing `Songs.base` is opened unchanged.
+  now", "To start", "By artist", "By instrument" and "Learned". An existing `Songs.base` is opened
+  unchanged.
 - **Import song from clipboard** reads a song copied from Ultimate Guitar or Cifra Club. See
   [Importing a song](#importing-a-song).
 

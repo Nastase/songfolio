@@ -1189,15 +1189,17 @@ Guitar ukulele songs import needing only small fixes; 4-string ASCII tab convert
 - [x] ASCII → `%tab`: string count from the song's instrument; the notices no longer say
       "6 strings" (R22) (2026-12-09: the command reads the note's `instrument`, as transpose does;
       "No ukulele tab, with 4 strings, was found to convert.")
-- [ ] Starter `Songs.base`: an `instrument` column and a "By instrument" view (new bases only)
-      (R22)
+- [x] Starter `Songs.base`: an `instrument` column and a "By instrument" view (new bases only)
+      (R22) (2026-12-09: the column after the artist in every view but "By instrument", which
+      comes after "By artist")
 - [ ] "Song property" default value `song` instead of `guitar_song` (`DEFAULT_SETTINGS` in
       `src/settings/values.ts`; the placeholder follows). Only new installs, and installs whose
       settings were never saved, get it: `saveSettings` stores every setting, so a vault where any
       setting was changed keeps `guitar_song`
-- [ ] Starter base filter lists notes whose song property is the setting's value **or**
+- [x] Starter base filter lists notes whose song property is the setting's value **or**
       `guitar_song` (one value when they are the same), so songs from 1.1 and 1.2 appear together
-      (`starterBase` in `src/commands/template/base.ts`)
+      (`starterBase` in `src/commands/template/base.ts`) (2026-12-09: `LEGACY_MARKER_VALUE`, an
+      `or` inside the base's `and`)
 - [ ] ➕ Bases made by 1.1 filter on `guitar_song` only and are never rewritten: the release
       notes and README say how to add `song` to the filter, or to make the base again
 - [ ] Tests (`test/base.test.ts`, `test/song-note.test.ts`), README (Song property default) and

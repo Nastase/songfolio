@@ -1,6 +1,8 @@
 filters:
   and:
-    - note.type == "guitar_song"
+    - or:
+        - note.type == "song"
+        - note.type == "guitar_song"
     - file.ext == "md"
 properties:
   file.name:
@@ -15,6 +17,7 @@ views:
     order:
       - file.name
       - artist
+      - instrument
       - key
       - capo
       - tuning
@@ -30,6 +33,7 @@ views:
     order:
       - file.name
       - artist
+      - instrument
       - key
       - difficulty
       - source
@@ -43,6 +47,23 @@ views:
       direction: ASC
     order:
       - file.name
+      - instrument
+      - key
+      - capo
+      - tuning
+      - difficulty
+      - status
+    sort:
+      - property: title
+        direction: ASC
+  - type: table
+    name: By instrument
+    groupBy:
+      property: instrument
+      direction: ASC
+    order:
+      - file.name
+      - artist
       - key
       - capo
       - tuning
@@ -57,6 +78,7 @@ views:
     order:
       - file.name
       - artist
+      - instrument
       - key
       - difficulty
       - learned
