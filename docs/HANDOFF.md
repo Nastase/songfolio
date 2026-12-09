@@ -1297,11 +1297,12 @@ for every chord, and a `%tab`.
       `CLAUDE.md` (2026-12-09: "Render songs for guitar, ukulele and cavaquinho with chords,
       lyrics, strumming patterns and tablature from one code block."; keywords `ukulele`,
       `baritone-ukulele`, `cavaquinho`. `minAppVersion` stays 1.10.0: no newer API since 1.1.1)
-- [ ] Release notes; tag `1.2.0` as in Phase 8; post in the forum thread (2026-12-09: tagged
+- [x] Release notes; tag `1.2.0` as in Phase 8; post in the forum thread (2026-12-09: tagged
       and pushed; the release workflow made the draft with the notes. Checked: `main.js`,
       `manifest.json`, `styles.css`; `main.js` and `styles.css` attested, `main.js` byte for byte
       the local build, 1,853,378 bytes; version 1.2.0, minAppVersion 1.10.0, the three licence
-      notices at the end of `main.js`. To do: publish the draft, post in the forum thread)
+      notices at the end of `main.js`. Published the same day, and announced in the forum
+      thread)
 
 ---
 
