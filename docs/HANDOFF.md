@@ -1276,6 +1276,13 @@ for every chord, and a `%tab`.
       D G B E, `type: song`), "Peixe vivo (cavaquinho)" (the `cavaco` alias, `G/B`, a `%shape`
       for `D7(9)` and a placeholder for `Am7(9)`), "Cavaquinho D G B E" (baritone library) and
       "Cavaquinho Portuguese tuning" (retuned shapes)
+- [ ] ➕ Exit check: the new songs on desktop and on the Android tablet (reading view and live
+      preview, light and dark), and `scripts/export-pdf.sh` (2026-12-09, desktop through the
+      Obsidian CLI: the four notes render with no block errors, 4-string diagrams, the
+      placeholder for `Am7(9)` and 4-string tabs; "Peixe vivo (cavaquinho)" and "Red River Valley
+      (baritone ukulele)" export to 2 A4 pages each, tabs drawn, nothing wider than the column.
+      Production `main.js` 1,810,839 → 1,853,378 bytes, +42 KB for the two libraries. Tablet
+      to do)
 
 ### Phase 13: docs and release 1.2.0
 
