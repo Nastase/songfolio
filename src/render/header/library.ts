@@ -3,7 +3,8 @@
  * (`chords/<instrument>.ts`). Pure: no Obsidian imports, unit-tested.
  *
  * Chords are matched by their notes, not by how they are written: `D7(9)` finds the library's
- * `9`, `Db` its `C#`, `Bm7(5-)` its `m7b5`. A slash chord needs a fingering with that bass.
+ * `9`, `Db` its `C#`, `Bm7(5-)` its `m7b5`. A slash chord needs a fingering with that bass, unless
+ * the instrument does not carry the bass.
  */
 
 import type { Instrument } from '../../model/instrument';
@@ -52,8 +53,11 @@ const keyOf = (chord: Chord) => `${chord.rootChroma}|${chord.tones}|${chord.bass
 export interface ChordLibrary {
 	/** Every chord of the library, for tests. */
 	entries(): LibraryEntry[];
-	/** The fingerings of a chord symbol, in the library's order; empty when it has none. */
-	fingerings(symbol: string): LibraryFingering[];
+	/**
+	 * The fingerings of a chord symbol, in the library's order; empty when it has none. With
+	 * `withoutBass`, a slash chord the library does not have takes the fingerings of its chord.
+	 */
+	fingerings(symbol: string, withoutBass?: boolean): LibraryFingering[];
 }
 
 /**
@@ -104,11 +108,14 @@ export function chordLibrary(data: readonly string[], strings: number): ChordLib
 				const symbol = key + (SUFFIX_SYMBOLS[suffix] ?? suffix);
 				return { key, suffix, symbol, chord: readChord(symbol) };
 			}),
-		fingerings: (symbol) => {
+		fingerings: (symbol, withoutBass = false) => {
 			const chord = readChord(symbol);
 			if (!chord) return [];
 			index ??= buildIndex();
-			const entries = index.get(keyOf(chord));
+			let entries = index.get(keyOf(chord));
+			if (!entries && withoutBass && chord.bassChroma !== null) {
+				entries = index.get(keyOf({ ...chord, bassChroma: null }));
+			}
 			const entry = entries?.find((candidate) => candidate.bass === chord.bass) ?? entries?.[0];
 			return entry ? entry.fingerings.split(' ').map(decode) : [];
 		},
@@ -134,8 +141,9 @@ export function libraryEntries(instrument: Instrument): LibraryEntry[] {
 
 /**
  * An instrument's library fingerings for a chord symbol, in the library's order; empty when it has
- * none. When the library spells the bass both ways, the entry spelled as written is used.
+ * none. When the library spells the bass both ways, the entry spelled as written is used. On an
+ * instrument that does not carry the bass, `D/F#` has the fingerings of D.
  */
 export function libraryFingerings(symbol: string, instrument: Instrument): LibraryFingering[] {
-	return libraryOf(instrument).fingerings(symbol);
+	return libraryOf(instrument).fingerings(symbol, !instrument.carriesBass);
 }

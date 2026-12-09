@@ -137,3 +137,16 @@ describe('cavaquinho library', () => {
 		expect(frets('Caug')).toEqual([]);
 	});
 });
+
+describe('slash chords', () => {
+	it('take the fingerings of the chord on an instrument that does not carry the bass', () => {
+		for (const instrument of [UKULELE, BARITONE_UKULELE, CAVAQUINHO]) {
+			expect(libraryFingerings('D/F#', instrument), instrument.id).toEqual(libraryFingerings('D', instrument));
+			expect(libraryFingerings('Am7/G', instrument), instrument.id).toEqual(libraryFingerings('Am7', instrument));
+		}
+	});
+
+	it('still need their bass on guitar', () => {
+		expect(libraryFingerings('C7/E', GUITAR)).toEqual([]);
+	});
+});

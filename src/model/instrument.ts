@@ -28,6 +28,11 @@ export interface Instrument {
 	maxFret: number;
 	/** True when the strings do not go from low to high, as the high G of a ukulele. */
 	reentrant: boolean;
+	/**
+	 * False when the instrument leaves the bass to others and its library has no slash chords:
+	 * `D/F#` then shows the fingerings of D.
+	 */
+	carriesBass: boolean;
 	/** The strings in diagram order, as messages name them: 'low E to high E'. */
 	stringOrder: string;
 	/** The notes of a tuning in diagram order, as messages name them: 'low to high'. */
@@ -58,6 +63,7 @@ export const GUITAR: Instrument = {
 	},
 	maxFret: 24,
 	reentrant: false,
+	carriesBass: true,
 	stringOrder: 'low E to high E',
 	tuningOrder: 'low to high',
 	track: 'Guitar',
@@ -85,6 +91,7 @@ export const UKULELE: Instrument = {
 	},
 	maxFret: 19,
 	reentrant: true,
+	carriesBass: false,
 	stringOrder: 'G to A',
 	tuningOrder: 'G to A',
 	track: 'Ukulele',
@@ -105,6 +112,7 @@ export const BARITONE_UKULELE: Instrument = {
 	tunings: { standard: 'D G B E' },
 	maxFret: 19,
 	reentrant: false,
+	carriesBass: false,
 	stringOrder: 'low D to high E',
 	tuningOrder: 'low to high',
 	track: 'Baritone ukulele',
@@ -131,6 +139,7 @@ export const CAVAQUINHO: Instrument = {
 	},
 	maxFret: 17,
 	reentrant: false,
+	carriesBass: false,
 	stringOrder: 'low D to high D',
 	tuningOrder: 'low to high',
 	track: 'Cavaquinho',

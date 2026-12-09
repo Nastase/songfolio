@@ -22,6 +22,7 @@ const FOUR: Instrument = {
 	tunings: { standard: 'G C E A', 'low g': 'G3 C4 E4 A4' },
 	maxFret: 15,
 	reentrant: true,
+	carriesBass: true,
 	stringOrder: 'G to A',
 	tuningOrder: 'G to A',
 	track: 'Four',
