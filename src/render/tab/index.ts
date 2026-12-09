@@ -1,5 +1,6 @@
 import { MarkdownRenderChild } from 'obsidian';
 import type { AlphaTabApi, model, Settings } from '@coderline/alphatab';
+import type { Instrument } from '../../model/instrument';
 import type { TabBlock } from '../../model/song';
 import type { Meter } from '../../parser/tab';
 import type { Tuning } from '../../parser/tuning';
@@ -9,6 +10,8 @@ import { blockLine, buildTex } from './tex';
 
 /** What a tab is drawn with, besides its block. */
 export interface TabOptions {
+	/** Gives the staff its strings, standard tuning and track name. */
+	instrument: Instrument;
 	tuning: Tuning;
 	meter: Meter | null;
 	/** Drawn for "Export to PDF" on this page: at once, whole, at the width of its text column. */
@@ -171,7 +174,7 @@ export class TabView extends MarkdownRenderChild {
 		this.alphaTab = at;
 
 		const settings = this.settings(at);
-		const { tex, preludeLines } = buildTex(this.tab.beats, this.options.tuning, this.options.meter);
+		const { tex, preludeLines } = buildTex(this.tab.beats, this.options.tuning, this.options.meter, this.options.instrument);
 		const score = this.read(at, tex, settings, preludeLines);
 		if (!score) {
 			this.finish();

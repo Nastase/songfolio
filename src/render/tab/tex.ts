@@ -3,12 +3,10 @@
  * (R8). Pure TypeScript: no Obsidian imports, so it can be unit-tested.
  */
 
+import type { Instrument } from '../../model/instrument';
 import { sharpNoteName } from '../../parser/note';
 import type { Meter } from '../../parser/tab';
 import type { Tuning } from '../../parser/tuning';
-
-/** Standard tuning as MIDI notes, low E (E2) to high E (E4). */
-const STANDARD_MIDI = [40, 45, 50, 55, 59, 64] as const;
 
 export interface TabTex {
 	tex: string;
@@ -17,22 +15,26 @@ export interface TabTex {
 }
 
 /**
- * A tab-only staff in the song's tuning and time signature, then the block's beats.
- * An invalid tuning means standard tuning; a meter that cannot be read means 4/4.
+ * A tab-only staff for the instrument, in the song's tuning and time signature, then the block's
+ * beats. An invalid tuning means standard tuning; a meter that cannot be read means 4/4.
  * A `\ts` in the beats wins over the property from that bar on.
  */
-export function buildTex(beats: string, tuning: Tuning, meter: Meter | null): TabTex {
-	const prelude = ['\\track "Guitar"', '\\staff {tabs}', tuningTex(tuning), timeTex(meter)];
+export function buildTex(beats: string, tuning: Tuning, meter: Meter | null, instrument: Instrument): TabTex {
+	const prelude = [`\\track "${instrument.track}"`, '\\staff {tabs}', tuningTex(tuning, instrument), timeTex(meter)];
 	return { tex: `${prelude.join('\n')}\n${beats}`, preludeLines: prelude.length };
 }
 
 /**
- * `\tuning (E4 B3 G3 D3 A2 E2)`: high to low, with octaves. Each string moves from standard by its
- * offset (the nearest way), so drop D gives D2 on the low string.
+ * `\tuning (E4 B3 G3 D3 A2 E2)`: from the last string in diagram order to the first (high to low
+ * on guitar), with octaves. Notes written with octaves are used as they are; otherwise each string
+ * moves from the instrument's standard by its offset (the nearest way), so drop D gives D2 on the
+ * low string.
  */
-export function tuningTex(tuning: Tuning): string {
-	const offsets = tuning.valid ? tuning.offsets : STANDARD_MIDI.map(() => 0);
-	const notes = STANDARD_MIDI.map((midi, index) => sharpNoteName(midi + (offsets[index] ?? 0)));
+export function tuningTex(tuning: Tuning, instrument: Instrument): string {
+	const midi = tuning.valid
+		? (tuning.midi ?? instrument.standardMidi.map((note, index) => note + (tuning.offsets[index] ?? 0)))
+		: instrument.standardMidi;
+	const notes = midi.map((note) => sharpNoteName(note));
 	return `\\tuning (${notes.reverse().join(' ')})`;
 }
 

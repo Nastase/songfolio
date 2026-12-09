@@ -8,7 +8,7 @@ import { songChords } from '../parser/chords';
 import { checkTabTime, parseMeter, type Meter } from '../parser/tab';
 import { checkTuning, parseTuning, type Tuning } from '../parser/tuning';
 import { checkShapes, playableShapes } from '../parser/shape';
-import { GUITAR } from '../model/instrument';
+import { GUITAR, type Instrument } from '../model/instrument';
 import type { LyricsFont } from '../settings';
 import { editOnClick } from './editOnClick';
 import { renderControls, renderHeader, showScrolling } from './header';
@@ -162,7 +162,7 @@ export class SongBlock extends MarkdownRenderChild implements ScrollTarget {
 		}
 		this.renderHeader(meta, root.createDiv({ cls: 'songfolio-header' }));
 		const meter = parseMeter(meta.time);
-		const renderTab = (tab: TabBlock, el: HTMLElement) => this.addTab(tab, el, tuning, meter);
+		const renderTab = (tab: TabBlock, el: HTMLElement) => this.addTab(tab, el, instrument, tuning, meter);
 		renderSections(song.sections, time, root.createDiv({ cls: 'songfolio-body' }), renderTab);
 		if (this.print) fitWideParts(root, this.print.width);
 	}
@@ -189,8 +189,8 @@ export class SongBlock extends MarkdownRenderChild implements ScrollTarget {
 		transposeRenderedSong(this.host.app, this.host.settings.blockName, song, semitones);
 	}
 
-	private addTab(tab: TabBlock, el: HTMLElement, tuning: Tuning, meter: Meter | null): void {
-		this.tabs.push(this.addChild(new TabView(el, tab, { tuning, meter, print: this.print })));
+	private addTab(tab: TabBlock, el: HTMLElement, instrument: Instrument, tuning: Tuning, meter: Meter | null): void {
+		this.tabs.push(this.addChild(new TabView(el, tab, { instrument, tuning, meter, print: this.print })));
 	}
 
 	private removeTabs(): void {

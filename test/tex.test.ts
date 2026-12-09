@@ -1,10 +1,10 @@
 import { readdirSync, readFileSync } from 'node:fs';
 import * as alphaTab from '@coderline/alphatab';
 import { describe, expect, it } from 'vitest';
+import { GUITAR } from '../src/model/instrument';
 import type { TabBlock } from '../src/model/song';
 import { parseSong } from '../src/parser';
 import { checkTabTime, parseMeter } from '../src/parser/tab';
-import { GUITAR } from '../src/model/instrument';
 import { parseTuning } from '../src/parser/tuning';
 import { blockLine, buildTex, timeTex, tuningTex } from '../src/render/tab/tex';
 
@@ -31,17 +31,26 @@ function load(tex: string) {
 
 describe('tab tuning', () => {
 	it('writes standard tuning high to low with octaves', () => {
-		expect(tuningTex(standard)).toBe('\\tuning (E4 B3 G3 D3 A2 E2)');
+		expect(tuningTex(standard, GUITAR)).toBe('\\tuning (E4 B3 G3 D3 A2 E2)');
 	});
 
 	it('moves each string by its offset', () => {
-		expect(tuningTex(parseTuning('D A D G B E', GUITAR))).toBe('\\tuning (E4 B3 G3 D3 A2 D2)');
-		expect(tuningTex(parseTuning('Eb Ab Db Gb Bb Eb', GUITAR))).toBe('\\tuning (D#4 A#3 F#3 C#3 G#2 D#2)');
-		expect(tuningTex(parseTuning('Open G', GUITAR))).toBe('\\tuning (D4 B3 G3 D3 G2 D2)');
+		expect(tuningTex(parseTuning('D A D G B E', GUITAR), GUITAR)).toBe('\\tuning (E4 B3 G3 D3 A2 D2)');
+		expect(tuningTex(parseTuning('Eb Ab Db Gb Bb Eb', GUITAR), GUITAR)).toBe('\\tuning (D#4 A#3 F#3 C#3 G#2 D#2)');
+		expect(tuningTex(parseTuning('Open G', GUITAR), GUITAR)).toBe('\\tuning (D4 B3 G3 D3 G2 D2)');
+	});
+
+	it('uses the octaves when every note has one', () => {
+		expect(tuningTex(parseTuning('E2 A2 D3 G3 B3 E4', GUITAR), GUITAR)).toBe('\\tuning (E4 B3 G3 D3 A2 E2)');
+		expect(tuningTex(parseTuning('E3 A2 D3 G3 B3 E4', GUITAR), GUITAR)).toBe('\\tuning (E4 B3 G3 D3 A2 E3)');
+	});
+
+	it('names the track after the instrument', () => {
+		expect(buildTex('', standard, null, GUITAR).tex).toMatch(/^\\track "Guitar"\n/);
 	});
 
 	it('uses standard tuning when the property cannot be read', () => {
-		expect(tuningTex(parseTuning('E A D', GUITAR))).toBe('\\tuning (E4 B3 G3 D3 A2 E2)');
+		expect(tuningTex(parseTuning('E A D', GUITAR), GUITAR)).toBe('\\tuning (E4 B3 G3 D3 A2 E2)');
 	});
 });
 
@@ -74,7 +83,7 @@ describe('tab time signature', () => {
 
 describe('alphaTex for a tab block', () => {
 	it('adds the track, tab staff, tuning and time before the beats', () => {
-		expect(buildTex(':4 0.6', standard, parseMeter('3/4'))).toEqual({
+		expect(buildTex(':4 0.6', standard, parseMeter('3/4'), GUITAR)).toEqual({
 			tex: '\\track "Guitar"\n\\staff {tabs}\n\\tuning (E4 B3 G3 D3 A2 E2)\n\\ts (3 4)\n:4 0.6',
 			preludeLines: 4,
 		});
@@ -88,7 +97,7 @@ describe('alphaTex for a tab block', () => {
 	});
 
 	it('gives alphaTab a tab-only staff in the tuning and time', () => {
-		const { score, diagnostics } = load(buildTex(':4 0.5 2.4 2.3 | 0.6 0.5 0.4', parseTuning('Drop D', GUITAR), parseMeter('3/4')).tex);
+		const { score, diagnostics } = load(buildTex(':4 0.5 2.4 2.3 | 0.6 0.5 0.4', parseTuning('Drop D', GUITAR), parseMeter('3/4'), GUITAR).tex);
 		expect(diagnostics).toEqual([]);
 		const staff = score?.tracks[0]?.staves[0];
 		expect(staff?.showTablature).toBe(true);
@@ -98,14 +107,14 @@ describe('alphaTex for a tab block', () => {
 	});
 
 	it('lets a \\ts in the beats win over the property', () => {
-		const { score, diagnostics } = load(buildTex('\\ts (6 8)\n:8 0.5 2.4 2.3 0.6 0.5 0.4', standard, null).tex);
+		const { score, diagnostics } = load(buildTex('\\ts (6 8)\n:8 0.5 2.4 2.3 0.6 0.5 0.4', standard, null, GUITAR).tex);
 		expect(diagnostics).toEqual([]);
 		expect(score?.masterBars[0]?.timeSignatureNumerator).toBe(6);
 	});
 
 	it('reports alphaTex errors at the block line', () => {
 		const tab = parseSong('[Solo]\n%tab\n:8 0.5 2.4\n:8 0.5.3 99.9\n%endtab').sections[0]?.items[0] as TabBlock;
-		const built = buildTex(tab.beats, standard, null);
+		const built = buildTex(tab.beats, standard, null, GUITAR);
 		const lines = load(built.tex).diagnostics.map((d) => blockLine(tab.line, d.start?.line ?? 0, built.preludeLines));
 		expect(lines).toEqual([4, 4]);
 	});
@@ -129,7 +138,7 @@ describe('alphaTex for a tab block', () => {
 		});
 		expect(tabs.length).toBeGreaterThan(0);
 		for (const { url, tab } of tabs) {
-			const messages = load(buildTex(tab.beats, standard, null).tex).diagnostics.map((d) => d.message);
+			const messages = load(buildTex(tab.beats, standard, null, GUITAR).tex).diagnostics.map((d) => d.message);
 			expect(messages, `${url}, %tab on line ${tab.line}`).toEqual([]);
 		}
 	});
