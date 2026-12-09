@@ -1,5 +1,7 @@
 import { debounce, Modal, Setting, type App, type ButtonComponent, type TextComponent } from 'obsidian';
+import { GUITAR } from '../../model/instrument';
 import { parseSong } from '../../parser';
+import { checkShapes } from '../../parser/shape';
 import { importSong, type ImportedSong } from './convert';
 
 /**
@@ -111,6 +113,7 @@ export class ImportModal extends Modal {
 		const song = this.song;
 		if (!song) return;
 		const parsed = parseSong(song.body);
+		const errors = parsed.errors.length + checkShapes(parsed, GUITAR).length;
 		const items = parsed.sections.flatMap((section) => section.items);
 		const named = parsed.sections.filter((section) => section.name !== null).length;
 		const tabs = items.filter((item) => item.kind === 'ascii').length;
@@ -120,10 +123,10 @@ export class ImportModal extends Modal {
 			song.tuning ? `Tuning ${song.tuning}` : null,
 			plural(named, 'section'),
 			plural(tabs, 'tab'),
-			parsed.errors.length > 0 ? plural(parsed.errors.length, 'error') : null,
+			errors > 0 ? plural(errors, 'error') : null,
 		].filter((part): part is string => part !== null);
 		this.summaryEl.setText(parts.join(' · '));
-		this.summaryEl.toggleClass('mod-warning', parsed.errors.length > 0);
+		this.summaryEl.toggleClass('mod-warning', errors > 0);
 	}
 
 	private updateButton(): void {

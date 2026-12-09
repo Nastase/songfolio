@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import type { ChordShape } from '../src/model/song';
 import { parseSong } from '../src/parser';
 import { songChords } from '../src/parser/chords';
+import { GUITAR } from '../src/model/instrument';
 import { parseTuning } from '../src/parser/tuning';
 import {
 	chordDiagrams,
@@ -13,8 +14,8 @@ import {
 	type Voicing,
 } from '../src/render/header/voicings';
 
-const standard = parseTuning(null);
-const dropD = parseTuning('D A D G B E');
+const standard = parseTuning(null, GUITAR);
+const dropD = parseTuning('D A D G B E', GUITAR);
 
 /** Frets as written in a `%shape` line, for short assertions. */
 const text = (voicing: Voicing | null | undefined) =>
@@ -60,11 +61,11 @@ describe('library fingerings', () => {
 
 describe('other tunings', () => {
 	it('keeps the shapes when every string moves the same', () => {
-		expect(libraryVoicings('G', parseTuning('Eb Ab Db Gb Bb Eb'))).toEqual(libraryVoicings('G', standard));
+		expect(libraryVoicings('G', parseTuning('Eb Ab Db Gb Bb Eb', GUITAR))).toEqual(libraryVoicings('G', standard));
 	});
 
 	it('uses standard shapes when the tuning cannot be read', () => {
-		expect(libraryVoicings('G', parseTuning('banjo'))).toEqual(libraryVoicings('G', standard));
+		expect(libraryVoicings('G', parseTuning('banjo', GUITAR))).toEqual(libraryVoicings('G', standard));
 	});
 
 	it('moves each string by its offset: drop D plays the low string 2 frets higher', () => {

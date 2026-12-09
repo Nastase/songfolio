@@ -6,12 +6,13 @@
  * Tab (`%tab`, `%ascii`, raw tab lines), section headers and other directives are never edited.
  */
 
-import { MAX_FRET, type ChordShape, type ChordSymbol, type Song } from '../../model/song';
+import { GUITAR } from '../../model/instrument';
+import type { ChordShape, ChordSymbol, Song } from '../../model/song';
 import { parseSong } from '../../parser';
 import { readChord } from '../../parser/chord';
 import { scanLine } from '../../parser/line';
 import { keySpelling, readKey, transposeKey, type Spelling } from '../../parser/key';
-import { formatFrets } from '../../parser/shape';
+import { formatFrets, playableShapes } from '../../parser/shape';
 import { accidentals, keyOfChord, respellChord, respellKey, transposeChord } from '../../parser/transpose';
 import { readProperty, setProperty } from '../frontmatter';
 import type { SongBlockRange } from '../songBlocks';
@@ -51,7 +52,7 @@ function rewriteBlock(source: string, song: Song, rewrite: Rewrite, rewriteShape
 		}
 	}
 
-	for (const shape of song.shapes) {
+	for (const shape of playableShapes(song, GUITAR)) {
 		const index = shape.line - 1;
 		const text = lines[index];
 		if (text == null) continue;
@@ -133,7 +134,7 @@ function moveShape(semitones: number): ShapeRewrite {
 		const fretted = shape.frets.filter((fret): fret is number => fret !== null);
 		if (fretted.some((fret) => fret === 0)) return null;
 		const moved = shape.frets.map((fret) => (fret === null ? null : fret + semitones));
-		if (moved.some((fret) => fret !== null && (fret < 1 || fret > MAX_FRET))) return null;
+		if (moved.some((fret) => fret !== null && (fret < 1 || fret > GUITAR.maxFret))) return null;
 		const indent = /^\s*/.exec(line)?.[0] ?? '';
 		return `${indent}%shape ${chord} ${formatFrets(moved)}`;
 	};
@@ -153,7 +154,7 @@ function writtenChords(song: Song): ChordSymbol[] {
 			}
 		}
 	}
-	for (const shape of song.shapes) {
+	for (const shape of playableShapes(song, GUITAR)) {
 		const symbol = chordSymbol(shape.chord);
 		if (symbol) chords.push(symbol);
 	}

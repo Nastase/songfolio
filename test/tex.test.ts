@@ -4,10 +4,11 @@ import { describe, expect, it } from 'vitest';
 import type { TabBlock } from '../src/model/song';
 import { parseSong } from '../src/parser';
 import { checkTabTime, parseMeter } from '../src/parser/tab';
+import { GUITAR } from '../src/model/instrument';
 import { parseTuning } from '../src/parser/tuning';
 import { blockLine, buildTex, timeTex, tuningTex } from '../src/render/tab/tex';
 
-const standard = parseTuning(null);
+const standard = parseTuning(null, GUITAR);
 
 /** Reads alphaTex as alphaTab does; returns the score and every diagnostic. */
 function load(tex: string) {
@@ -34,13 +35,13 @@ describe('tab tuning', () => {
 	});
 
 	it('moves each string by its offset', () => {
-		expect(tuningTex(parseTuning('D A D G B E'))).toBe('\\tuning (E4 B3 G3 D3 A2 D2)');
-		expect(tuningTex(parseTuning('Eb Ab Db Gb Bb Eb'))).toBe('\\tuning (D#4 A#3 F#3 C#3 G#2 D#2)');
-		expect(tuningTex(parseTuning('Open G'))).toBe('\\tuning (D4 B3 G3 D3 G2 D2)');
+		expect(tuningTex(parseTuning('D A D G B E', GUITAR))).toBe('\\tuning (E4 B3 G3 D3 A2 D2)');
+		expect(tuningTex(parseTuning('Eb Ab Db Gb Bb Eb', GUITAR))).toBe('\\tuning (D#4 A#3 F#3 C#3 G#2 D#2)');
+		expect(tuningTex(parseTuning('Open G', GUITAR))).toBe('\\tuning (D4 B3 G3 D3 G2 D2)');
 	});
 
 	it('uses standard tuning when the property cannot be read', () => {
-		expect(tuningTex(parseTuning('E A D'))).toBe('\\tuning (E4 B3 G3 D3 A2 E2)');
+		expect(tuningTex(parseTuning('E A D', GUITAR))).toBe('\\tuning (E4 B3 G3 D3 A2 E2)');
 	});
 });
 
@@ -87,7 +88,7 @@ describe('alphaTex for a tab block', () => {
 	});
 
 	it('gives alphaTab a tab-only staff in the tuning and time', () => {
-		const { score, diagnostics } = load(buildTex(':4 0.5 2.4 2.3 | 0.6 0.5 0.4', parseTuning('Drop D'), parseMeter('3/4')).tex);
+		const { score, diagnostics } = load(buildTex(':4 0.5 2.4 2.3 | 0.6 0.5 0.4', parseTuning('Drop D', GUITAR), parseMeter('3/4')).tex);
 		expect(diagnostics).toEqual([]);
 		const staff = score?.tracks[0]?.staves[0];
 		expect(staff?.showTablature).toBe(true);

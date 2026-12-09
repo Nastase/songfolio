@@ -3,7 +3,7 @@
  * Pure: no Obsidian imports, unit-tested.
  */
 
-import { STANDARD_TUNING } from '../../parser/tuning';
+import { GUITAR } from '../../model/instrument';
 import type { Finger } from './library';
 import type { Voicing } from './voicings';
 
@@ -77,7 +77,7 @@ export function layoutDiagram(voicing: Voicing): DiagramLayout {
 export function describeVoicing(
 	chord: string,
 	voicing: Voicing,
-	tuning: readonly string[] = STANDARD_TUNING,
+	tuning: readonly string[] = GUITAR.standard,
 ): string {
 	const strings = voicing.frets.map((fret, string) => {
 		const note = tuning[string] ?? `string ${string + 1}`;

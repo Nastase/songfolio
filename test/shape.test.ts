@@ -1,9 +1,23 @@
 import { describe, expect, it } from 'vitest';
+import { GUITAR } from '../src/model/instrument';
 import { parseSong } from '../src/parser';
-import { formatFrets, parseShape } from '../src/parser/shape';
+import { checkShapes, formatFrets, parseShape, playableShapes } from '../src/parser/shape';
+import { byLine } from '../src/parser/strum';
 
 const fretsOf = (args: string) => parseShape(args, 1).shape?.frets;
-const errorsOf = (args: string) => parseShape(args, 7).errors;
+
+/** The errors of a `%shape` line on line 7, as the block shows them for a guitar song. */
+const errorsOf = (args: string) => {
+	const song = parseSong(`${'\n'.repeat(6)}%shape ${args}`);
+	return [...checkShapes(song, GUITAR), ...song.errors];
+};
+
+/** A song as the block uses it on guitar: its playable shapes and every error, by line. */
+const checked = (source: string) => {
+	const song = parseSong(source);
+	const errors = [...checkShapes(song, GUITAR), ...song.errors].sort(byLine);
+	return { ...song, shapes: playableShapes(song, GUITAR), errors };
+};
 
 describe('%shape', () => {
 	it('reads frets separated by spaces, low E to high E', () => {
@@ -34,6 +48,7 @@ describe('%shape', () => {
 
 	it('reports a line without frets or chord', () => {
 		const usage = 'Write the shape as %shape <chord> <frets>, e.g. %shape C x 3 2 0 1 0.';
+		expect(errorsOf('')).toEqual([{ line: 7, message: usage }]);
 		expect(parseShape('', 7)).toEqual({ shape: null, chord: null, errors: [{ line: 7, message: usage }] });
 		expect(parseShape('C', 7)).toEqual({ shape: null, chord: 'C', errors: [{ line: 7, message: usage }] });
 	});
@@ -77,7 +92,7 @@ describe('%shape', () => {
 
 describe('%shape in a song', () => {
 	it('collects valid shapes in source order, from anywhere in the block', () => {
-		const song = parseSong('%shape Fm 133111\n[Verse]\nFm\nla\n%shape C x 3 2 0 1 0\n');
+		const song = checked('%shape Fm 133111\n[Verse]\nFm\nla\n%shape C x 3 2 0 1 0\n');
 		expect(song.errors).toEqual([]);
 		expect(song.shapes).toEqual([
 			{ chord: 'Fm', frets: [1, 3, 3, 1, 1, 1], line: 1 },
@@ -86,26 +101,34 @@ describe('%shape in a song', () => {
 	});
 
 	it('matches chords exactly, so Am and AM are different shapes', () => {
-		const song = parseSong('%shape Am x02210\n%shape AM x02220\n');
+		const song = checked('%shape Am x02210\n%shape AM x02220\n');
 		expect(song.errors).toEqual([]);
 		expect(song.shapes.map((shape) => shape.chord)).toEqual(['Am', 'AM']);
 	});
 
 	it('keeps the first shape of a chord and reports a repeat on the later line', () => {
-		const song = parseSong('%shape C x32010\n%shape C 8 10 10 9 8 8\n');
+		const song = checked('%shape C x32010\n%shape C 8 10 10 9 8 8\n');
 		expect(song.shapes).toEqual([{ chord: 'C', frets: [null, 3, 2, 0, 1, 0], line: 1 }]);
 		expect(song.errors).toEqual([{ line: 2, message: 'Shape C is already defined on line 1.' }]);
 	});
 
 	it('counts a first shape with errors, so a later one is still a repeat', () => {
-		const song = parseSong('%shape C x3201\n%shape C x32010\n');
+		const song = checked('%shape C x3201\n%shape C x32010\n');
 		expect(song.shapes).toEqual([]);
 		expect(song.errors.map((error) => error.line)).toEqual([1, 2]);
 		expect(song.errors[1]?.message).toBe('Shape C is already defined on line 1.');
 	});
 
+	it('reports the frets of a repeated shape too, before the repeat', () => {
+		const song = checked('%shape C x32010\n%shape C 8 10 10 9 8\n');
+		expect(song.errors.map((error) => error.message)).toEqual([
+			'Shape C has 5 strings; give 6, from low E to high E.',
+			'Shape C is already defined on line 1.',
+		]);
+	});
+
 	it('leaves the rest of the song as it was when a shape has errors', () => {
-		const song = parseSong('%shape C nope\n[Verse]\nC\nla\n');
+		const song = checked('%shape C nope\n[Verse]\nC\nla\n');
 		expect(song.errors).toHaveLength(1);
 		expect(song.sections[0]?.name).toBe('Verse');
 		expect(song.sections[0]?.items.map((item) => item.kind)).toEqual(['chords', 'lyrics']);

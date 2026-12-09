@@ -4,7 +4,7 @@
  * Pure: no Obsidian imports, unit-tested.
  */
 
-import { STRING_COUNT, type ChordShape, type ChordSymbol } from '../../model/song';
+import type { ChordShape, ChordSymbol } from '../../model/song';
 import type { Tuning } from '../../parser/tuning';
 import { libraryFingerings, type Finger, type LibraryFingering } from './library';
 
@@ -117,7 +117,7 @@ export function inferBarres(frets: readonly (number | null)[]): Barre[] {
 }
 
 function sameFrets(a: readonly (number | null)[], b: readonly (number | null)[]): boolean {
-	return a.length === STRING_COUNT && b.length === STRING_COUNT && a.every((fret, i) => fret === b[i]);
+	return a.length === b.length && a.every((fret, i) => fret === b[i]);
 }
 
 /** One fingering offered by the shape chooser. */

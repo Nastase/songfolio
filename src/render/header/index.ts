@@ -3,7 +3,8 @@ import type { SongMeta, StrumPattern } from '../../model/song';
 import { soundingKey } from '../../parser/key';
 import { formatDuration } from '../../parser/properties';
 import type { TimeSignature } from '../../parser/strum';
-import { STANDARD_TUNING, type Tuning } from '../../parser/tuning';
+import { GUITAR } from '../../model/instrument';
+import type { Tuning } from '../../parser/tuning';
 import { SCROLL_BUTTON } from '../scroll';
 import { renderPattern } from '../strum';
 import { renderChord } from './diagram';
@@ -38,7 +39,7 @@ export function renderHeader(meta: SongMeta, context: HeaderContext, el: HTMLEle
 	el.createDiv({ cls: 'songfolio-title', text: meta.title });
 	if (meta.artist) el.createDiv({ cls: 'songfolio-artist', text: meta.artist });
 	renderFacts(meta, tuning, el);
-	renderChords(diagrams, tuning.valid ? tuning.notes : STANDARD_TUNING, el, onPick);
+	renderChords(diagrams, tuning.valid ? tuning.notes : GUITAR.standard, el, onPick);
 	renderPatterns(patterns, time, el);
 }
 

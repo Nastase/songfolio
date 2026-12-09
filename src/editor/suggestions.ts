@@ -6,7 +6,8 @@
 
 import { parseSong } from '../parser';
 import { songChords } from '../parser/chords';
-import { formatFrets } from '../parser/shape';
+import { GUITAR } from '../model/instrument';
+import { formatFrets, playableShapes } from '../parser/shape';
 import { patternKey } from '../parser/strum';
 import type { Tuning } from '../parser/tuning';
 import { libraryVoicings } from '../render/header/voicings';
@@ -134,7 +135,7 @@ function strumSuggestions(lines: readonly string[], before: string, start: numbe
  */
 function shapeSuggestions(lines: readonly string[], typed: string, ch: number, tuning: Tuning): SuggestContext | null {
 	const song = parseSong(lines.join('\n'));
-	const shaped = new Set(song.shapes.map((shape) => shape.chord));
+	const shaped = new Set(playableShapes(song, GUITAR).map((shape) => shape.chord));
 	const start = typed.toLowerCase();
 	const suggestions = songChords(song)
 		.filter((chord) => !shaped.has(chord.text) && chord.text.toLowerCase().startsWith(start))

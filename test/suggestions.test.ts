@@ -1,8 +1,9 @@
 import { describe, expect, it } from 'vitest';
+import { GUITAR } from '../src/model/instrument';
 import { parseTuning } from '../src/parser/tuning';
 import { suggestAt } from '../src/editor/suggestions';
 
-const standard = parseTuning(null);
+const standard = parseTuning(null, GUITAR);
 
 /** Suggestions with the cursor at the end of the last line. */
 function at(...lines: string[]) {

@@ -142,18 +142,17 @@ export interface StrumChange extends StrumRef {
 
 export type SongItem = ChordLine | LyricLine | BlankLine | AsciiBlock | TabBlock | StrumChange;
 
-/** Strings on the guitar; `%shape` gives one fret per string. */
-export const STRING_COUNT = 6;
-
-/** Highest fret a `%shape` may use. */
-export const MAX_FRET = 24;
-
 /** A `%shape <chord> <frets>` line: the fingering used for that chord. */
 export interface ChordShape {
 	/** The chord symbol as written; chords match it exactly, case included. */
 	chord: string;
-	/** One per string, low E to high E: the fret, 0 for open, null for muted. */
+	/**
+	 * One per string, in the instrument's string order (low E to high E on guitar): the fret, 0
+	 * for open, null for muted. Any count as written: `checkShapes` measures it.
+	 */
 	frets: (number | null)[];
+	/** Words that are not frets, each once; left out when there are none. */
+	unread?: string[];
 	line: number;
 }
 
@@ -189,7 +188,10 @@ export interface Song {
 	sections: Section[];
 	/** Every valid `%pattern`, in source order; the first wins when names repeat. */
 	patterns: StrumPattern[];
-	/** Every valid `%shape`, in source order; the first wins when a chord repeats. */
+	/**
+	 * Every `%shape` with a chord and frets, in source order; the first wins when a chord repeats.
+	 * `playableShapes` keeps the ones that fit the song's instrument.
+	 */
 	shapes: ChordShape[];
 	/** Every directive in source order. */
 	directives: Directive[];

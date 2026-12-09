@@ -4,7 +4,7 @@
  * Pure TypeScript: no Obsidian imports, so it can be unit-tested.
  */
 
-import { STRING_COUNT } from '../../model/song';
+import { GUITAR } from '../../model/instrument';
 import { parseSong } from '../../parser';
 import { findTabSystems, type TabSystem } from './asciiTab';
 
@@ -34,7 +34,7 @@ export function asciiToTex(lines: readonly string[]): ConvertedTab {
 		const strings = lines.slice(system.strings.start, system.strings.end);
 		// A system without dashes holds no notes, such as a `D|2x` repeat mark.
 		if (!strings.some((line) => /-{2,}/.test(line))) continue;
-		if (strings.length !== STRING_COUNT || !strings.every((line) => STRING_NAME.test(line))) {
+		if (strings.length !== GUITAR.strings || !strings.every((line) => STRING_NAME.test(line))) {
 			result.notSixStrings++;
 			continue;
 		}
@@ -71,7 +71,7 @@ function readSystem(lines: readonly string[], system: TabSystem, strings: readon
 	const barCols: number[] = [];
 	for (let col = start; col < width; col++) {
 		const at = strings.map((line, index) => (col >= (areas[index]?.start ?? 0) && col < (areas[index]?.end ?? 0) ? (line[col] ?? '') : ''));
-		if (at.filter((ch) => ch === '|').length >= STRING_COUNT / 2) {
+		if (at.filter((ch) => ch === '|').length >= GUITAR.strings / 2) {
 			barCols.push(col);
 			continue;
 		}

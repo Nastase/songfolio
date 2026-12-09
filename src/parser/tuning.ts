@@ -1,35 +1,21 @@
 /**
- * The `tuning` property: 6 notes from the low string to the high string.
+ * The `tuning` property: one note per string, in the instrument's string order (low to high on
+ * guitar).
  * Pure TypeScript: no Obsidian imports, so it can be unit-tested.
  */
 
-import { STRING_COUNT, type ParseError } from '../model/song';
+import { nameKey, type Instrument } from '../model/instrument';
+import type { ParseError } from '../model/song';
 import { noteChroma } from './note';
 
-/** Standard tuning, low to high, without octaves. */
-export const STANDARD_TUNING = ['E', 'A', 'D', 'G', 'B', 'E'] as const;
-
-/** Tuning names people write instead of notes, matched in any case. */
-const NAMED_TUNINGS: Record<string, string> = {
-	standard: 'E A D G B E',
-	'e standard': 'E A D G B E',
-	'drop d': 'D A D G B E',
-	'half step down': 'Eb Ab Db Gb Bb Eb',
-	'eb standard': 'Eb Ab Db Gb Bb Eb',
-	'whole step down': 'D G C F A D',
-	'd standard': 'D G C F A D',
-	'open d': 'D A D F# A D',
-	'open g': 'D G D G B D',
-};
-
-/** A note with an optional octave, which is ignored: `E`, `Eb`, `F#`, `e`, `E2`. */
-const NOTE = /^([A-Ga-g])([#b♯♭]?)\d?$/;
+/** A note with an optional octave: `E`, `Eb`, `F#`, `e`, `E2`. */
+const NOTE = /^([A-Ga-g])([#b♯♭]?)(\d?)$/;
 const NOTES_RUN = /[A-Ga-g][#b♯♭]?\d?/g;
 
 export type Tuning =
 	| {
 			valid: true;
-			/** Low to high, as read: `Eb`, `F#`. */
+			/** In string order, as read: `Eb`, `F#`. */
 			notes: string[];
 			/**
 			 * Semitones each string is tuned from standard, the nearest way: drop D is
@@ -38,45 +24,62 @@ export type Tuning =
 			offsets: number[];
 			/** The offset when every string moves by the same amount (0 for standard), else null. */
 			shift: number | null;
+			/** MIDI note per string, when every note was written with its octave (`G3 C4 E4 A4`). */
+			midi?: number[];
 	  }
-	/** Not 6 notes: chord diagrams and tabs use standard tuning. */
+	/** Not one note per string: chord diagrams and tabs use standard tuning. */
 	| { valid: false; text: string };
 
-/** Reads the `tuning` property. Empty means standard tuning. */
-export function parseTuning(text: string | null): Tuning {
+/** Reads the `tuning` property for an instrument. Empty means its standard tuning. */
+export function parseTuning(text: string | null, instrument: Instrument): Tuning {
 	const value = (text ?? '').trim();
-	const named = NAMED_TUNINGS[value.toLowerCase().replace(/[\s-]+/g, ' ')];
-	const notes = readNotes(named ?? (value === '' ? STANDARD_TUNING.join(' ') : value));
-	if (!notes) return { valid: false, text: value };
+	const named = instrument.tunings[nameKey(value)];
+	const read = readNotes(named ?? (value === '' ? instrument.standard.join(' ') : value), instrument.strings);
+	if (!read) return { valid: false, text: value };
 
-	const offsets = notes.map((note, index) => offset(note, STANDARD_TUNING[index] ?? 'E'));
+	const { notes, octaves } = read;
+	const offsets = notes.map((note, index) => offset(note, instrument.standard[index] ?? note));
 	const first = offsets[0] ?? 0;
 	const shift = offsets.every((value) => value === first) ? first : null;
-	return { valid: true, notes, offsets, shift };
+	const tuning: Tuning = { valid: true, notes, offsets, shift };
+	if (octaves.every((octave) => octave !== null)) {
+		tuning.midi = notes.map((note, index) => midiOf(note, octaves[index] ?? 0));
+	}
+	return tuning;
 }
 
 /**
  * Notes separated by spaces, commas or dashes, or written together (`EADGBE`, `EbAbDbGbBbEb`).
- * Written together, a `b` after a note is a flat, unless that does not give 6 notes: `eadgbe`.
+ * Written together, a `b` after a note is a flat, unless that does not give one note per string:
+ * `eadgbe`.
  */
-function readNotes(value: string): string[] | null {
+function readNotes(value: string, strings: number): { notes: string[]; octaves: (number | null)[] } | null {
 	const words = value.split(/[\s,-]+/).filter((word) => word !== '');
 	let notes = words;
 	if (words.length === 1) {
 		notes = [...(value.match(NOTES_RUN) ?? [])];
 		if (notes.join('') !== value) return null;
-		if (notes.length !== STRING_COUNT && /^[A-Ga-g]+$/.test(value)) notes = [...value];
+		if (notes.length !== strings && /^[A-Ga-g]+$/.test(value)) notes = [...value];
 	}
-	if (notes.length !== STRING_COUNT) return null;
+	if (notes.length !== strings) return null;
 
 	const result: string[] = [];
+	const octaves: (number | null)[] = [];
 	for (const word of notes) {
 		const match = NOTE.exec(word);
 		if (!match) return null;
 		const accidental = (match[2] ?? '').replace('♯', '#').replace('♭', 'b');
 		result.push((match[1] ?? '').toUpperCase() + accidental);
+		octaves.push(match[3] ? Number(match[3]) : null);
 	}
-	return result;
+	return { notes: result, octaves };
+}
+
+/** A note in scientific pitch as MIDI: `E2` is 40, and `Cb4` is B3, 59. */
+function midiOf(note: string, octave: number): number {
+	const letter = noteChroma(note.charAt(0)) ?? 0;
+	const accidental = note.endsWith('#') ? 1 : note.endsWith('b') && note.length > 1 ? -1 : 0;
+	return letter + accidental + 12 * (octave + 1);
 }
 
 /** Semitones from the standard note to the tuned note, in -6 to 5. */
@@ -87,12 +90,13 @@ function offset(note: string, standard: string): number {
 }
 
 /** The error for a tuning that cannot be read, shown without a line number. */
-export function checkTuning(tuning: Tuning): ParseError[] {
+export function checkTuning(tuning: Tuning, instrument: Instrument): ParseError[] {
 	if (tuning.valid) return [];
+	const { strings, tuningOrder, standard } = instrument;
 	return [
 		{
 			line: null,
-			message: `Tuning ${tuning.text} is not 6 notes from low to high, such as E A D G B E; chord diagrams and tabs use standard tuning.`,
+			message: `Tuning ${tuning.text} is not ${strings} notes from ${tuningOrder}, such as ${standard.join(' ')}; chord diagrams and tabs use standard tuning.`,
 		},
 	];
 }

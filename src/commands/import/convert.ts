@@ -5,6 +5,7 @@
  */
 
 import { isChordLine, isChordSymbol, TAB_SIZE } from '../../parser';
+import { GUITAR } from '../../model/instrument';
 import { parseTuning } from '../../parser/tuning';
 import { findTabSystems, isTabLine } from './asciiTab';
 
@@ -180,7 +181,7 @@ const PORTUGUESE_TUNINGS: Record<string, string> = {
 /** A tuning as spaced notes, low to high, when it can be read; otherwise as written. */
 function readTuning(value: string): string {
 	const named = PORTUGUESE_TUNINGS[value.toLowerCase()] ?? value;
-	const tuning = parseTuning(named);
+	const tuning = parseTuning(named, GUITAR);
 	return tuning.valid ? tuning.notes.join(' ') : value;
 }
 

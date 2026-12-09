@@ -7,6 +7,8 @@ import { byLine, checkStrumming, parseTime } from '../parser/strum';
 import { songChords } from '../parser/chords';
 import { checkTabTime, parseMeter, type Meter } from '../parser/tab';
 import { checkTuning, parseTuning, type Tuning } from '../parser/tuning';
+import { checkShapes, playableShapes } from '../parser/shape';
+import { GUITAR } from '../model/instrument';
 import type { LyricsFont } from '../settings';
 import { editOnClick } from './editOnClick';
 import { renderControls, renderHeader, showScrolling } from './header';
@@ -140,10 +142,12 @@ export class SongBlock extends MarkdownRenderChild implements ScrollTarget {
 		if (this.print) root.setCssProps({ '--songfolio-print-width': `${this.print.width}px` });
 
 		const time = parseTime(meta.time);
-		const tuning = parseTuning(meta.tuning);
+		const instrument = GUITAR;
+		const tuning = parseTuning(meta.tuning, instrument);
 		const errors = [
+			...checkShapes(song, instrument),
 			...song.errors,
-			...checkTuning(tuning),
+			...checkTuning(tuning, instrument),
 			...checkStrumming(song, time),
 			...checkTabTime(song, meta.time),
 		].sort(byLine);
@@ -166,8 +170,9 @@ export class SongBlock extends MarkdownRenderChild implements ScrollTarget {
 	private renderHeader(meta: SongMeta, el: HTMLElement): void {
 		const { song } = this;
 		const time = parseTime(meta.time);
-		const tuning = parseTuning(meta.tuning);
-		const diagrams = chordDiagrams(songChords(song), song.shapes, tuning);
+		const instrument = GUITAR;
+		const tuning = parseTuning(meta.tuning, instrument);
+		const diagrams = chordDiagrams(songChords(song), playableShapes(song, instrument), tuning);
 		const onPick = (diagram: ChordDiagram, choices: ShapeChoice[], strings: readonly string[]) =>
 			this.chooseShape(diagram, choices, strings);
 		renderHeader(meta, { patterns: song.patterns, time, tuning, diagrams, onPick }, el);
