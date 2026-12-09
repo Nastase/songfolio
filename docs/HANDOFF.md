@@ -1004,8 +1004,9 @@ the same instrument layer.
       tuning does on guitar)
 - [x] **Decide:** instruments per song (one; diagrams, `%shape` lines and `%tab` blocks are all
       for that instrument)
-- [x] **Decide:** the `markerValue` default stays `guitar_song` (it can be changed in the
-      settings, and changing the default would break existing vaults)
+- [x] **Decide:** the "Song property" default becomes `type: song` instead of
+      `type: guitar_song`, and the starter base lists notes with either value (2026-12-09; see
+      Phase 11)
 
 **Where the code assumes six strings** (the Phase 9 checklist):
 
@@ -1056,11 +1057,16 @@ the baritone G).
 guitar songs render and export to PDF the same as before (before/after PNGs from
 `scripts/export-pdf.sh`, compared).
 
-- [ ] **Decide:** registry ids (`guitar`, `ukulele`, `baritone-ukulele`, `cavaquinho`) and
-      accepted aliases (`uke`, `soprano`/`concert`/`tenor ukulele`, `baritone`, `cavaco`…),
-      matched in any case
-- [ ] **Decide:** ukulele `%shape` string order G C E A (string 4 to 1, as chord charts draw
-      it left to right)
+- [x] **Decide:** instrument names, matched in any case, with spaces and hyphens alike
+      (2026-12-09: `guitar`, `ukulele`, `baritone ukulele`, `cavaquinho`; the header shows them
+      capitalised. Also accepted: `violão` and `violao` (guitar, the Brazilian Portuguese name),
+      `uke`, `soprano ukulele`, `concert ukulele`, `tenor ukulele`, `baritone uke`, `cavaco`.
+      Not accepted alone: `tenor` and `baritone` (tenor guitar, tenor banjo, baritone guitar) and
+      `guitarra` (the Portuguese guitar in Portugal))
+- [x] **Decide:** ukulele `%shape` string order (2026-12-09: G C E A, string 4 to 1, as chord
+      charts, Ultimate Guitar and chords-db write it and as the diagram draws it left to right,
+      so C is `%shape C 0003`. Messages say "from G to A", not "low to high", because of the
+      high G)
 - [ ] `src/model/instrument.ts` with the guitar entry; replace `STRING_COUNT`, `MAX_FRET`,
       `STANDARD_TUNING`, `STANDARD_MIDI` and the literal `6`s listed above (R21)
 - [ ] `parseShape` without the count check; `checkShapes(song, instrument)` with the same
@@ -1085,9 +1091,14 @@ guitar songs render and export to PDF the same as before (before/after PNGs from
 tablet (reading view and live preview, light and dark) with 4-string diagrams, the shape chooser,
 a `%tab` in high G and one in low G, and a correct PDF export.
 
-- [ ] **Decide:** ukulele named tunings (proposed: `standard`, `low g`, `d tuning` A D F# B,
-      `bb tuning`)
-- [ ] **Decide:** where `instrument` goes among the song properties (proposed: after `artist`)
+- [x] **Decide:** ukulele named tunings (2026-12-09: `standard` and `high g` = G C E A, `low g` =
+      G3 C4 E4 A4, `d tuning` = A D F# B, which keeps the shape names and shows the sounding key
+      2 semitones up. Notes with octave digits are read too. No `bb tuning`: rare. Baritone has
+      `standard` only; cavaquinho tunings are decided in Phase 12)
+- [x] **Decide:** the `instrument` property in new songs (2026-12-09: right after `artist`; new
+      and imported songs get it filled in from the "Default instrument" setting, so changing the
+      setting later never changes an existing song. Songs without the property, all of 1.1's,
+      follow the setting, which is `guitar` out of the box)
 - [ ] ➕ Short spike: alphaTab draws the re-entrant `\tuning (A4 E4 C4 G4)` correctly on both
       devices
 - [ ] `chords/ukulele.ts` from `ukulele.json`; "Used in" updated in `THIRD_PARTY_NOTICES.md`
@@ -1118,6 +1129,18 @@ Guitar ukulele songs import needing only small fixes; 4-string ASCII tab convert
       "6 strings" (R22)
 - [ ] Starter `Songs.base`: an `instrument` column and a "By instrument" view (new bases only)
       (R22)
+- [ ] "Song property" default value `song` instead of `guitar_song` (`DEFAULT_SETTINGS` in
+      `src/settings/values.ts`; the placeholder follows). Only new installs, and installs whose
+      settings were never saved, get it: `saveSettings` stores every setting, so a vault where any
+      setting was changed keeps `guitar_song`
+- [ ] Starter base filter lists notes whose song property is the setting's value **or**
+      `guitar_song` (one value when they are the same), so songs from 1.1 and 1.2 appear together
+      (`starterBase` in `src/commands/template/base.ts`)
+- [ ] ➕ Bases made by 1.1 filter on `guitar_song` only and are never rewritten: the release
+      notes and README say how to add `song` to the filter, or to make the base again
+- [ ] Tests (`test/base.test.ts`, `test/song-note.test.ts`), README (Song property default) and
+      the dev vault's `Songs.base` updated; the dev-vault songs keep `guitar_song`, so they check
+      that both values are listed
 - [ ] Autocomplete: the `%shape` detail names the instrument's string order (R22)
 - [ ] Import fixtures in `test/fixtures/ug/`, public-domain or self-written text only
 
@@ -1126,6 +1149,8 @@ Guitar ukulele songs import needing only small fixes; 4-string ASCII tab convert
 **Exit:** one dev-vault song for each instrument renders, with a diagram or a clear placeholder
 for every chord, and a `%tab`.
 
+- [ ] **Decide:** cavaquinho named tunings besides the standard D G B D (regional tunings differ;
+      settle with real songs in hand)
 - [ ] Build script `baritone-ukulele` mode: from `ukulele.json`, keys moved up 7 semitones; slash
       chords whose bass is not the lowest note on the baritone are left out. Tests on the G, C
       and D7 shapes (R23)

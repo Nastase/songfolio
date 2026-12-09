@@ -329,7 +329,10 @@ every instrument.
 
 | Property | Type | Example | Notes |
 | --- | --- | --- | --- |
-| `instrument` | Text | ukulele | Empty means the default instrument. Sets the string count of `%shape`, the chord library, the standard `tuning` and the tab staff. |
+| `instrument` | Text | ukulele | Written right after `artist`, filled in from the default instrument for new and imported songs; empty means the default instrument. Sets the string count of `%shape`, the chord library, the standard `tuning` and the tab staff. |
+
+New and imported songs get `type: song` (the "Song property" setting) instead of
+`type: guitar_song`; the starter base lists notes with either value.
 
 | ID | Area | Requirement | Priority |
 | --- | --- | --- | --- |
