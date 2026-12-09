@@ -1266,8 +1266,16 @@ for every chord, and a `%tab`.
       alias `cavaco`, D4 G4 B4 D5, frets to 17. The importer now names an instrument by a tuning
       that is its standard or a named one before one it merely reads on (`G C E A` reads on all
       three 4-string instruments), and `baritone ukulele` above a song names the baritone)
-- [ ] ➕ Count how many chords of the dev-vault songs have no cavaquinho fingering (its library
-      has only 14 suffixes)
+- [x] ➕ Count how many chords of the dev-vault songs have no cavaquinho fingering (its library
+      has only 14 suffixes) (2026-12-09: 3 of 131, counting each song's chords once, over the 21
+      dev-vault songs and the 8 private ones: the `D7(9)` and `Am7(9)` put in "Peixe vivo
+      (cavaquinho)" on purpose, and one `Dmadd11`. Slash chords count as found. These are folk,
+      pop and rock songs; samba and choro, with their 9ths, 6(9)s and altered 7ths, would miss
+      far more, so the gap decision should wait for real cavaquinho songs)
+- [x] ➕ Dev-vault songs: "Red River Valley (baritone ukulele)" (`D/F#`, a 4-string tab in
+      D G B E, `type: song`), "Peixe vivo (cavaquinho)" (the `cavaco` alias, `G/B`, a `%shape`
+      for `D7(9)` and a placeholder for `Am7(9)`), "Cavaquinho D G B E" (baritone library) and
+      "Cavaquinho Portuguese tuning" (retuned shapes)
 
 ### Phase 13: docs and release 1.2.0
 
