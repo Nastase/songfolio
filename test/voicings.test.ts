@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { GUITAR } from '../src/model/instrument';
+import { BARITONE_UKULELE, CAVAQUINHO, GUITAR, UKULELE } from '../src/model/instrument';
 import type { ChordShape } from '../src/model/song';
 import { parseSong } from '../src/parser';
 import { songChords } from '../src/parser/chords';
@@ -9,6 +9,7 @@ import {
 	chordDiagrams,
 	fromLibrary,
 	inferBarres,
+	libraryInstrument,
 	libraryVoicings,
 	retune,
 	shapeChoices,
@@ -199,5 +200,30 @@ describe('shape choices', () => {
 	it('offers the fingerings moved to the tuning', () => {
 		const choices = choicesOf('G\nla\n', dropD);
 		expect(choices.map((choice) => choice.voicing)).toEqual(libraryVoicings('G', dropD, GUITAR));
+	});
+});
+
+describe('library of a tuning', () => {
+	const cavaquinho = (text: string | null) => parseTuning(text, CAVAQUINHO);
+
+	it('is the instrument whose standard tuning has the same notes', () => {
+		expect(libraryInstrument(cavaquinho('D G B E'), CAVAQUINHO)).toBe(BARITONE_UKULELE);
+		expect(libraryVoicings('C', cavaquinho('D G B E'), CAVAQUINHO)).toEqual(libraryVoicings('C', parseTuning(null, BARITONE_UKULELE), BARITONE_UKULELE));
+		expect(text(libraryVoicings('G', cavaquinho('D G B E'), CAVAQUINHO)[0])).toBe('0 0 0 3');
+	});
+
+	it("is the song's own instrument otherwise", () => {
+		expect(libraryInstrument(cavaquinho(null), CAVAQUINHO)).toBe(CAVAQUINHO);
+		expect(libraryInstrument(cavaquinho('portuguese'), CAVAQUINHO)).toBe(CAVAQUINHO);
+		expect(libraryInstrument(cavaquinho('banjo'), CAVAQUINHO)).toBe(CAVAQUINHO);
+		expect(libraryInstrument(dropD, GUITAR)).toBe(GUITAR);
+		// A baritone tuned G C E A moves every string the same, so it keeps its own shapes.
+		expect(libraryInstrument(parseTuning('G C E A', BARITONE_UKULELE), BARITONE_UKULELE)).toBe(BARITONE_UKULELE);
+		expect(libraryInstrument(parseTuning('D tuning', UKULELE), UKULELE)).toBe(UKULELE);
+	});
+
+	it('retunes the cavaquinho shapes for the Portuguese tuning, C G A D', () => {
+		// D G B D with the first and third strings a tone down: each played 2 frets higher.
+		expect(text(libraryVoicings('C', cavaquinho('portuguese'), CAVAQUINHO)[0])).toBe('4 0 3 2');
 	});
 });

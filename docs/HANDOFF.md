@@ -1254,9 +1254,11 @@ for every chord, and a `%tab`.
       `0003`, C its F shape, `2010`, D7 its G7 shape, `0212`. Frets are now written in base 36,
       which is hex up to 15: the cavaquinho data has a fret 16. The guitar and ukulele data
       regenerate unchanged)
-- [ ] ➕ Library lookup: the slash-chord fallback and the library of a tuning that is another
-      instrument's standard, in `libraryVoicings` (2026-12-09: slash chords done, through
-      `carriesBass` and `libraryFingerings`)
+- [x] ➕ Library lookup: the slash-chord fallback and the library of a tuning that is another
+      instrument's standard, in `libraryVoicings` (2026-12-09: slash chords through `carriesBass`
+      and `libraryFingerings`; the tuning's library through `libraryInstrument`, so diagrams, the
+      shape chooser and autocomplete all follow it. The Portuguese C G A D retunes the D G B D
+      shapes, as drop D does on guitar)
 - [x] `chords/cavaquinho.ts` from `cavaquinho.json` (R23) (2026-12-09: 168 chords, 1,052
       fingerings; "Used in" updated in `THIRD_PARTY_NOTICES.md`)
 - [x] Registry entries (D3 G3 B3 E4; D3 G3 B3 D4) and their named tunings (R23) (2026-12-09:

@@ -4,8 +4,9 @@
  * Pure: no Obsidian imports, unit-tested.
  */
 
-import type { Instrument } from '../../model/instrument';
+import { INSTRUMENTS, type Instrument } from '../../model/instrument';
 import type { ChordShape, ChordSymbol } from '../../model/song';
+import { noteChroma } from '../../parser/note';
 import type { Tuning } from '../../parser/tuning';
 import { libraryFingerings, type Finger, type LibraryFingering } from './library';
 
@@ -64,12 +65,32 @@ export function chordDiagrams(
 	});
 }
 
+/**
+ * The instrument whose library a tuning uses: another instrument with as many strings whose
+ * standard tuning has the same notes, string by string (a cavaquinho in D G B E plays the
+ * baritone ukulele's shapes), else the song's own.
+ */
+export function libraryInstrument(tuning: Tuning, instrument: Instrument): Instrument {
+	// Standard, a tuning that moves every string the same, and one that cannot be read keep the
+	// instrument's shapes.
+	if (!tuning.valid || tuning.shift !== null) return instrument;
+	const notes = tuning.notes.map((note) => noteChroma(note));
+	return (
+		INSTRUMENTS.find(
+			(other) =>
+				other.strings === instrument.strings &&
+				other.standard.every((note, string) => noteChroma(note) === notes[string]),
+		) ?? instrument
+	);
+}
+
 /** The instrument's library fingerings of a chord, moved to the tuning. Empty when it has none. */
 export function libraryVoicings(symbol: string, tuning: Tuning, instrument: Instrument): Voicing[] {
-	const voicings = libraryFingerings(symbol, instrument).map(fromLibrary);
+	const source = libraryInstrument(tuning, instrument);
+	const voicings = libraryFingerings(symbol, source).map(fromLibrary);
 	// A tuning that moves every string the same keeps the shapes; one that cannot be read
 	// counts as standard.
-	if (!tuning.valid || tuning.shift !== null) return voicings;
+	if (source !== instrument || !tuning.valid || tuning.shift !== null) return voicings;
 	return voicings
 		.map((voicing) => retune(voicing, tuning.offsets))
 		.filter((voicing): voicing is Voicing => voicing !== null);
