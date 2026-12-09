@@ -1,7 +1,7 @@
 {
 	"id": "songfolio",
 	"name": "Songfolio",
-	"version": "1.1.1",
+	"version": "1.2.0",
 	"minAppVersion": "1.10.0",
 	"description": "Render songs for guitar, ukulele and cavaquinho with chords, lyrics, strumming patterns and tablature from one code block.",
 	"author": "Pedro Anastácio",
