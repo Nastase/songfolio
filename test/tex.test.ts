@@ -1,7 +1,7 @@
 import { readdirSync, readFileSync } from 'node:fs';
 import * as alphaTab from '@coderline/alphatab';
 import { describe, expect, it } from 'vitest';
-import { GUITAR } from '../src/model/instrument';
+import { GUITAR, UKULELE } from '../src/model/instrument';
 import type { TabBlock } from '../src/model/song';
 import { parseSong } from '../src/parser';
 import { checkTabTime, parseMeter } from '../src/parser/tab';
@@ -51,6 +51,31 @@ describe('tab tuning', () => {
 
 	it('uses standard tuning when the property cannot be read', () => {
 		expect(tuningTex(parseTuning('E A D', GUITAR), GUITAR)).toBe('\\tuning (E4 B3 G3 D3 A2 E2)');
+	});});
+
+describe('ukulele tab', () => {
+	const uke = (text: string | null) => parseTuning(text, UKULELE);
+
+	it('writes the re-entrant high G, and the low G an octave down', () => {
+		expect(tuningTex(uke(null), UKULELE)).toBe('\\tuning (A4 E4 C4 G4)');
+		expect(tuningTex(uke('high g'), UKULELE)).toBe('\\tuning (A4 E4 C4 G4)');
+		expect(tuningTex(uke('low g'), UKULELE)).toBe('\\tuning (A4 E4 C4 G3)');
+		expect(tuningTex(uke('D tuning'), UKULELE)).toBe('\\tuning (B4 F#4 D4 A4)');
+	});
+
+	it('draws a 4-string staff that alphaTab sounds at the right pitch', () => {
+		// A C chord, 0 0 0 3, written from the A string (1) to the G string (4).
+		const pitches = (text: string) => {
+			const { score, diagnostics } = load(buildTex('(0.4 0.3 0.2 3.1).4', uke(text), null, UKULELE).tex);
+			expect(diagnostics).toEqual([]);
+			const staff = score?.tracks[0]?.staves[0];
+			expect(score?.tracks[0]?.name).toBe('Ukulele');
+			expect(staff?.tuning).toHaveLength(4);
+			const notes = staff?.bars[0]?.voices[0]?.beats[0]?.notes ?? [];
+			return notes.map((note) => note.realValue).sort((a, b) => a - b);
+		};
+		expect(pitches('high g')).toEqual([60, 64, 67, 72]);
+		expect(pitches('low g')).toEqual([55, 60, 64, 72]);
 	});
 });
 
