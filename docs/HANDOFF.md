@@ -1288,8 +1288,11 @@ for every chord, and a `%tab`.
 
 **Exit:** `1.2.0` published, and the store listing names more than guitar.
 
-- [ ] README: the `instrument` property, a table of instruments and tunings, the `%shape` string
-      order per instrument
+- [x] README: the `instrument` property, a table of instruments and tunings, the `%shape` string
+      order per instrument (2026-12-09: an "Instruments" section with the table, the C shape on
+      each, a ukulele note example, low G, moved tunings, slash chords and the library gaps; the
+      property and settings tables, `%shape`, `%tab` string numbers, Limits and Credits.
+      `test/readme.test.ts` reads an example's instrument from the front matter above it)
 - [ ] `manifest.json` and `package.json` description and keywords; the overview line in
       `CLAUDE.md`
 - [ ] Release notes; tag `1.2.0` as in Phase 8; post in the forum thread

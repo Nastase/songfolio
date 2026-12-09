@@ -1,14 +1,17 @@
 # Songfolio
 
-Write a guitar song once and play it from Obsidian: chords over lyrics, sections, strumming
-patterns, chord diagrams and tablature, all from one `songsheet` code block, with a header built
-from the note's properties and a clean PDF for your binder.
+Write a song once and play it from Obsidian, on guitar, ukulele, baritone ukulele or cavaquinho:
+chords over lyrics, sections, strumming patterns, chord diagrams and tablature, all from one
+`songsheet` code block, with a header built from the note's properties and a clean PDF for your
+binder.
 
 ![Amazing Grace in Songfolio: the header with chord diagrams and a waltz strumming pattern, an ASCII tab intro, and a verse with chords over lyrics](docs/images/song.png)
 
 - **Chords over lyrics** that stay aligned, from plain chord sheets you already have.
 - **Strumming patterns** drawn as arrows, checked against the time signature.
 - **Chord diagrams** for every chord in the song; click one to pick another fingering.
+- **Four instruments:** guitar, ukulele (high or low G), baritone ukulele and cavaquinho, each
+  with its own chord library, tunings and tab staff.
 - **Tablature** with rhythm, written in alphaTex and drawn by alphaTab, and plain ASCII tab.
 - **A song library** with Bases: new songs from a template, an importer for songs copied from
   Ultimate Guitar or Cifra Club, and a starter base.
@@ -126,21 +129,25 @@ B|--9/11-11--------|
 ### Chord diagrams and shapes
 
 - The header shows a diagram for every chord of the chord lines and inline chords, in standard
-  guitar fingerings from a built-in library. A chord the library does not know gets a
-  placeholder. A song with no chord lines shows the chords named in its tabs instead.
+  fingerings for the song's [instrument](#instruments) from a built-in library. A chord the
+  library does not know gets a placeholder. A song with no chord lines shows the chords named in
+  its tabs instead.
 - Click a diagram to pick another fingering of that chord: Songfolio writes a `%shape` line at
   the top of the block, used on screen and in the PDF.
-- `%shape <chord> <frets>` can also be written by hand. Frets run from the low E string to the
-  high E string, separated by spaces (`x 3 2 0 1 0`, `8 10 10 9 8 8`) or one character per
-  string (`x32010`): `x` mutes a string, `0` leaves it open, frets go up to 24. The chord name
-  must match the song's chord exactly.
+- `%shape <chord> <frets>` can also be written by hand, one fret per string. On guitar, frets
+  run from the low E string to the high E string, separated by spaces (`x 3 2 0 1 0`,
+  `8 10 10 9 8 8`) or one character per string (`x32010`): `x` mutes a string, `0` leaves it
+  open, frets go up to 24. Other instruments take their own string order and highest fret: see
+  [Instruments](#instruments). The chord name must match the song's chord exactly.
 
 ### Tablature
 
 - `%tab` … `%endtab` holds the beats of a tab in [alphaTex](https://alphatab.net/docs/alphatex/introduction),
   which [alphaTab](https://alphatab.net) draws as a tab staff with rhythm. Songfolio adds the
-  track, the staff and the tuning from the `tuning` property, so the block holds only beats:
-  `:8 0.5 2.4 2.3 | :4 3.6{ch "G"} 0.4`.
+  track, the staff and the tuning from the `instrument` and `tuning` properties, so the block
+  holds only beats: `:8 0.5 2.4 2.3 | :4 3.6{ch "G"} 0.4`.
+- A beat is `fret.string`. String 1 is the top line of the staff, the highest string: the high E
+  on guitar, the A on ukulele (whose fourth string, the G, is high unless the tuning is low G).
 - Bar settings such as `\ts`, `\tempo`, `\section` and repeats can be used. Settings for the
   whole score, track or staff (`\title`, `\track`, `\tuning`, `\capo`, `\transpose`…) cannot:
   their line is left out, with an error.
@@ -159,7 +166,8 @@ B|--9/11-11--------|
 ### Errors
 
 Problems are listed at the top of the block with their line: an unknown directive or pattern, a
-pattern with the wrong number of slots, a `%tab` without `%endtab`, a `%shape` with 5 strings.
+pattern with the wrong number of slots, a `%tab` without `%endtab`, a `%shape` with 5 strings
+on a guitar, an `instrument` Songfolio does not know.
 The rest of the song is still drawn.
 
 ## Song properties
@@ -171,9 +179,10 @@ note's name.
 | --- | --- | --- | --- |
 | `title` | Scarborough Fair | Yes | The note's name when empty |
 | `artist` | Traditional | Yes | |
+| `instrument` | ukulele | Yes | See [Instruments](#instruments); the **Default instrument** of the settings when empty |
 | `key` | Am | Yes | The key of the chord shapes; the header adds the sounding key, from `capo` and `tuning` |
 | `capo` | 2 | Yes | 0 or empty for no capo |
-| `tuning` | `E A D G B E` | Yes | Low to high, also `EADGBE`, or a name: standard, drop D, half step down, Eb standard, whole step down, D standard, open D, open G. Tabs use it too |
+| `tuning` | `E A D G B E` | Yes | One note per string, in the instrument's string order, also `EADGBE`, or a name: see [Instruments](#instruments). The instrument's standard tuning when empty. Tabs use it too |
 | `tempo` | 100 | Yes | In bpm |
 | `duration` | `3:45` | Yes | For autoscroll |
 | `time` | 3/4 | | Time signature for strumming patterns; 4/4 when empty |
@@ -182,6 +191,56 @@ note's name.
 | `started`, `learned` | 2026-11-10 | | Dates, for the base |
 | `source` | a link | | |
 | `tags` | genre/folk | | |
+
+## Instruments
+
+A song is for one instrument, named by its `instrument` property. When the property is empty,
+the **Default instrument** of the settings is used, which is guitar until you change it, so songs
+written before Songfolio 1.2 stay guitar songs. The instrument sets the chord library and the
+diagrams, the string count of `%shape`, the standard `tuning` and the `%tab` staff. Lyrics,
+strumming, transpose, autoscroll and PDF export work the same for every instrument.
+
+| Instrument | `instrument` | Strings, as in `%shape` | Standard tuning | Tuning names | Frets |
+| --- | --- | --- | --- | --- | --- |
+| Guitar | `guitar`, `violão` | 6, low E to high E | E A D G B E | standard, drop D, half step down, Eb standard, whole step down, D standard, open D, open G | 24 |
+| Ukulele (soprano, concert, tenor) | `ukulele`, `uke` | 4, G to A | G C E A, high G | standard, high G, low G (`G3 C4 E4 A4`), D tuning (A D F# B) | 19 |
+| Baritone ukulele | `baritone ukulele`, `baritone uke` | 4, low D to high E | D G B E | standard | 19 |
+| Cavaquinho | `cavaquinho`, `cavaco` | 4, low D to high D | D G B D | standard, samba, Portuguese (C G A D) | 17 |
+
+The C chord, as a `%shape`: `x 3 2 0 1 0` on guitar, `0 0 0 3` on ukulele, `2 0 1 0` on baritone
+ukulele and `2 0 1 2` on cavaquinho.
+
+````markdown
+---
+instrument: ukulele
+tuning: G C E A
+---
+
+```songsheet
+%shape D 2 2 2 5
+
+[Chorus]
+C                  G
+Oh, Susanna, oh don't you cry for me
+                                    D            G
+For I come from Alabama with my banjo on my knee
+```
+````
+
+- **Low G:** a ukulele in `G3 C4 E4 A4` (or `low G`) keeps the same chord shapes; only the `%tab`
+  staff sounds the G an octave lower.
+- **Tunings that move every string:** in a tuning such as ukulele D tuning, or Eb standard on
+  guitar, chords keep the names of their shapes and the header adds the sounding key, as a capo
+  does.
+- **Other tunings** are written as notes. A tuning that is another instrument's standard takes
+  that instrument's fingerings: a cavaquinho in `D G B E` shows baritone ukulele diagrams.
+  Otherwise the standard fingerings are moved to fit, as for drop D.
+- **Slash chords:** ukulele, baritone ukulele and cavaquinho leave the bass note to others, so
+  `D/F#` shows the D fingerings and keeps its name. Guitar has its own slash-chord fingerings.
+- **Chord libraries:** the cavaquinho library has fewer chord types than the others (no 9ths,
+  augmented or 6/9 chords, for example); such a chord gets a placeholder until you give it a
+  `%shape`. The baritone ukulele fingerings are the ukulele's, with each chord name moved up a
+  fifth (the ukulele C shape is the baritone G).
 
 ## Song library
 
@@ -298,6 +357,7 @@ style, whatever the theme, and waits for every tab to be drawn.
 | Setting | Default | What it does |
 | --- | --- | --- |
 | Code block name | `songsheet` | The code block language Songfolio draws; reload the plugin after changing it |
+| Default instrument | Guitar | The instrument of songs whose `instrument` property is empty, and the first choice of **New song** and the importer |
 | Lyrics font | Monospace | Monospace keeps the spacing as typed; the theme text font also keeps chords over their words |
 | Space after lyric lines | On | Half a line after each lyric line, apart from the next chords |
 | Autoscroll speed | 30 | Lines per minute, for songs without `duration` |
@@ -317,7 +377,8 @@ files in your vault.
 
 ## Limits
 
-- Six-string guitar only.
+- Four fretted instruments: guitar (six strings), ukulele, baritone ukulele and cavaquinho. One
+  instrument per song.
 - Strumming patterns are checked in n/4 time only; others are drawn unchecked.
 - PDF export needs the desktop app.
 - Source-mode highlighting relies on an undocumented Obsidian feature (CodeMirror 5 modes). If a
@@ -366,8 +427,9 @@ the plugin automatically.
 ## Credits
 
 Tabs are drawn by [alphaTab](https://alphatab.net) (MPL-2.0, source at
-https://github.com/CoderLine/alphaTab) with the Bravura music font (SIL OFL 1.1). The guitar
-fingerings come from [chords-db by Tabsy](https://github.com/tabsy-gr/chords-db) (MIT).
+https://github.com/CoderLine/alphaTab) with the Bravura music font (SIL OFL 1.1). The guitar,
+ukulele and cavaquinho fingerings come from [chords-db by Tabsy](https://github.com/tabsy-gr/chords-db)
+(MIT); the baritone ukulele's are made from the ukulele's.
 
 ## Licence
 
