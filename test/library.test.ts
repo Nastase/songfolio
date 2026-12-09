@@ -1,20 +1,21 @@
 import { describe, expect, it } from 'vitest';
+import { GUITAR } from '../src/model/instrument';
 import { libraryEntries, libraryFingerings } from '../src/render/header/library';
 
 /** The first fingering's frets, as written in a `%shape` line. */
 const first = (symbol: string) =>
-	libraryFingerings(symbol)[0]?.frets.map((fret) => (fret === null ? 'x' : String(fret))).join(' ');
+	libraryFingerings(symbol, GUITAR)[0]?.frets.map((fret) => (fret === null ? 'x' : String(fret))).join(' ');
 
 describe('library entries', () => {
 	it('reads every chord of the library', () => {
-		const unread = libraryEntries().filter((entry) => entry.chord === null).map((entry) => entry.symbol);
+		const unread = libraryEntries(GUITAR).filter((entry) => entry.chord === null).map((entry) => entry.symbol);
 		expect(unread).toEqual([]);
 	});
 
 	it('has no two chords with the same notes and bass, except for the spelling of the bass', () => {
 		const seen = new Map<string, string>();
 		const repeats: string[] = [];
-		for (const { symbol, chord } of libraryEntries()) {
+		for (const { symbol, chord } of libraryEntries(GUITAR)) {
 			if (!chord) continue;
 			const key = `${chord.rootChroma}|${chord.tones}|${chord.bassChroma ?? ''}`;
 			const earlier = seen.get(key);
@@ -25,19 +26,19 @@ describe('library entries', () => {
 	});
 
 	it('covers the 12 keys', () => {
-		expect(new Set(libraryEntries().map((entry) => entry.key)).size).toBe(12);
+		expect(new Set(libraryEntries(GUITAR).map((entry) => entry.key)).size).toBe(12);
 	});
 });
 
 describe('libraryFingerings', () => {
 	it('decodes frets, fingers and barres, frets counted from the nut', () => {
-		const [open, barre] = libraryFingerings('C');
+		const [open, barre] = libraryFingerings('C', GUITAR);
 		expect(open).toEqual({ frets: [null, 3, 2, 0, 1, 0], fingers: [0, 3, 2, 0, 1, 0], barres: [] });
 		expect(barre).toEqual({ frets: [null, 3, 5, 5, 5, 3], fingers: [0, 1, 2, 3, 4, 1], barres: [3] });
 	});
 
 	it('reads frets above 9 and the thumb', () => {
-		const high = libraryFingerings('C6').find((fingering) => fingering.fingers.includes('T'));
+		const high = libraryFingerings('C6', GUITAR).find((fingering) => fingering.fingers.includes('T'));
 		expect(high).toEqual({ frets: [8, null, 10, 9, 10, 8], fingers: ['T', 0, 3, 2, 4, 1], barres: [] });
 	});
 
@@ -73,13 +74,13 @@ describe('libraryFingerings', () => {
 	});
 
 	it('has nothing for a slash chord whose bass it lacks, rather than the chord alone', () => {
-		expect(libraryFingerings('C7/E')).toEqual([]);
-		expect(libraryFingerings('Amadd9/G')).toEqual([]);
+		expect(libraryFingerings('C7/E', GUITAR)).toEqual([]);
+		expect(libraryFingerings('Amadd9/G', GUITAR)).toEqual([]);
 	});
 
 	it('has nothing for chords it lacks or text that is not a chord', () => {
-		expect(libraryFingerings('Dmadd11')).toEqual([]);
-		expect(libraryFingerings('Hm')).toEqual([]);
-		expect(libraryFingerings('')).toEqual([]);
+		expect(libraryFingerings('Dmadd11', GUITAR)).toEqual([]);
+		expect(libraryFingerings('Hm', GUITAR)).toEqual([]);
+		expect(libraryFingerings('', GUITAR)).toEqual([]);
 	});
 });

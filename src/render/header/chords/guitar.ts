@@ -30,10 +30,10 @@
 // in main.js, which is all the plugin ships of this data.
 //
 // One chord per entry: its key, its suffix, then its fingerings in the library's order. A
-// fingering is 6 frets from low E (hex, x muted), 6 fingers (0 none, 1-4, T thumb), then the
-// frets held by a barre (hex).
+// fingering is 6 frets in diagram order (hex, x muted), 6 fingers (0 none, 1-4,
+// T thumb), then the frets held by a barre (hex).
 
-export const GUITAR_CHORDS: readonly string[] = [
+export const CHORDS: readonly string[] = [
 	'C major x32010032010 x355530123413 8x55582011145 8aa9881342118',
 	'C minor x31013032014 x355430134213 8655xx4211005 8aa8881341118',
 	'C dim x31x12041023 x3454x012430 86x87x310420 xxabxb001203',

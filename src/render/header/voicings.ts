@@ -4,6 +4,7 @@
  * Pure: no Obsidian imports, unit-tested.
  */
 
+import { GUITAR } from '../../model/instrument';
 import type { ChordShape, ChordSymbol } from '../../model/song';
 import type { Tuning } from '../../parser/tuning';
 import { libraryFingerings, type Finger, type LibraryFingering } from './library';
@@ -64,7 +65,7 @@ export function chordDiagrams(
 
 /** The library's fingerings of a chord, moved to the tuning. Empty when it has none. */
 export function libraryVoicings(symbol: string, tuning: Tuning): Voicing[] {
-	const voicings = libraryFingerings(symbol).map(fromLibrary);
+	const voicings = libraryFingerings(symbol, GUITAR).map(fromLibrary);
 	// A tuning that moves every string the same keeps the shapes; one that cannot be read
 	// counts as standard.
 	if (!tuning.valid || tuning.shift !== null) return voicings;

@@ -10,7 +10,7 @@ without them (see `esbuild.config.mjs`).
   https://github.com/tombatossals/chords-db
 - Version: 0.10.3, commit `43f8b4a7ba7b61b90bb48f8721ae918a4f421d64`
 - Used in: the guitar fingerings, converted to a compact form in
-  `src/render/header/guitarChords.ts` by `scripts/build-chord-library.mjs` (bundled in
+  `src/render/header/chords/guitar.ts` by `scripts/build-chord-library.mjs` (bundled in
   `main.js`). No other instrument is included.
 
 ```

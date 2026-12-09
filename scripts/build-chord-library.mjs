@@ -1,28 +1,34 @@
-// Builds src/render/header/guitarChords.ts, the chord library, from the guitar data of
-// chords-db by Tabsy (https://github.com/tabsy-gr/chords-db, MIT, see THIRD_PARTY_NOTICES.md).
+// Builds src/render/header/chords/<instrument>.ts, the chord library of one instrument, from its
+// data in chords-db by Tabsy (https://github.com/tabsy-gr/chords-db, MIT, see
+// THIRD_PARTY_NOTICES.md).
 //
 // The data is pinned to one commit. To rebuild, or to move to a newer commit (update COMMIT):
 //   curl -sfLo /tmp/guitar.json https://raw.githubusercontent.com/tabsy-gr/chords-db/<COMMIT>/lib/guitar.json
-//   npm run build:chords -- /tmp/guitar.json
+//   npm run build:chords -- --instrument guitar /tmp/guitar.json
 //
-// Each fingering becomes one short string: 6 frets low E to high E (hex, `x` muted), 6 fingers
-// (`0` none, `1`–`4`, `T` thumb), then the frets held by a barre (hex). Frets are absolute.
-// Fingering ids, sources, MIDI notes and the capo flag are not kept.
+// Each fingering becomes one short string: one fret per string in diagram order (hex, `x` muted),
+// one finger per string (`0` none, `1`–`4`, `T` thumb), then the frets held by a barre (hex).
+// Frets are absolute. Fingering ids, sources, MIDI notes and the capo flag are not kept.
 
 import { readFileSync, writeFileSync } from 'node:fs';
 
 const COMMIT = '43f8b4a7ba7b61b90bb48f8721ae918a4f421d64';
-const OUT = 'src/render/header/guitarChords.ts';
-const STRINGS = 6;
 
-const input = process.argv[2];
-if (!input) {
-	console.error('Usage: npm run build:chords -- <path to lib/guitar.json>');
+const args = process.argv.slice(2);
+const flag = args.indexOf('--instrument');
+const id = flag >= 0 ? args[flag + 1] : undefined;
+const input = args.find((arg, index) => index !== flag && index !== flag + 1);
+if (!id || !input) {
+	console.error('Usage: npm run build:chords -- --instrument <id> <path to lib/<id>.json>');
 	process.exit(1);
 }
 
+const OUT = `src/render/header/chords/${id}.ts`;
 const data = JSON.parse(readFileSync(input, 'utf8'));
-if (data.instrument?.id !== 'guitar') throw new Error('Not the guitar data of chords-db.');
+if (data.instrument?.id !== id) throw new Error(`Not the ${id} data of chords-db.`);
+const NAME = data.instrument.name;
+const STRINGS = data.instrument.tunings?.standard?.length;
+if (!Number.isInteger(STRINGS) || STRINGS < 1) throw new Error('No standard tuning in the data.');
 
 const hex = (fret) => {
 	if (!Number.isInteger(fret) || fret < 0 || fret > 15) throw new Error(`Fret out of range: ${fret}`);
@@ -54,7 +60,7 @@ for (const key of data.instrument.keys) {
 }
 
 const source = `/*! @license
- * Guitar fingerings from chords-db by Tabsy, https://github.com/tabsy-gr/chords-db, commit
+ * ${NAME} fingerings from chords-db by Tabsy, https://github.com/tabsy-gr/chords-db, commit
  * ${COMMIT}.
  *
  * MIT License
@@ -85,10 +91,10 @@ const source = `/*! @license
 // in main.js, which is all the plugin ships of this data.
 //
 // One chord per entry: its key, its suffix, then its fingerings in the library's order. A
-// fingering is 6 frets from low E (hex, x muted), 6 fingers (0 none, 1-4, T thumb), then the
-// frets held by a barre (hex).
+// fingering is ${STRINGS} frets in diagram order (hex, x muted), ${STRINGS} fingers (0 none, 1-4,
+// T thumb), then the frets held by a barre (hex).
 
-export const GUITAR_CHORDS: readonly string[] = [
+export const CHORDS: readonly string[] = [
 ${lines.join('\n')}
 ];
 `;
