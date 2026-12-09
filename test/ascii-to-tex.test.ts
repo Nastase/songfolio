@@ -1,9 +1,10 @@
 import { describe, expect, it } from 'vitest';
+import { GUITAR } from '../src/model/instrument';
 import { asciiToTex, convertAsciiAt, RHYTHM_COMMENT } from '../src/commands/import/asciiToTex';
 
 /** The beats line of a conversion, without the comment and the :8. */
 function beats(...lines: string[]) {
-	const result = asciiToTex(lines);
+	const result = asciiToTex(lines, GUITAR);
 	expect(result.lines[0]).toBe(RHYTHM_COMMENT);
 	return (result.lines[1] ?? '').replace(/^:8 /, '');
 }
@@ -77,7 +78,7 @@ describe('ASCII tab to alphaTex', () => {
 			'D|2x',
 			'A|',
 			'E|',
-		]);
+		], GUITAR);
 		expect(result.lines[1]).toBe(':8 0.1');
 		expect(result.systems).toBe(1);
 		expect(result.skipped).toBe(0);
@@ -85,15 +86,15 @@ describe('ASCII tab to alphaTex', () => {
 
 	it('joins systems with a bar line and counts what it cannot read', () => {
 		const system = (fret: string) => [`e|-${fret}-T-|`, 'B|-----|', 'G|-----|', 'D|-----|', 'A|-----|', 'E|-----|'];
-		const result = asciiToTex([...system('1'), '', ...system('2')]);
+		const result = asciiToTex([...system('1'), '', ...system('2')], GUITAR);
 		expect(result.lines[1]).toBe(':8 1.1 |\n2.1');
 		expect(result.skipped).toBe(2);
 	});
 
 	it('leaves out systems that do not have 6 strings', () => {
-		const result = asciiToTex(['G|--2--|', 'D|--2--|', 'A|--0--|', 'E|-----|']);
+		const result = asciiToTex(['G|--2--|', 'D|--2--|', 'A|--0--|', 'E|-----|'], GUITAR);
 		expect(result.lines).toEqual([]);
-		expect(result.notSixStrings).toBe(1);
+		expect(result.wrongStringCount).toBe(1);
 	});
 });
 
@@ -103,16 +104,16 @@ describe('converting the ASCII tab at a line of a block', () => {
 	it('inserts %tab after an %ascii block, from any of its lines', () => {
 		const source = ['[Riff]', '%ascii', ...tab, '%endascii', 'C'].join('\n');
 		for (const line of [1, 3, 8]) {
-			const insertion = convertAsciiAt(source, line);
+			const insertion = convertAsciiAt(source, line, GUITAR);
 			expect(insertion?.after).toBe(8);
 			expect(insertion?.lines).toEqual(['%tab', RHYTHM_COMMENT, ':8 0.1', '%endtab']);
 		}
-		expect(convertAsciiAt(source, 9)).toBeNull();
-		expect(convertAsciiAt(source, 0)).toBeNull();
+		expect(convertAsciiAt(source, 9, GUITAR)).toBeNull();
+		expect(convertAsciiAt(source, 0, GUITAR)).toBeNull();
 	});
 
 	it('converts raw tab lines too', () => {
-		const insertion = convertAsciiAt(['[Riff]', ...tab, 'C'].join('\n'), 2);
+		const insertion = convertAsciiAt(['[Riff]', ...tab, 'C'].join('\n'), 2, GUITAR);
 		expect(insertion?.after).toBe(6);
 	});
 });

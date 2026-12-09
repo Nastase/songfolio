@@ -4,7 +4,7 @@
  * Pure TypeScript: no Obsidian imports, so it can be unit-tested.
  */
 
-import { GUITAR } from '../../model/instrument';
+import type { Instrument } from '../../model/instrument';
 import { parseSong } from '../../parser';
 import { findTabSystems, type TabSystem } from './asciiTab';
 
@@ -16,8 +16,8 @@ export interface ConvertedTab {
 	lines: string[];
 	/** Tab systems read. */
 	systems: number;
-	/** Systems left out because they do not have 6 strings. */
-	notSixStrings: number;
+	/** Systems left out because they do not have one line per string of the instrument. */
+	wrongStringCount: number;
 	/** Characters on string lines that were not understood, such as `t` or `S`. */
 	skipped: number;
 }
@@ -26,20 +26,23 @@ export interface ConvertedTab {
 const STRING_NAME = /^\s*[A-Ga-g][#b]?\s?(\||:)/;
 const IGNORED = /[-\s()*.=]/;
 
-/** Converts lines of ASCII tab (the inside of an `%ascii` block, or pasted text). */
-export function asciiToTex(lines: readonly string[]): ConvertedTab {
-	const result: ConvertedTab = { lines: [], systems: 0, notSixStrings: 0, skipped: 0 };
+/**
+ * Converts lines of ASCII tab (the inside of an `%ascii` block, or pasted text) for an
+ * instrument: only systems with one line per string are read.
+ */
+export function asciiToTex(lines: readonly string[], instrument: Instrument): ConvertedTab {
+	const result: ConvertedTab = { lines: [], systems: 0, wrongStringCount: 0, skipped: 0 };
 	const bars: string[] = [];
 	for (const system of findTabSystems(lines)) {
 		const strings = lines.slice(system.strings.start, system.strings.end);
 		// A system without dashes holds no notes, such as a `D|2x` repeat mark.
 		if (!strings.some((line) => /-{2,}/.test(line))) continue;
-		if (strings.length !== GUITAR.strings || !strings.every((line) => STRING_NAME.test(line))) {
-			result.notSixStrings++;
+		if (strings.length !== instrument.strings || !strings.every((line) => STRING_NAME.test(line))) {
+			result.wrongStringCount++;
 			continue;
 		}
 		result.systems++;
-		const read = readSystem(lines, system, strings);
+		const read = readSystem(lines, system, strings, instrument.maxFret);
 		result.skipped += read.skipped;
 		if (read.bars.length > 0) bars.push(read.bars.join(' | '));
 	}
@@ -49,7 +52,7 @@ export function asciiToTex(lines: readonly string[]): ConvertedTab {
 
 interface Note {
 	fret: number | 'x';
-	/** alphaTex string: 1 is the top line (high e). */
+	/** alphaTex string: 1 is the top line (high e on guitar). */
 	string: number;
 	effects: string[];
 }
@@ -60,8 +63,13 @@ interface Beat {
 	chord: string | null;
 }
 
-/** One system: its bars of beats, in alphaTex. */
-function readSystem(lines: readonly string[], system: TabSystem, strings: readonly string[]): { bars: string[]; skipped: number } {
+/** One system: its bars of beats, in alphaTex. Two digits are one fret when it is at most `maxFret`. */
+function readSystem(
+	lines: readonly string[],
+	system: TabSystem,
+	strings: readonly string[],
+	maxFret: number,
+): { bars: string[]; skipped: number } {
 	let skipped = 0;
 	const areas = strings.map(tabArea);
 	const width = Math.max(...areas.map((area) => area.end));
@@ -71,7 +79,7 @@ function readSystem(lines: readonly string[], system: TabSystem, strings: readon
 	const barCols: number[] = [];
 	for (let col = start; col < width; col++) {
 		const at = strings.map((line, index) => (col >= (areas[index]?.start ?? 0) && col < (areas[index]?.end ?? 0) ? (line[col] ?? '') : ''));
-		if (at.filter((ch) => ch === '|').length >= GUITAR.strings / 2) {
+		if (at.filter((ch) => ch === '|').length >= strings.length / 2) {
 			barCols.push(col);
 			continue;
 		}
@@ -81,7 +89,7 @@ function readSystem(lines: readonly string[], system: TabSystem, strings: readon
 			const prev = line[col - 1] ?? '';
 			if (/\d/.test(ch) && !/\d/.test(prev)) {
 				const two = line.slice(col, col + 2);
-				const fret = /^\d\d$/.test(two) && Number(two) <= 24 ? Number(two) : Number(ch);
+				const fret = /^\d\d$/.test(two) && Number(two) <= maxFret ? Number(two) : Number(ch);
 				const after = line[col + String(fret).length] ?? '';
 				notes.push({ fret, string: index + 1, effects: effectOf(after) });
 			} else if (ch === 'x' || ch === 'X') {
@@ -180,14 +188,14 @@ export interface TabInsertion {
  * tab lines. The `%tab` block goes right after it, which is kept. Null when the line is not in
  * an ASCII tab.
  */
-export function convertAsciiAt(source: string, line: number): TabInsertion | null {
+export function convertAsciiAt(source: string, line: number, instrument: Instrument): TabInsertion | null {
 	const song = parseSong(source);
 	for (const item of song.sections.flatMap((section) => section.items)) {
 		if (item.kind !== 'ascii') continue;
 		const first = item.line - 1;
 		const last = item.implicit ? first + item.lines.length - 1 : first + item.lines.length + (item.closed ? 1 : 0);
 		if (line < first || line > last) continue;
-		const converted = asciiToTex(item.lines);
+		const converted = asciiToTex(item.lines, instrument);
 		return { after: last, lines: ['%tab', ...converted.lines, '%endtab'], converted };
 	}
 	return null;
