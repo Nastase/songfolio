@@ -316,6 +316,35 @@ The defaults below are what this plan assumes. Any of them can change before Pha
 - Editing experience: plain code block processor; no live-preview editor extension.
 - Plugin name: Songfolio. Recheck the community store for a clash before publishing.
 
+## Addendum: instruments (1.2)
+
+Added 2026-12-09, after the `1.1.1` release. The phases and decisions are in
+[HANDOFF.md](HANDOFF.md), section "Instruments".
+
+Songfolio also renders songs for other fretted instruments: ukulele (GCEA, high or low G),
+baritone ukulele (DGBE) and cavaquinho (DGBD). A song is for one instrument, named by its
+`instrument` property; when that is empty, a "Default instrument" setting decides, which is
+`guitar` out of the box. Lyrics, strumming, transpose, PDF export and autoscroll work the same for
+every instrument.
+
+| Property | Type | Example | Notes |
+| --- | --- | --- | --- |
+| `instrument` | Text | ukulele | Empty means the default instrument. Sets the string count of `%shape`, the chord library, the standard `tuning` and the tab staff. |
+
+| ID | Area | Requirement | Priority |
+| --- | --- | --- | --- |
+| R18 | Instrument | An `instrument` property per song and a "Default instrument" setting; an unknown value is an error on the block, and the default is used. | Must |
+| R19 | Header | Chord diagrams, `%shape` lines, the chord library, the tuning and the sounding key follow the song's instrument. | Must |
+| R20 | Tab | `%tab` draws a staff with the instrument's strings and tuning, re-entrant and low G included. | Must |
+| R21 | Instrument | Adding a fretted instrument needs only its chord data and one registry entry. | Should |
+| R22 | Workflow | The new song command, importer, starter base, autocomplete and ASCII → `%tab` conversion know the instrument. | Should |
+| R23 | Instrument | Baritone ukulele and cavaquinho. | Should |
+
+Chord fingerings for ukulele and cavaquinho come from the same chords-db commit as the guitar's.
+The baritone ukulele has no data there; its fingerings are generated from the ukulele's, with each
+chord name moved up a fifth. A tuning that moves every string by the same amount (ukulele D
+tuning) keeps the shape names, and the header shows the sounding key, as on guitar.
+
 ## Sources
 
 - [alphaTex document structure](https://alphatab.net/docs/alphatex/document-structure): tab-only

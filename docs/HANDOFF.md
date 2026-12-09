@@ -24,12 +24,13 @@ Applies to every phase; not repeated below.
 
 ## Roadmap and gates
 
-| Stage    | Phases | Gate at the end      |
-| -------- | ------ | -------------------- |
-| Prove it | 0      | Spikes pass          |
-| Core v1  | 1–5    | First binder pages   |
-| Complete | 6–7    | v1 stable in use     |
-| Publish  | 8      | Optional             |
+| Stage          | Phases | Gate at the end      |
+| -------------- | ------ | -------------------- |
+| Prove it       | 0      | Spikes pass          |
+| Core v1        | 1–5    | First binder pages   |
+| Complete       | 6–7    | v1 stable in use     |
+| Publish        | 8      | Optional             |
+| ➕ Instruments | 9–13   | `1.2.0` released     |
 
 ---
 
@@ -981,6 +982,170 @@ https://docs.obsidian.md/community-directory/submission-requirements-for-plugins
 
 ---
 
+## Instruments: ukulele, baritone ukulele, cavaquinho (1.2.0)
+
+➕ Not in the original spec: requirements R18–R23 are in the spec's "Addendum: instruments
+(1.2)". Planned 2026-12-09.
+
+**Goal:** one song is for one fretted instrument, named by a new `instrument` property. When the
+property is empty, a "Default instrument" setting decides (`guitar` out of the box), so existing
+songs and vaults do not change. Ukulele comes first; baritone ukulele and cavaquinho follow on
+the same instrument layer.
+
+**Decisions already taken (2026-12-09)**
+
+- [x] **Decide:** how a song names its instrument (an `instrument` property, plus a "Default
+      instrument" setting used when it is empty)
+- [x] **Decide:** scope (ukulele GCEA with high and low G, baritone ukulele DGBE, cavaquinho DGBD,
+      on a generic instrument layer, so a later fretted instrument needs only data and one
+      registry entry)
+- [x] **Decide:** tunings that shift every string by the same amount, such as ukulele D tuning
+      A D F# B (chord names stay the shape names, and the header shows the sounding key, as Eb
+      tuning does on guitar)
+- [x] **Decide:** instruments per song (one; diagrams, `%shape` lines and `%tab` blocks are all
+      for that instrument)
+- [x] **Decide:** the `markerValue` default stays `guitar_song` (it can be changed in the
+      settings, and changing the default would break existing vaults)
+
+**Where the code assumes six strings** (the Phase 9 checklist):
+
+| Assumption | Where |
+| --- | --- |
+| `STRING_COUNT = 6`, `MAX_FRET = 24` | `src/model/song.ts` |
+| Standard and named tunings, the "6 notes" error | `src/parser/tuning.ts` |
+| `%shape` string count, "low E to high E" | `src/parser/shape.ts` |
+| Library decoder `STRINGS = 6`, `GUITAR_CHORDS` | `src/render/header/library.ts` |
+| `sameFrets` uses `STRING_COUNT` | `src/render/header/voicings.ts` |
+| Grid of 6 strings, `stringX(5)`, width | `src/render/header/diagram.ts`, `diagramLayout.ts` |
+| `STANDARD_MIDI` E2…E4, `\track "Guitar"` | `src/render/tab/tex.ts` |
+| Template `tuning: 'E A D G B E'` | `src/commands/songNote.ts` |
+| ASCII → `%tab` needs 6 strings | `src/commands/import/asciiToTex.ts`, `import/index.ts` |
+| Shape transpose bound `MAX_FRET` | `src/commands/transpose/edit.ts` |
+| Autocomplete "low E to high E" | `src/editor/suggestions.ts` |
+| Build script reads guitar data only | `scripts/build-chord-library.mjs` |
+
+**Data:** the chords-db commit already in use (`tabsy-gr/chords-db` `43f8b4a`, MIT, the same
+notice) also has `lib/ukulele.json` (G4 C4 E4 A4, 540 chords, 2,069 fingerings; 5 suffixes not
+in the guitar data: `13b9`, `7#9b13`, `7b9#5`, `7b9b13`, `m9b5`) and `lib/cavaquinho.json`
+(D3 G3 B3 D4, 168 chords, 1,052 fingerings, 14 suffixes). It has no baritone data. A baritone
+ukulele (D3 G3 B3 E4) has the ukulele's intervals with every string a fifth lower, so its library
+is generated from the ukulele data with each chord name moved up a fifth (the ukulele C shape is
+the baritone G).
+
+**Design**
+
+- `src/model/instrument.ts`, pure (no `obsidian`): a registry of fretted instruments, each with
+  an id, a display name, aliases, a string count, its standard tuning as notes and MIDI in
+  diagram order (left to right), named tunings, a highest fret, whether it is re-entrant, its
+  chord data and its alphaTex track name.
+- `resolveInstrument(property, defaultId)` returns the instrument, plus an error for an unknown
+  value; that error is shown on the block and the default instrument is used.
+- The parser stays instrument-free: `parseShape` reads frets of any count, and a post-parse
+  `checkShapes(song, instrument)` reports a wrong string count or a fret that is too high, like
+  `checkTuning` and `checkStrumming` do.
+- `parseTuning(text, instrument)` measures offsets and shift against that instrument's standard
+  tuning. Octave digits, ignored today, are kept as MIDI per string. Low G (`G3 C4 E4 A4`)
+  therefore keeps the same diagrams but gets the right tab octave.
+- Chord data: one generated module per instrument, `src/render/header/chords/<id>.ts`, built by
+  `scripts/build-chord-library.mjs --instrument <id>`. Each module is decoded lazily into its own
+  index.
+
+### Phase 9: instrument layer (guitar only, no visible change)
+
+**Exit:** no six-string constant is left; every existing test passes unchanged; the dev-vault
+guitar songs render and export to PDF the same as before (before/after PNGs from
+`scripts/export-pdf.sh`, compared).
+
+- [ ] **Decide:** registry ids (`guitar`, `ukulele`, `baritone-ukulele`, `cavaquinho`) and
+      accepted aliases (`uke`, `soprano`/`concert`/`tenor ukulele`, `baritone`, `cavaco`…),
+      matched in any case
+- [ ] **Decide:** ukulele `%shape` string order G C E A (string 4 to 1, as chord charts draw
+      it left to right)
+- [ ] `src/model/instrument.ts` with the guitar entry; replace `STRING_COUNT`, `MAX_FRET`,
+      `STANDARD_TUNING`, `STANDARD_MIDI` and the literal `6`s listed above (R21)
+- [ ] `parseShape` without the count check; `checkShapes(song, instrument)` with the same
+      messages for guitar
+- [ ] `parseTuning(text, instrument)` and `checkTuning` messages from the instrument; octaves kept
+      as optional MIDI per string
+- [ ] Build script `--instrument <id>`; `guitarChords.ts` moves to `chords/guitar.ts`
+      (regenerated, identical data); `library.ts` decodes by the instrument's string count, one
+      index per instrument
+- [ ] Diagram width and grid from the string count; `describeVoicing` leaves out "low" and
+      "high" for a re-entrant instrument
+- [ ] `tex.ts` tuning and track name from the instrument; `transpose/edit.ts` uses the
+      instrument's highest fret
+- [ ] Tests: the existing ones against the guitar entry; a table test sends a fake 4-string
+      instrument through shape, tuning, library, layout and tex
+- [ ] Before/after PDF comparison of the guitar songs; check one song on the Android tablet
+- [ ] `refactor` commits, one per layer
+
+### Phase 10: ukulele (GCEA, high and low G)
+
+**Exit:** a public-domain ukulele song in the dev vault renders on desktop and on the Android
+tablet (reading view and live preview, light and dark) with 4-string diagrams, the shape chooser,
+a `%tab` in high G and one in low G, and a correct PDF export.
+
+- [ ] **Decide:** ukulele named tunings (proposed: `standard`, `low g`, `d tuning` A D F# B,
+      `bb tuning`)
+- [ ] **Decide:** where `instrument` goes among the song properties (proposed: after `artist`)
+- [ ] ➕ Short spike: alphaTab draws the re-entrant `\tuning (A4 E4 C4 G4)` correctly on both
+      devices
+- [ ] `chords/ukulele.ts` from `ukulele.json`; "Used in" updated in `THIRD_PARTY_NOTICES.md`
+- [ ] `readChord` reads the 5 new suffixes; "reads every chord of the library" runs for each
+      instrument
+- [ ] `instrument` in `SongMeta`, `readMeta`, `SONG_PROPERTIES` and `PROPERTY_TYPES` (R18)
+- [ ] Setting "Default instrument" (a dropdown); open songs redraw when it changes (R18)
+- [ ] Instrument resolved in `src/render/index.ts` (errors, header, diagrams, tabs, and a full
+      redraw when `instrument` changes, as for `tuning`) and in `src/editor/suggest.ts` (R19)
+- [ ] `%tab` staff with 4 strings in the song's tuning, low G an octave down (R20)
+- [ ] Header: an "Instrument" fact when it is not guitar; tuning and sounding key measured
+      against the instrument's standard (R19)
+- [ ] Dev-vault songs: one public-domain ukulele song (for example "Oh! Susanna") listing what it
+      exercises, and one note with a low-G `%tab`
+- [ ] ➕ Measure `main.js` before and after; time a 4-tab ukulele song on the tablet
+- [ ] `scripts/export-pdf.sh` on the ukulele song
+
+### Phase 11: ukulele across the workflow
+
+**Exit:** a new ukulele song made by the command has the right properties; 3 pasted Ultimate
+Guitar ukulele songs import needing only small fixes; 4-string ASCII tab converts to `%tab`.
+
+- [ ] New song command and modal: `instrument` from the setting, `tuning` from that instrument's
+      standard (defaults in `songNote.ts` per instrument) (R22)
+- [ ] Importer: an instrument choice in the import modal (the setting by default); "ukulele" or
+      "uke" in the pasted header picks ukulele; the tuning is read against that instrument (R22)
+- [ ] ASCII → `%tab`: string count from the song's instrument; the notices no longer say
+      "6 strings" (R22)
+- [ ] Starter `Songs.base`: an `instrument` column and a "By instrument" view (new bases only)
+      (R22)
+- [ ] Autocomplete: the `%shape` detail names the instrument's string order (R22)
+- [ ] Import fixtures in `test/fixtures/ug/`, public-domain or self-written text only
+
+### Phase 12: baritone ukulele and cavaquinho
+
+**Exit:** one dev-vault song for each instrument renders, with a diagram or a clear placeholder
+for every chord, and a `%tab`.
+
+- [ ] Build script `baritone-ukulele` mode: from `ukulele.json`, keys moved up 7 semitones; slash
+      chords whose bass is not the lowest note on the baritone are left out. Tests on the G, C
+      and D7 shapes (R23)
+- [ ] `chords/cavaquinho.ts` from `cavaquinho.json` (R23)
+- [ ] Registry entries (D3 G3 B3 E4; D3 G3 B3 D4) and their named tunings (R23)
+- [ ] ➕ Count how many chords of the dev-vault songs have no cavaquinho fingering (its library
+      has only 14 suffixes)
+
+### Phase 13: docs and release 1.2.0
+
+**Exit:** `1.2.0` published, and the store listing names more than guitar.
+
+- [ ] README: the `instrument` property, a table of instruments and tunings, the `%shape` string
+      order per instrument
+- [ ] `manifest.json` and `package.json` description and keywords; the overview line in
+      `CLAUDE.md`
+- [ ] Release notes; tag `1.2.0` as in Phase 8; post in the forum thread
+
+---
+
 ## Requirement coverage
 
 | ID  | Requirement                                   | Priority | Phase |
@@ -1002,6 +1167,12 @@ https://docs.obsidian.md/community-directory/submission-requirements-for-plugins
 | R15 | Autocomplete                                  | Could    | 7     |
 | R16 | ASCII → `%tab` conversion                     | Could    | 7     |
 | R17 | Autoscroll                                    | Could    | 7     |
+| R18 | `instrument` property, default setting        | Must     | 9, 10 |
+| R19 | Diagrams, shapes, tuning per instrument       | Must     | 10    |
+| R20 | `%tab` in the instrument's strings and tuning | Must     | 10    |
+| R21 | Instrument registry                           | Should   | 9     |
+| R22 | Workflow knows the instrument                 | Should   | 11    |
+| R23 | Baritone ukulele and cavaquinho               | Should   | 12    |
 
 Non-functional requirements and where they are checked:
 
