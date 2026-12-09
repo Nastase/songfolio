@@ -1120,10 +1120,10 @@ a `%tab` in high G and one in low G, and a correct PDF export.
       and imported songs get it filled in from the "Default instrument" setting, so changing the
       setting later never changes an existing song. Songs without the property, all of 1.1's,
       follow the setting, which is `guitar` out of the box)
-- [ ] ➕ Short spike: alphaTab draws the re-entrant `\tuning (A4 E4 C4 G4)` correctly on both
+- [x] ➕ Short spike: alphaTab draws the re-entrant `\tuning (A4 E4 C4 G4)` correctly on both
       devices (2026-12-09, desktop: drawn as 4 lines with the open G on the bottom line, and a test
-      loads the tab in alphaTab and checks the pitches, G4 in high G and G3 in low G. Tablet still
-      to check)
+      loads the tab in alphaTab and checks the pitches, G4 in high G and G3 in low G. Tablet checked
+      the same day)
 - [x] `chords/ukulele.ts` from `ukulele.json`; "Used in" updated in `THIRD_PARTY_NOTICES.md`
       (2026-12-09: registry entry `UKULELE` with frets up to 19, for tenor ukuleles; `%shape` usage
       error now comes from `checkShapes` with the instrument's `exampleShape`)
@@ -1150,11 +1150,13 @@ a `%tab` in high G and one in low G, and a correct PDF export.
       exercises, and one note with a low-G `%tab` (2026-12-09: "Oh! Susanna (ukulele)", a copy of
       the guitar song for comparison, with a high-G tab and `%shape D 2225`; "Ukulele low G" with
       `instrument: Uke` and `tuning: low g`; "Syntax errors" gets `instrument: banjo`)
-- [ ] ➕ Measure `main.js` before and after; time a 4-tab ukulele song on the tablet
+- [x] ➕ Measure `main.js` before and after; time a 4-tab ukulele song on the tablet
       (2026-12-09: production `main.js` 1,782,739 → 1,810,839 bytes, +28 KB or 1.6%; gzipped
-      667,505 → 675,124. Tablet timing still to do)
+      667,505 → 675,124. On the tablet the ukulele songs draw without a noticeable wait)
 - [x] `scripts/export-pdf.sh` on the ukulele song (2026-12-09: both ukulele notes at A4, tabs
       drawn, nothing wider than the column)
+- [x] Exit check passed (2026-12-09: desktop and Android tablet, reading view and live preview,
+      light and dark)
 
 **For Phase 11:** `GUITAR` is still used by the importer (`importModal.ts` shape check,
 `convert.ts` tuning, `import/index.ts` ASCII → `%tab`) and by the new song defaults in
