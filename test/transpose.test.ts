@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { GUITAR } from '../src/model/instrument';
 import type { ChordSymbol } from '../src/model/song';
 import { setProperty, readProperty } from '../src/commands/frontmatter';
 import { blockAt, findSongBlocks, renderedBlock } from '../src/commands/songBlocks';
@@ -25,7 +26,7 @@ function blocks(lines: string[]) {
 /** The block's lines after transposing the whole note. */
 function transposed(properties: string[], body: string[], semitones: number) {
 	const lines = note(properties, body);
-	const edit = transposeSong(lines, blocks(lines), semitones);
+	const edit = transposeSong(lines, blocks(lines), semitones, GUITAR);
 	const [block] = blocks(edit.lines);
 	return { ...edit, body: block ? edit.lines.slice(block.start + 1, block.end) : [] };
 }
@@ -161,14 +162,14 @@ describe('transposing a song', () => {
 	it('leaves the rest of the note alone, and only edits the blocks given', () => {
 		const lines = [...note(['key: C'], ['C']), 'text C', '```songsheet', 'C', '```'];
 		const [first] = blocks(lines);
-		const edit = transposeSong(lines, first ? [first] : [], 2);
+		const edit = transposeSong(lines, first ? [first] : [], 2, GUITAR);
 		expect(edit.lines).toEqual(['---', 'key: D', '---', '```songsheet', 'D', '```', 'text C', '```songsheet', 'C', '```']);
 	});
 
 	it('comes back to the source after 12 semitones when no token had to move', () => {
 		const body = ['[Verse]', 'Bb     Gm      Eb   F', 'Some  lyrics are here', '[Cm7]Words [F/A]here'];
 		let lines = note(['key: Bb'], body);
-		for (let step = 0; step < 12; step++) lines = transposeSong(lines, blocks(lines), 1).lines;
+		for (let step = 0; step < 12; step++) lines = transposeSong(lines, blocks(lines), 1, GUITAR).lines;
 		expect(lines).toEqual(note(['key: Bb'], body));
 	});
 
@@ -179,9 +180,9 @@ describe('transposing a song', () => {
 
 	it('keeps a closed %shape while it stays on the neck, up to fret 24', () => {
 		let lines = note(['key: Bb'], ['%shape Bb 6 8 8 7 6 6', 'Bb']);
-		for (let step = 0; step < 12; step++) lines = transposeSong(lines, blocks(lines), 1).lines;
+		for (let step = 0; step < 12; step++) lines = transposeSong(lines, blocks(lines), 1, GUITAR).lines;
 		expect(lines).toContain('%shape Bb 18 20 20 19 18 18');
-		for (let step = 0; step < 5; step++) lines = transposeSong(lines, blocks(lines), 1).lines;
+		for (let step = 0; step < 5; step++) lines = transposeSong(lines, blocks(lines), 1, GUITAR).lines;
 		expect(lines.some((line) => line.startsWith('%shape'))).toBe(false);
 	});
 });
@@ -189,14 +190,14 @@ describe('transposing a song', () => {
 describe('switching sharps and flats', () => {
 	it('respells chords, %shape names and the key; frets unchanged', () => {
 		const lines = note(['key: F#m'], ['%shape F#m 2 4 4 2 2 2', 'F#m  C#7  D', '[A]la']);
-		const edit = switchSpelling(lines, blocks(lines));
+		const edit = switchSpelling(lines, blocks(lines), GUITAR);
 		expect(edit.spelling).toBe('flats');
 		expect(edit.lines).toEqual(note(['key: Gbm'], ['%shape Gbm 2 4 4 2 2 2', 'Gbm  Db7  D', '[A]la']));
 	});
 
 	it('goes to sharps when most chords are flats', () => {
 		const lines = note([], ['Bb Eb F#']);
-		const edit = switchSpelling(lines, blocks(lines));
+		const edit = switchSpelling(lines, blocks(lines), GUITAR);
 		expect(edit.spelling).toBe('sharps');
 		expect(edit.lines).toContain('A# D# F#');
 	});
@@ -205,21 +206,21 @@ describe('switching sharps and flats', () => {
 describe('moving the capo', () => {
 	it('raises the capo and moves the chords down, so the song sounds the same', () => {
 		const lines = note(['key: A', 'capo: 0'], ['A  E', 'la']);
-		const edit = moveCapo(lines, blocks(lines), 2);
+		const edit = moveCapo(lines, blocks(lines), 2, GUITAR);
 		expect(edit?.capo).toBe(2);
 		expect(edit?.lines).toEqual(note(['key: G', 'capo: 2'], ['G  D', 'la']));
 	});
 
 	it('adds the capo property when there is none', () => {
 		const lines = note(['key: A'], ['A']);
-		expect(moveCapo(lines, blocks(lines), 1)?.lines).toEqual(note(['key: Ab', 'capo: 1'], ['Ab']));
+		expect(moveCapo(lines, blocks(lines), 1, GUITAR)?.lines).toEqual(note(['key: Ab', 'capo: 1'], ['Ab']));
 	});
 
 	it('refuses to go below 0 or above 12', () => {
 		const lines = note(['capo: 0'], ['A']);
-		expect(moveCapo(lines, blocks(lines), -1)).toBeNull();
+		expect(moveCapo(lines, blocks(lines), -1, GUITAR)).toBeNull();
 		const high = note(['capo: 12'], ['A']);
-		expect(moveCapo(high, blocks(high), 1)).toBeNull();
+		expect(moveCapo(high, blocks(high), 1, GUITAR)).toBeNull();
 	});
 });
 

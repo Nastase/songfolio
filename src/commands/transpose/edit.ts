@@ -6,7 +6,7 @@
  * Tab (`%tab`, `%ascii`, raw tab lines), section headers and other directives are never edited.
  */
 
-import { GUITAR } from '../../model/instrument';
+import type { Instrument } from '../../model/instrument';
 import type { ChordShape, ChordSymbol, Song } from '../../model/song';
 import { parseSong } from '../../parser';
 import { readChord } from '../../parser/chord';
@@ -52,7 +52,7 @@ function rewriteBlock(source: string, song: Song, rewrite: Rewrite, rewriteShape
 		}
 	}
 
-	for (const shape of playableShapes(song, GUITAR)) {
+	for (const shape of song.shapes) {
 		const index = shape.line - 1;
 		const text = lines[index];
 		if (text == null) continue;
@@ -126,15 +126,16 @@ function renameShape(chord: string, line: string): string {
 
 /**
  * The `%shape` line of a transposed chord. A shape with no open strings moves by the same number
- * of frets, when every fret stays in 1 to 24. Otherwise the line is removed and the library's
- * fingering is used: a moved open shape is rarely the one you would play.
+ * of frets, when every fret stays in 1 to the instrument's highest (24 on guitar). Otherwise the
+ * line is removed and the library's fingering is used: a moved open shape is rarely the one you
+ * would play.
  */
-function moveShape(semitones: number): ShapeRewrite {
+function moveShape(semitones: number, maxFret: number): ShapeRewrite {
 	return (shape, chord, line) => {
 		const fretted = shape.frets.filter((fret): fret is number => fret !== null);
 		if (fretted.some((fret) => fret === 0)) return null;
 		const moved = shape.frets.map((fret) => (fret === null ? null : fret + semitones));
-		if (moved.some((fret) => fret !== null && (fret < 1 || fret > GUITAR.maxFret))) return null;
+		if (moved.some((fret) => fret !== null && (fret < 1 || fret > maxFret))) return null;
 		const indent = /^\s*/.exec(line)?.[0] ?? '';
 		return `${indent}%shape ${chord} ${formatFrets(moved)}`;
 	};
@@ -154,7 +155,7 @@ function writtenChords(song: Song): ChordSymbol[] {
 			}
 		}
 	}
-	for (const shape of playableShapes(song, GUITAR)) {
+	for (const shape of song.shapes) {
 		const symbol = chordSymbol(shape.chord);
 		if (symbol) chords.push(symbol);
 	}
@@ -207,24 +208,34 @@ export interface SongEdit {
 	hasTab: boolean;
 }
 
+/**
+ * A block's song as the edits see it: only the `%shape` lines that fit the instrument, the ones
+ * its diagrams use. Others are errors on the block and are left as written.
+ */
+function songOf(source: string, instrument: Instrument): Song {
+	const song = parseSong(source);
+	return { ...song, shapes: playableShapes(song, instrument) };
+}
+
 /** Applies a block edit to some blocks of a note, from the last so earlier lines stay put. */
 function editBlocks(
 	lines: readonly string[],
 	blocks: readonly SongBlockRange[],
+	instrument: Instrument,
 	edit: (source: string, song: Song) => string,
 ): string[] {
 	const result = [...lines];
 	for (const block of [...blocks].sort((a, b) => b.start - a.start)) {
 		const body = result.slice(block.start + 1, block.end);
 		const source = body.join('\n');
-		const edited = edit(source, parseSong(source));
+		const edited = edit(source, songOf(source, instrument));
 		result.splice(block.start + 1, body.length, ...edited.split('\n'));
 	}
 	return result;
 }
 
-function songsOf(lines: readonly string[], blocks: readonly SongBlockRange[]): Song[] {
-	return blocks.map((block) => parseSong(lines.slice(block.start + 1, block.end).join('\n')));
+function songsOf(lines: readonly string[], blocks: readonly SongBlockRange[], instrument: Instrument): Song[] {
+	return blocks.map((block) => songOf(lines.slice(block.start + 1, block.end).join('\n'), instrument));
 }
 
 function hasTab(songs: readonly Song[]): boolean {
@@ -235,14 +246,22 @@ function hasTab(songs: readonly Song[]): boolean {
 
 /**
  * Transposes the chords of `blocks` by `semitones`, and the `key` property with them. The
- * lines are those of the whole note, with LF or CRLF line endings removed.
+ * lines are those of the whole note, with LF or CRLF line endings removed; `instrument` is the
+ * song's, which bounds the frets a `%shape` moves to.
  */
-export function transposeSong(lines: readonly string[], blocks: readonly SongBlockRange[], semitones: number): SongEdit {
-	const songs = songsOf(lines, blocks);
+export function transposeSong(
+	lines: readonly string[],
+	blocks: readonly SongBlockRange[],
+	semitones: number,
+	instrument: Instrument,
+): SongEdit {
+	const songs = songsOf(lines, blocks, instrument);
 	const key = readProperty(lines, 'key');
 	const spelling = spellingAfter(key, songs, semitones);
 	const rewrite: Rewrite = (chord) => transposeChord(chord, semitones, spelling);
-	let result = editBlocks(lines, blocks, (source, song) => rewriteBlock(source, song, rewrite, moveShape(semitones)));
+	let result = editBlocks(lines, blocks, instrument, (source, song) =>
+		rewriteBlock(source, song, rewrite, moveShape(semitones, instrument.maxFret)),
+	);
 
 	const newKey = transposeKey(key, semitones);
 	if (newKey !== null) result = setProperty(result, 'key', newKey, false);
@@ -253,11 +272,15 @@ export function transposeSong(lines: readonly string[], blocks: readonly SongBlo
  * Writes every chord of `blocks`, the `%shape` chord names and the `key` property with the
  * other accidentals: sharps when most are flats now, flats otherwise.
  */
-export function switchSpelling(lines: readonly string[], blocks: readonly SongBlockRange[]): SongEdit & { spelling: Spelling } {
-	const songs = songsOf(lines, blocks);
+export function switchSpelling(
+	lines: readonly string[],
+	blocks: readonly SongBlockRange[],
+	instrument: Instrument,
+): SongEdit & { spelling: Spelling } {
+	const songs = songsOf(lines, blocks, instrument);
 	const spelling: Spelling = currentSpelling(songs) === 'flats' ? 'sharps' : 'flats';
 	const rewrite: Rewrite = (chord) => respellChord(chord, spelling);
-	let result = editBlocks(lines, blocks, (source, song) =>
+	let result = editBlocks(lines, blocks, instrument, (source, song) =>
 		rewriteBlock(source, song, rewrite, (_shape, chord, line) => renameShape(chord, line)),
 	);
 
@@ -278,12 +301,13 @@ export function moveCapo(
 	lines: readonly string[],
 	blocks: readonly SongBlockRange[],
 	frets: number,
+	instrument: Instrument,
 ): (SongEdit & { capo: number }) | null {
 	const written = readProperty(lines, 'capo');
 	const capo = written === null ? 0 : Number(written);
 	if (!Number.isInteger(capo)) return null;
 	const next = capo + frets;
 	if (next < 0 || next > MAX_CAPO) return null;
-	const edit = transposeSong(lines, blocks, -frets);
+	const edit = transposeSong(lines, blocks, -frets, instrument);
 	return { ...edit, lines: setProperty(edit.lines, 'capo', next, true), capo: next };
 }
