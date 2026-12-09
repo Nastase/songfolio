@@ -1167,6 +1167,14 @@ a `%tab` in high G and one in low G, and a correct PDF export.
 **Exit:** a new ukulele song made by the command has the right properties; 3 pasted Ultimate
 Guitar ukulele songs import needing only small fixes; 4-string ASCII tab converts to `%tab`.
 
+- [x] **Decide:** an instrument choice in the new song modal (2026-12-09: a dropdown after the
+      artist, the "Default instrument" setting first, as in the import modal)
+- [x] **Decide:** the starter base's "By instrument" view groups by the raw `instrument` property
+      (2026-12-09: songs without it form an empty group; a formula filling in the default would go
+      stale when the setting changes)
+- [x] **Decide:** the exit check's 3 Ultimate Guitar ukulele pastes (2026-12-09: real pastes go
+      in the gitignored `test/fixtures/private/ug/`, read by the "private pastes" test with their
+      expected values in `expected.json`; the committed fixtures are self-written)
 - [ ] New song command and modal: `instrument` from the setting, `tuning` from that instrument's
       standard (defaults in `songNote.ts` per instrument) (R22)
 - [ ] Importer: an instrument choice in the import modal (the setting by default); "ukulele" or
