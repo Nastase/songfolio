@@ -1121,21 +1121,44 @@ a `%tab` in high G and one in low G, and a correct PDF export.
       setting later never changes an existing song. Songs without the property, all of 1.1's,
       follow the setting, which is `guitar` out of the box)
 - [ ] ➕ Short spike: alphaTab draws the re-entrant `\tuning (A4 E4 C4 G4)` correctly on both
-      devices
-- [ ] `chords/ukulele.ts` from `ukulele.json`; "Used in" updated in `THIRD_PARTY_NOTICES.md`
-- [ ] `readChord` reads the 5 new suffixes; "reads every chord of the library" runs for each
-      instrument
-- [ ] `instrument` in `SongMeta`, `readMeta`, `SONG_PROPERTIES` and `PROPERTY_TYPES` (R18)
-- [ ] Setting "Default instrument" (a dropdown); open songs redraw when it changes (R18)
-- [ ] Instrument resolved in `src/render/index.ts` (errors, header, diagrams, tabs, and a full
+      devices (2026-12-09, desktop: drawn as 4 lines with the open G on the bottom line, and a test
+      loads the tab in alphaTab and checks the pitches, G4 in high G and G3 in low G. Tablet still
+      to check)
+- [x] `chords/ukulele.ts` from `ukulele.json`; "Used in" updated in `THIRD_PARTY_NOTICES.md`
+      (2026-12-09: registry entry `UKULELE` with frets up to 19, for tenor ukuleles; `%shape` usage
+      error now comes from `checkShapes` with the instrument's `exampleShape`)
+- [x] `readChord` reads the 5 new suffixes; "reads every chord of the library" runs for each
+      instrument (2026-12-09: they already read, but `13b9` had both the 9th and the flat 9th; an
+      altered 9th now replaces the 9th that a 9, 11 or 13 implies. The duplicate and 12-key
+      library checks also run per instrument)
+- [x] `instrument` in `SongMeta`, `readMeta`, `SONG_PROPERTIES` and `PROPERTY_TYPES` (R18)
+      (2026-12-09: new songs get `instrument: guitar` with the guitar tuning until Phase 11 takes
+      both from the setting)
+- [x] Setting "Default instrument" (a dropdown); open songs redraw when it changes (R18)
+      (2026-12-09: first group, after "Code block name", since it changes how existing songs
+      render. A 1.1 song with `tuning: E A D G B E` and no `instrument` shows a tuning error when
+      the default is ukulele: it follows the setting, as decided)
+- [x] Instrument resolved in `src/render/index.ts` (errors, header, diagrams, tabs, and a full
       redraw when `instrument` changes, as for `tuning`) and in `src/editor/suggest.ts` (R19)
-- [ ] `%tab` staff with 4 strings in the song's tuning, low G an octave down (R20)
-- [ ] Header: an "Instrument" fact when it is not guitar; tuning and sounding key measured
-      against the instrument's standard (R19)
-- [ ] Dev-vault songs: one public-domain ukulele song (for example "Oh! Susanna") listing what it
-      exercises, and one note with a low-G `%tab`
+      (2026-12-09: also the transpose and capo commands, which read the note's `instrument`)
+- [x] `%tab` staff with 4 strings in the song's tuning, low G an octave down (R20)
+      (2026-12-09: no code change needed after Phase 9; tests in `tex.test.ts`, and the dev-vault
+      tab check now builds each tab on its note's instrument and tuning)
+- [x] Header: an "Instrument" fact when it is not guitar; tuning and sounding key measured
+      against the instrument's standard (R19) (2026-12-09: the fact comes first, before Key)
+- [x] Dev-vault songs: one public-domain ukulele song (for example "Oh! Susanna") listing what it
+      exercises, and one note with a low-G `%tab` (2026-12-09: "Oh! Susanna (ukulele)", a copy of
+      the guitar song for comparison, with a high-G tab and `%shape D 2225`; "Ukulele low G" with
+      `instrument: Uke` and `tuning: low g`; "Syntax errors" gets `instrument: banjo`)
 - [ ] ➕ Measure `main.js` before and after; time a 4-tab ukulele song on the tablet
-- [ ] `scripts/export-pdf.sh` on the ukulele song
+      (2026-12-09: production `main.js` 1,782,739 → 1,810,839 bytes, +28 KB or 1.6%; gzipped
+      667,505 → 675,124. Tablet timing still to do)
+- [x] `scripts/export-pdf.sh` on the ukulele song (2026-12-09: both ukulele notes at A4, tabs
+      drawn, nothing wider than the column)
+
+**For Phase 11:** `GUITAR` is still used by the importer (`importModal.ts` shape check,
+`convert.ts` tuning, `import/index.ts` ASCII → `%tab`) and by the new song defaults in
+`songNote.ts` (`instrument` and `tuning`).
 
 ### Phase 11: ukulele across the workflow
 
