@@ -24,13 +24,15 @@ Applies to every phase; not repeated below.
 
 ## Roadmap and gates
 
-| Stage          | Phases | Gate at the end      |
-| -------------- | ------ | -------------------- |
-| Prove it       | 0      | Spikes pass          |
-| Core v1        | 1–5    | First binder pages   |
-| Complete       | 6–7    | v1 stable in use     |
-| Publish        | 8      | Optional             |
-| ➕ Instruments | 9–13   | `1.2.0` released     |
+| Stage          | Phases | Gate at the end                                   |
+| -------------- | ------ | ------------------------------------------------- |
+| Prove it       | 0      | Spikes pass                                       |
+| Core v1        | 1–5    | First binder pages                                |
+| Complete       | 6–7    | v1 stable in use                                  |
+| Publish        | 8      | Optional                                          |
+| ➕ Instruments | 9–13   | `1.2.0` released                                  |
+| ➕ ChordPro    | 14–16  | `1.3.0` released                                  |
+| ➕ Play mode   | 17–21  | 2 weeks playing on the tablet, `1.4.0` released   |
 
 ---
 
@@ -1306,6 +1308,314 @@ for every chord, and a `%tab`.
 
 ---
 
+## ChordPro import and export (1.3.0)
+
+➕ Not in the original spec, which listed ChordPro as "possible later": requirements R24–R26 are
+in the spec's "Addendum: ChordPro (1.3)", with the starting mapping. Planned 2026-12-10.
+
+**Goal:** songs move into Songfolio from ChordPro apps and files, and out again. ChordPro is an
+exchange format only: the `songsheet` block stays the one source, and nothing renders ChordPro
+directly.
+
+**Decisions already taken (2026-12-10)**
+
+- [x] **Decide:** how an imported song is written (chords over lyrics, as every other song, not
+      ChordPro's inline `[C]` chords: it reads better in source mode, and transpose keeps the
+      columns. Where two chords would touch, the lyric gets spaces)
+- [x] **Decide:** order (import first, then export: import brings songs in, and the round trip
+      test of Phase 15 needs the reader)
+
+**Design**
+
+- `src/chordpro/read.ts` and `src/chordpro/write.ts`, pure (no `obsidian`, added to the ESLint
+  rule that guards `src/parser` and `src/model`). The reader produces `songsheet` text, as the
+  Ultimate Guitar importer does; the writer reads the song model, as the renderers do. The parser
+  stays the only code that understands the block syntax.
+- Commands in `src/commands/chordpro/`. Reused as they are: `ImportedSong` and the modal flow of
+  `src/commands/import/` (`importModal.ts`, `convert.ts`), `createSongNote` (`src/commands/note.ts`),
+  `codeBlock` and `songFileName` (`src/commands/songNote.ts`), `parseSong`, `readChord`,
+  `transposeChord`, `formatFrets`, `findSongBlocks` and `readProperty`.
+- A pitfall: `[Am]` alone on a line is a section header for the parser, and a chord line in
+  ChordPro. Writing chords over lyrics avoids it; the reader never leaves a bare `[Chord]` line.
+- ChordPro reference: https://www.chordpro.org/chordpro/chordpro-directives/
+
+### Phase 14: ChordPro import
+
+**Exit:** 5 ChordPro songs from at least 2 sources (an app export, such as OnSong or SongbookPro,
+and chordpro.org or a song site) import needing only small fixes; a file holding several songs
+makes one note per song; pasting and file import both work on the Android tablet.
+
+- [ ] **Decide:** entry points (recommended: "Import song from clipboard" recognises ChordPro by
+      its `{…}` directive lines and inline chords, and says "Read as ChordPro" in the dialog; a
+      new "Import ChordPro files" command opens a file picker that takes several files. ➕ Spike:
+      a file `<input>` on the Android tablet; if it fails there, the command lists the ChordPro
+      files already in the vault instead)
+- [ ] **Decide:** sections (recommended: `start_of_verse`, `_chorus`, `_bridge` and any custom
+      `start_of_x` become `[Label]`, or `[Verse]`, `[Chorus]`, `[Bridge]` without a label;
+      `{comment: Intro}` alone before content becomes `[Intro]` when it reads as a section name,
+      reusing the importer's section words, and otherwise a lyric line in parentheses, with `%t`;
+      `{chorus}`, which repeats the chorus, becomes `[Chorus] (repeat)`)
+- [ ] **Decide:** properties (recommended: `title`/`t`, `artist`, `key`, `capo`, `tempo`, `time`,
+      `duration`, and `{meta: …}` for `instrument`, `tuning` and `difficulty`; `subtitle`/`st` is
+      the artist when there is no `artist`. `composer`, `lyricist`, `album`, `year` and
+      `copyright` are listed as left out: the template can hold such properties, so a later step
+      can map them if wanted)
+- [ ] **Decide:** the instrument (recommended, in order: `{meta: instrument}`; a selector on
+      `{define-ukulele}` lines; the string count of the `{define}` lines when only one instrument
+      has it; the default instrument. The dialog's dropdown overrides it, as for Ultimate Guitar)
+- [ ] **Decide:** `{transpose: n}` (recommended: applied to the chords and the key with
+      `transposeChord`, so the song reads as it was shown)
+- [ ] **Decide:** the padding rule when inline chords are closer than their width (recommended:
+      a chord moves right to one space after the previous chord, and the lyric gets the same
+      spaces at that point, so every chord stays over its syllable)
+- [ ] **Decide:** the rest (recommended: `{start_of_grid}` cells become a chord line ending in
+      `%c`; annotations `[*Rit.]` become words on the chord line; `#` comment lines are dropped;
+      directives with a selector for another instrument are dropped)
+- [ ] `looksLikeChordPro(text)` and `readChordPro(text, options)`, returning one `ImportedSong`
+      per song plus what was left out (counted by kind: "2 font directives, 1 image") (R24)
+- [ ] `inlineToColumns(line)`: a ChordPro line to a chord line over a lyric line; chord-only
+      lines become chord lines (R24)
+- [ ] `{define}` → `%shape`: absolute frets from `base-fret`, `x`, `-1` and `N` read as muted;
+      `fingers` dropped; checked with `checkShapes` against the song's instrument
+- [ ] `{start_of_tab}` … `{end_of_tab}` → `%ascii` box, kept as written
+- [ ] Import dialog: "Read as ChordPro", the number of songs in the paste or file, and the "Left
+      out" line; with several songs, one note each, named "Artist - Title" through `freePath`
+- [ ] "Import ChordPro files" command (`import-chordpro-files`), one or more files, one note per
+      song, and a notice with the count
+- [ ] Fixtures: self-written or public-domain `.cho` files in `test/fixtures/chordpro/`, each with
+      its expected `.songsheet`; real files in the gitignored `test/fixtures/private/chordpro/`
+      with an `expected.json`, as for Ultimate Guitar
+- [ ] Tests: expected bodies, no `parseSong` errors, the importer's `words()` check (nothing lost
+      or reordered), multi-song files, selectors, `{transpose}`, padding
+- [ ] ➕ `CLAUDE.md`: the `chordpro` commit scope and `src/chordpro/` in the architecture list
+- [ ] Exit check, desktop and Android tablet
+
+### Phase 15: ChordPro export
+
+**Exit:** every dev-vault song exports; the ChordPro reference program (`chordpro`, from
+chordpro.org) reads each file without a warning and makes a PDF; one other app opens one
+export; importing an export gives back the same song model, except the rhythm of `%tab` blocks.
+
+- [ ] **Decide:** where an export goes (recommended: "Copy song as ChordPro", to the clipboard,
+      on every platform; and "Export song as ChordPro file", writing `Artist - Title.cho` next to
+      the note through the vault API, no Electron save dialog, so it works on Android)
+- [ ] **Decide:** which directives (recommended: the widely read ChordPro 6 subset, `title`,
+      `artist`, `key`, `capo`, `tempo`, `time`, `duration`, the verse, chorus, bridge and tab
+      environments, `comment` and `define`; `{meta: …}` for `instrument`, `tuning` and
+      `difficulty`; `x_songfolio_pattern` and `x_songfolio_strum` for strumming)
+- [ ] **Decide:** sections (recommended: names that read as verse, chorus or bridge, in English
+      or Portuguese, become environments with the name as label; others become
+      `{comment: Name}`, with the section's note)
+- [ ] **Decide:** `%tab` (ASCII tab only, rhythm lost, or also an alphaTex copy for a lossless
+      round trip; settle by checking what the reference program and one app do with an unknown
+      environment or `x_` directives)
+- [ ] **Decide:** a note with several songs (recommended: one file, songs separated by
+      `{new_song}`)
+- [ ] `writeChordPro(song, meta, instrument)`: inline chords at their columns, spaces added
+      where a chord stands past the end of the lyric; chord-only lines as `[C] [G]`; other words
+      as annotations (R25)
+- [ ] ➕ alphaTex → ASCII tab, the reverse of `asciiToTex` (one column per beat, bar lines kept,
+      chord names above)
+- [ ] `{define}` from `%shape`, `base-fret` chosen so the diagram spans the fretted notes
+- [ ] Commands `copy-song-as-chordpro` and `export-song-as-chordpro` (`checkCallback`, the song
+      under the cursor or, in reading view, the first song of the note, as transpose finds them)
+- [ ] Round-trip test: every fixture and dev-vault song, export then import, the same model but
+      `%tab` rhythm (R26)
+- [ ] ➕ Check with the `chordpro` program (Homebrew or CPAN) and one app; record what each
+      ignores
+- [ ] Exit check
+
+### Phase 16: docs and release 1.3.0
+
+**Exit:** `1.3.0` published, with ChordPro in the store listing.
+
+- [ ] README: a "ChordPro" section (import, export, the mapping table, what is left out, `%tab`
+      rhythm); "Import song from clipboard" names ChordPro
+- [ ] README "Privacy": the file picker reads only the files you choose; still no network
+- [ ] `manifest.json` and `package.json`: description and the `chordpro` keyword
+- [ ] Release notes; tag `1.3.0` as in Phase 8; post in the forum thread
+
+---
+
+## Play mode (1.4.0)
+
+➕ Not in the original spec: requirements R27–R33 are in the spec's "Addendum: play mode (1.4)".
+Planned 2026-12-10.
+
+**Goal:** playing from the tablet on a music stand is as good as playing from paper: a count-in
+and a metronome, setlists, a clean view of the song alone, and page turns without touching the
+screen. Built in this order, each phase usable on its own in the current reading view; the play
+view of Phase 19 then gathers them.
+
+**Decisions already taken (2026-12-10)**
+
+- [x] **Decide:** metronome output (a click made with the Web Audio API, no sound files, plus a
+      visual pulse. The spec's non-goal "audio playback of strumming or tab" stays)
+- [x] **Decide:** setlist format (a note with `type: setlist` whose song links, in order, are the
+      set; easy to edit on the tablet, and a base can list the setlists)
+- [x] **Decide:** the clean view (a play view of its own, an `ItemView` drawing the song model
+      with the same renderers, rather than CSS over the reading view: full control of layout and
+      paging, and no reliance on Obsidian's class names for the note)
+- [x] **Decide:** order (count-in and metronome, setlists, play view, page turns)
+
+**Design**
+
+- Code in `src/play/{metronome,setlist,view,turns}`. Timing, setlist reading and page breaks are
+  pure modules tested in Node; the project has no DOM tests, so DOM code stays thin.
+- Reused: `AutoScroller`, `scrollerOf`, `keepAwake` and `SCROLL_KEYS`
+  (`src/render/scroll/index.ts`); `renderControls` and `addButton` (`src/render/header/index.ts`);
+  the render steps of `SongBlock` (`src/render/index.ts`); `parseTime`
+  (`src/parser/strum.ts`); `readMeta` and `readDuration` (`src/parser/properties.ts`); the
+  settings recipe of `src/settings/values.ts` and `src/settings/index.ts`.
+- Everything keeps working in popout windows (`el.win`, as autoscroll does) and on Android.
+- ➕ `CLAUDE.md`, as the phases land: commit scopes `metronome`, `setlist` and `play`;
+  `src/play/` in the architecture list; the rule "Rendering uses the code block processor only"
+  becomes "Notes render through the code block processor, the play view through the same
+  renderers; no CodeMirror editor extension".
+
+### Phase 17: count-in and metronome
+
+**Exit:** on desktop and the Android tablet, a 3/4 song and a 6/8 song count in one bar and start
+scrolling on the downbeat; the click keeps time with an external metronome for 3 minutes; a song
+without `tempo` says why there is no metronome.
+
+- [ ] **Decide:** the beat (recommended: the `time` denominator in n/4 and in 5/8 or 7/8;
+      dotted quarters in 6/8, 9/8 and 12/8, so 6/8 at 60 clicks twice a bar; `time` empty is 4/4)
+- [ ] **Decide:** count-in (recommended: a setting, off, 1 bar or 2 bars, 1 by default; the play
+      button counts in, then starts autoscroll on the next downbeat; stopping during the count-in
+      cancels it)
+- [ ] **Decide:** the metronome (recommended: a button of its own next to play, clicking until
+      stopped, independent of autoscroll; it keeps going through the count-in)
+- [ ] **Decide:** practice speed (recommended: 50–100% in steps of 5, for metronome, count-in and
+      autoscroll alike, `duration` scaled with it; kept per song while Obsidian runs, never
+      written to the note; the header's tempo shows it, "80 bpm (60%: 48)")
+- [ ] **Decide:** no `tempo` (recommended: the button is disabled, its tooltip says "Add a tempo
+      property to use the metronome"; autoscroll starts without a count-in)
+- [ ] **Decide:** the click (recommended: a short oscillator burst, higher on beat 1; a volume
+      setting; a beat light in the controls, and the count-in as large numbers over the song)
+- [ ] ➕ Spike S3, time-boxed: a Web Audio click in Obsidian on desktop and the Android tablet,
+      started from a tap; steady at 60 and 180 bpm for 3 minutes while autoscrolling and while a
+      song with 4 tabs draws; the light and the sound together. No-go on Android: the visual
+      pulse only there, said in the README
+- [ ] `src/play/metronome/timing.ts`: beats per bar and seconds per beat from `time`, `tempo` and
+      practice speed, accents, count-in length, beats to schedule in a window; tests (R27, R28)
+- [ ] `Metronome`: one shared instance, like `AutoScroller`; lookahead scheduling on the audio
+      clock; the window's own `AudioContext`; stops when its song unloads and on plugin unload
+      (R28)
+- [ ] Count-in before `AutoScroller` starts; the controls show it (R27)
+- [ ] Controls: metronome button, beat light, practice speed (in the controls or a menu on the
+      tempo fact)
+- [ ] Commands `toggle-metronome` ("Start or stop metronome"), `practice-slower` and
+      `practice-faster`
+- [ ] Settings "Count-in" and "Metronome volume", through the settings recipe, both paths
+- [ ] Dev vault: `tempo` on a 3/4 and a 6/8 song; "Compound time" says what it checks; one song
+      without `tempo`
+- [ ] Exit check, desktop and Android tablet
+
+### Phase 18: setlists
+
+**Exit:** on the Android tablet, a 5-song setlist plays from first to last song using only the
+controls, with count-in and autoscroll; after restarting Obsidian halfway, it carries on from
+that song.
+
+- [ ] **Decide:** how a note is a setlist (recommended: the "Song property" key with the value
+      `setlist`, `type: setlist` by default)
+- [ ] **Decide:** which links count (recommended: the note's links in order, from
+      `metadataCache`; links to notes with a `songsheet` block count, others are skipped and
+      listed in a notice, as are links that do not resolve; a song may appear twice)
+- [ ] **Decide:** cues (recommended: text after a link on its line, "- [[Song]] capo 2, start
+      soft", is shown above the song while it is playing)
+- [ ] **Decide:** out of scope for now: a key or capo per setlist entry, moving on by itself when
+      a song ends (a "Next: Title" card at the end of the song instead), a setlist view in the
+      starter base
+- [ ] **Decide:** where the session is kept (recommended: plugin data, setlist path and place, so
+      it survives a restart, until "Stop setlist")
+- [ ] `src/play/setlist/read.ts`: the entries of a setlist from its links and their lines, with
+      skipped entries; tests (R29)
+- [ ] `SetlistSession`: start, next, previous, stop, the current entry; opens songs in the same
+      leaf (R29)
+- [ ] Commands `new-setlist`, `start-setlist` (active setlist note, or a list of setlists; also in
+      the file menu), `next-song`, `previous-song`, `stop-setlist`, `add-song-to-setlist`
+      (choose a setlist, a link is added at the end through `vault.process`)
+- [ ] Controls of the current song: "2 / 8", previous and next; the end-of-song "Next" card; the
+      cue
+- [ ] Dev vault: a setlist in `Songs/` (or `Setlists/`) with 5 songs, a ukulele song, a cue and
+      an unresolved link
+- [ ] Exit check, Android tablet
+
+### Phase 19: play view (clean view)
+
+**Exit:** on the Android tablet, in landscape and portrait, light and dark, Greensleeves (4
+tabs) and a ukulele song read from a music stand at arm's length; the view is full screen, or
+Obsidian's interface is hidden; editing the note on desktop updates the view open there.
+
+- [ ] **Decide:** how it opens (recommended: a "Play" button in the controls and an
+      `open-play-view` command; the view takes the note's place in the same leaf, and a close
+      button brings the note back)
+- [ ] **Decide:** what it shows (recommended: one line with title, artist, key, capo and tuning;
+      a strip of chord diagrams and patterns that can be hidden; the sections, tabs and ASCII
+      tab; errors as a count that opens the note; no properties, no other note text)
+- [ ] **Decide:** text size (recommended: kept per device, not synced, with − and + and pinch;
+      ➕ check `app.saveLocalStorage` against `minAppVersion` 1.10.0)
+- [ ] **Decide:** layout (one column that scrolls, or columns in landscape filling the screen;
+      decides the paging of Phase 20)
+- [ ] **Decide:** full screen. ➕ Spike S4: `requestFullscreen` on desktop and on the Android
+      tablet; if Android refuses, a body class that hides Obsidian's bars while the view is
+      shown, checked against the store guidelines
+- [ ] **Decide:** a note with several songs (recommended: the song whose button opened the view;
+      the first one from the command)
+- [ ] **Decide:** keep the screen on while the view is shown, not only while scrolling (R33)
+- [ ] ➕ `refactor(play)`: the render steps of `SongBlock.render` into a shared `renderSong`, so
+      the block and the view draw the same way; PDF export unchanged (before/after PNGs from
+      `scripts/export-pdf.sh`)
+- [ ] `ItemView` of type `songfolio-play`, registered in `main.ts`; redraws on `vault` `modify`
+      and `metadataCache` `changed`, keeping the place in the song (R30)
+- [ ] Autoscroll, count-in, metronome and setlist controls in a toolbar that hides after a few
+      seconds and comes back on a tap; `scrollerOf` knows the view
+- [ ] Setlist next and previous change the song inside the view
+- [ ] Styles under `.songfolio-play`, following the theme; print untouched
+- [ ] Exit check, desktop and Android tablet (R30, R32)
+
+### Phase 20: page turns
+
+**Exit:** a 3-song setlist played start to end on the tablet using only a pedal (or the arrow
+keys of a Bluetooth keyboard) and taps; no line is cut between pages; no key reaches the editor
+or another view.
+
+- [ ] **Decide:** what a page is (recommended: in one column, the screen less one line, the break
+      moved up to a line boundary and never inside a strum or tab block; in columns, the next
+      screen of columns)
+- [ ] **Decide:** keys (recommended: ArrowRight, ArrowDown, PageDown and Space forward; ArrowLeft,
+      ArrowUp and PageUp back, what common pedals send). ➕ Spike S5: Bluetooth keys reach the
+      view on Android
+- [ ] **Decide:** taps (recommended: the right third forward, the left third back, the middle
+      shows the toolbar; the diagram strip and selected text excluded; no swipes)
+- [ ] **Decide:** with autoscroll (recommended: a page turn stops it, as scrolling by hand does)
+- [ ] **Decide:** where (recommended: the play view only, plus `next-page` and `previous-page`
+      commands for hotkeys; past the last page, forward goes to the next song of the setlist)
+- [ ] **Decide:** out of scope: half-page turns
+- [ ] `src/play/turns/pages.ts`: page starts from the boxes of the song's lines and blocks; tests
+      (R31)
+- [ ] Keys on the view's window, only while the play view is the active leaf and no input has
+      focus; tap zones (R31)
+- [ ] A page indicator, "2 / 3"; turns animated briefly, instant with reduced motion
+- [ ] Exit check, Android tablet (R31, R32)
+
+### Phase 21: docs, gate and release 1.4.0
+
+**Exit:** 2 weeks of playing from the tablet with play mode and no blocking issue, then `1.4.0`
+published.
+
+- [ ] README "Playing a song" rewritten: count-in, metronome and practice speed, setlists, the
+      play view, page turns and pedals; the new settings; Limits (full screen on Android, after
+      S4; the metronome on Android, after S3)
+- [ ] A screenshot of the play view on the tablet
+- [ ] Gate: 2 weeks of real playing on the tablet; issues found are fixed or written down here
+- [ ] `manifest.json` and `package.json` description; release notes; tag `1.4.0` as in Phase 8;
+      post in the forum thread
+
+---
+
 ## Requirement coverage
 
 | ID  | Requirement                                   | Priority | Phase |
@@ -1333,6 +1643,16 @@ for every chord, and a `%tab`.
 | R21 | Instrument registry                           | Should   | 9     |
 | R22 | Workflow knows the instrument                 | Should   | 11    |
 | R23 | Baritone ukulele and cavaquinho               | Should   | 12    |
+| R24 | ChordPro import, clipboard and files          | Must     | 14    |
+| R25 | ChordPro export, clipboard and file           | Must     | 15    |
+| R26 | ChordPro round trip                           | Should   | 15    |
+| R27 | Count-in before autoscroll                    | Must     | 17    |
+| R28 | Metronome, visual pulse, practice speed       | Must     | 17    |
+| R29 | Setlists                                      | Must     | 18    |
+| R30 | Play view                                     | Must     | 19    |
+| R31 | Page turns by pedal and tap                   | Must     | 20    |
+| R32 | Play mode on Android tablet and phone         | Must     | 17–20 |
+| R33 | Screen stays on in the play view              | Should   | 19    |
 
 Non-functional requirements and where they are checked:
 

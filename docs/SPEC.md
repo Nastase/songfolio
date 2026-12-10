@@ -348,6 +348,72 @@ The baritone ukulele has no data there; its fingerings are generated from the uk
 chord name moved up a fifth. A tuning that moves every string by the same amount (ukulele D
 tuning) keeps the shape names, and the header shows the sounding key, as on guitar.
 
+## Addendum: ChordPro (1.3)
+
+Added 2026-12-10, after the `1.2.0` release. The phases and decisions are in
+[HANDOFF.md](HANDOFF.md), section "ChordPro import and export".
+
+ChordPro is the plain-text format most chord apps and songbook tools read and write (OnSong,
+SongbookPro, the ChordPro reference program, many song sites). Songfolio reads it, so songs move
+in from those apps, and writes it, so songs can move out again. It is an exchange format only:
+the `songsheet` block stays the one source of a song, and ChordPro is never rendered directly.
+
+An imported song is written the Songfolio way, chords over lyrics, not with ChordPro's inline
+`[C]` chords: it reads better in source mode and matches the other songs. Where two chords would
+touch, the lyric gets spaces.
+
+| ID | Area | Requirement | Priority |
+| --- | --- | --- | --- |
+| R24 | Importer | Import ChordPro from the clipboard (recognised by "Import song from clipboard") and from `.cho`, `.chordpro`, `.chopro`, `.crd` and `.pro` files. Every song in a file (`{new_song}`) becomes its own note. What is left out is listed before importing. | Must |
+| R25 | Export | Export a song as ChordPro, to the clipboard or to a `.cho` file in the vault. | Must |
+| R26 | Export | Exporting a song and importing the result gives back the same song, except the rhythm of `%tab` blocks. | Should |
+
+**Mapping** (the starting point; the phases settle the details):
+
+| Songfolio | ChordPro |
+| --- | --- |
+| `title`, `artist`, `key`, `capo`, `tempo`, `time`, `duration` | The directives of the same names. Import also reads `t`, and `subtitle` / `st` as the artist when there is no `artist`. |
+| `instrument`, `tuning`, `difficulty` | `{meta: instrument ukulele}` and so on. On import, an instrument selector (`{define-ukulele: …}`) or the string count of the `{define}` lines can also name the instrument. |
+| `[Verse]`, `[Chorus]`, `[Bridge]` | `{start_of_verse: Verse}` … `{end_of_verse}`, and the chorus and bridge environments. |
+| Other sections (`[Intro]`, `[Solo]`) | `{comment: Intro}`; a section's note goes in the same comment. |
+| Chords over lyrics | Inline chords, `[C]` at the chord's column. |
+| A chord line alone | `[C]   [G]`; other words, such as `x4`, become annotations, `[*x4]`. |
+| `%shape C x32010` | `{define: C base-fret 1 frets x 3 2 0 1 0}`, with `base-fret` computed for shapes up the neck. |
+| `%ascii` | `{start_of_tab}` … `{end_of_tab}` |
+| `%tab` (alphaTex) | ASCII tab inside `{start_of_tab}`; the rhythm is lost. |
+| `%pattern`, `%strum` | `{x_songfolio_pattern: …}`, `{x_songfolio_strum: …}`, custom directives other programs ignore. |
+
+Left out on import, and listed in the import dialog: font, size and colour directives,
+`{columns}`, `{new_page}`, `{image}`, and the `abc`, `ly`, `svg` and `textblock` environments.
+
+## Addendum: play mode (1.4)
+
+Added 2026-12-10. The phases and decisions are in [HANDOFF.md](HANDOFF.md), section "Play mode".
+
+Songfolio covers writing, importing, transposing and printing a song; playing it is autoscroll
+only. Play mode makes playing from the tablet on a music stand as good as playing from paper:
+count-in and metronome, setlists, a clean view of the song alone, and page turns without touching
+the screen.
+
+**Changes to earlier decisions**
+
+- A metronome click is in scope: generated with the Web Audio API, no sound files and no network.
+  Audio playback of strumming or tab stays a non-goal.
+- The play view is a view of its own (an Obsidian `ItemView`) that draws the song model with the
+  same renderers. It is the first rendering path besides the code block processor; there is
+  still no editor extension.
+- A setlist is a note with `type: setlist` whose song links, in order, are the set.
+
+| ID | Area | Requirement | Priority |
+| --- | --- | --- | --- |
+| R27 | Metronome | Count-in: one or two bars at the song's `tempo` and `time` before autoscroll starts. | Must |
+| R28 | Metronome | A click at the song's tempo, beat 1 accented, with a visual pulse, and a practice speed (a percentage of `tempo`, never written to the note). | Must |
+| R29 | Setlists | A setlist note lists songs in order. Commands and controls start it, go to the next or previous song and stop it; the place in the set is kept when Obsidian restarts. | Must |
+| R30 | Play view | The song alone, in large text that follows the theme, full screen where the platform allows, updated as the note changes. | Must |
+| R31 | Page turns | Pedal keys (arrows, PageUp, PageDown) and taps turn a page; a turn never cuts a line in two. | Must |
+| R32 | Platforms | Play mode works on the Android tablet and phone as on desktop. | Must |
+| R33 | Play view | The screen stays on while the play view is open. | Should |
+
 ## Sources
 
 - [alphaTex document structure](https://alphatab.net/docs/alphatex/document-structure): tab-only
@@ -359,3 +425,7 @@ tuning) keeps the shape names, and the header shows the sounding key, as on guit
   Obsidian
 - [Markdown Chords plugin](https://community.obsidian.md/plugins/markdown-chords): existing song
   block name
+- [ChordPro directives](https://www.chordpro.org/chordpro/chordpro-directives/): metadata,
+  environments, `{define}`, selectors and custom `x_` directives
+- [ChordPro file format](https://www.chordpro.org/chordpro/chordpro-file-format-specification/):
+  inline chords, annotations and comment lines
