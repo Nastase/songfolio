@@ -1452,16 +1452,27 @@ export; importing an export gives back the same song model, except the rhythm of
       gives a `%ascii` block)
 - [x] **Decide:** a note with several songs (recommended: one file, songs separated by
       `{new_song}`) (2026-12-15: as recommended)
-- [ ] `writeChordPro(song, meta, instrument)`: inline chords at their columns, spaces added
+- [x] `writeChordPro(song, meta, instrument)`: inline chords at their columns, spaces added
       where a chord stands past the end of the lyric; chord-only lines as `[C] [G]`; other words
-      as annotations (R25)
-- [ ] ➕ alphaTex → ASCII tab, the reverse of `asciiToTex` (one column per beat, bar lines kept,
-      chord names above)
-- [ ] `{define}` from `%shape`, `base-fret` chosen so the diagram spans the fretted notes
+      as annotations (R25) (`src/chordpro/write.ts`. Tokens that touch, as `G/`, stay one
+      annotation; brackets in a lyric become parentheses. Sections: `{x_songfolio_section: Name}`
+      before the comment, or before an environment whose section has a note, so the reader tells
+      a section from a lyric comment and a note from the name; an empty `[Chorus] (repeat)` is
+      `{chorus}`; a section of one tab is `{start_of_tab: Name}`; a verse holding a tab is written
+      as a comment section, since the tab would end the environment. Shapes of other instruments
+      than the guitar use a selector, `{define-ukulele: …}`)
+- [x] ➕ alphaTex → ASCII tab, the reverse of `asciiToTex` (one column per beat, bar lines kept,
+      chord names above) (`src/chordpro/texToAscii.ts`: strings named by the tuning, a new
+      system at each source line that starts a bar, `h`, `p`, slides, bends and vibrato drawn
+      after the fret; beats that give no notes are kept as written)
+- [x] `{define}` from `%shape`, `base-fret` chosen so the diagram spans the fretted notes
+      (base fret 1 while every fret fits in the first four, else the lowest fretted note)
 - [ ] Commands `copy-song-as-chordpro` and `export-song-as-chordpro` (`checkCallback`, the song
       under the cursor or, in reading view, the first song of the note, as transpose finds them)
-- [ ] Round-trip test: every fixture and dev-vault song, export then import, the same model but
-      `%tab` rhythm (R26)
+- [x] Round-trip test: every fixture and dev-vault song, export then import, the same model but
+      `%tab` rhythm (R26) (`test/chordpro-export.test.ts`: chords at their columns, lyrics, tabs,
+      sections and notes, strumming, patterns, shapes and properties; runs of blank lines are
+      not compared. The reader reads `x_songfolio_pattern`, `_strum` and `_section` back)
 - [ ] ➕ Check with the `chordpro` program (Homebrew or CPAN) and one app; record what each
       ignores (2026-12-15: the reference program is skipped, as it is in neither Homebrew nor
       the machine's tools; one app only)
