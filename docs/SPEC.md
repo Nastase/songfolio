@@ -384,7 +384,10 @@ touch, the lyric gets spaces.
 | `%pattern`, `%strum` | `{x_songfolio_pattern: …}`, `{x_songfolio_strum: …}`, custom directives other programs ignore. |
 
 Left out on import, and listed in the import dialog: font, size and colour directives,
-`{columns}`, `{new_page}`, `{image}`, and the `abc`, `ly`, `svg` and `textblock` environments.
+`{columns}`, `{new_page}`, `{image}`, and the `abc`, `ly` and `svg` environments. (The
+`textblock` environment was on this list; Phase 14 reads it as lyrics, since it holds plain
+text, such as Molly Malone's second verse in the ChordPro examples.) Other metadata directives
+(`composer`, `album`, `{meta: …}`) become note properties of the same name.
 
 ## Addendum: play mode (1.4)
 

@@ -1345,50 +1345,88 @@ directly.
 and chordpro.org or a song site) import needing only small fixes; a file holding several songs
 makes one note per song; pasting and file import both work on the Android tablet.
 
-- [ ] **Decide:** entry points (recommended: "Import song from clipboard" recognises ChordPro by
+- [x] **Decide:** entry points (recommended: "Import song from clipboard" recognises ChordPro by
       its `{…}` directive lines and inline chords, and says "Read as ChordPro" in the dialog; a
       new "Import ChordPro files" command opens a file picker that takes several files. ➕ Spike:
       a file `<input>` on the Android tablet; if it fails there, the command lists the ChordPro
-      files already in the vault instead)
-- [ ] **Decide:** sections (recommended: `start_of_verse`, `_chorus`, `_bridge` and any custom
+      files already in the vault instead) (2026-12-15: as recommended. The picker offers ChordPro
+      extensions on desktop and any file on Android, whose picker greys out unknown types such
+      as `.cho`; files that are not UTF-8 are read as Windows-1252)
+- [x] **Decide:** sections (recommended: `start_of_verse`, `_chorus`, `_bridge` and any custom
       `start_of_x` become `[Label]`, or `[Verse]`, `[Chorus]`, `[Bridge]` without a label;
       `{comment: Intro}` alone before content becomes `[Intro]` when it reads as a section name,
       reusing the importer's section words, and otherwise a lyric line in parentheses, with `%t`;
-      `{chorus}`, which repeats the chorus, becomes `[Chorus] (repeat)`)
-- [ ] **Decide:** properties (recommended: `title`/`t`, `artist`, `key`, `capo`, `tempo`, `time`,
+      `{chorus}`, which repeats the chorus, becomes `[Chorus] (repeat)`) (2026-12-15: as
+      recommended, plus, from the real files: a comment naming a section already sung, with no
+      lines right after it, is `[Chorus] (repeat)`, as Chord II writes repeats; lines after an
+      environment, outside another, start a `[Verse]`; a label that is a number is `Verse 2`;
+      markup is taken out of labels, and a label of an `<img>` alone is none; `{start_of_grid:
+      Verse}` is a label unless it reads as a shape; `{start_of_textblock}` is read as lyrics,
+      not left out)
+- [x] **Decide:** properties (recommended: `title`/`t`, `artist`, `key`, `capo`, `tempo`, `time`,
       `duration`, and `{meta: …}` for `instrument`, `tuning` and `difficulty`; `subtitle`/`st` is
       the artist when there is no `artist`. `composer`, `lyricist`, `album`, `year` and
       `copyright` are listed as left out: the template can hold such properties, so a later step
-      can map them if wanted)
-- [ ] **Decide:** the instrument (recommended, in order: `{meta: instrument}`; a selector on
+      can map them if wanted) (2026-12-15: changed: every metadata directive Songfolio has no
+      property for, `{meta: …}` names included, becomes a note property of the same name, a list
+      when repeated, after the song properties (`songProperties`' `extra`); `{tag}` fills `tags`;
+      a later `{key}`, `{time}` or `{tempo}` is listed as a change left out)
+- [x] **Decide:** the instrument (recommended, in order: `{meta: instrument}`; a selector on
       `{define-ukulele}` lines; the string count of the `{define}` lines when only one instrument
       has it; the default instrument. The dialog's dropdown overrides it, as for Ultimate Guitar)
-- [ ] **Decide:** `{transpose: n}` (recommended: applied to the chords and the key with
-      `transposeChord`, so the song reads as it was shown)
-- [ ] **Decide:** the padding rule when inline chords are closer than their width (recommended:
+      (2026-12-15: as recommended, with `{meta: tuning}` second, read as the Ultimate Guitar
+      importer reads a tuning (`tuningInstrument`): a file with both `{define-guitar}` and
+      `{define-ukulele}` names neither. With several songs, each song has its own instrument
+      dropdown in place of the one for the song, and says when its file names none: after the
+      tablet check, one dropdown for files for different instruments was confusing)
+- [x] **Decide:** `{transpose: n}` (recommended: applied to the chords and the key with
+      `transposeChord`, so the song reads as it was shown) (2026-12-15: as recommended, from where
+      it stands; `{transpose}` alone goes back to the one before; spelled as the `s`/`f` suffix
+      asks, else as the transposed key, else sharps up and flats down. `{define}` shapes are left
+      out of a transposed song)
+- [x] **Decide:** the padding rule when inline chords are closer than their width (recommended:
       a chord moves right to one space after the previous chord, and the lyric gets the same
-      spaces at that point, so every chord stays over its syllable)
-- [ ] **Decide:** the rest (recommended: `{start_of_grid}` cells become a chord line ending in
+      spaces at that point, so every chord stays over its syllable) (2026-12-15: as recommended)
+- [x] **Decide:** the rest (recommended: `{start_of_grid}` cells become a chord line ending in
       `%c`; annotations `[*Rit.]` become words on the chord line; `#` comment lines are dropped;
-      directives with a selector for another instrument are dropped)
-- [ ] `looksLikeChordPro(text)` and `readChordPro(text, options)`, returning one `ImportedSong`
+      directives with a selector for another instrument are dropped) (2026-12-15: as recommended;
+      a selector that names no Songfolio instrument names a user and does not match; `!` negates;
+      dropped directives are counted in "Left out")
+- [x] `looksLikeChordPro(text)` and `readChordPro(text, options)`, returning one `ImportedSong`
       per song plus what was left out (counted by kind: "2 font directives, 1 image") (R24)
-- [ ] `inlineToColumns(line)`: a ChordPro line to a chord line over a lyric line; chord-only
-      lines become chord lines (R24)
-- [ ] `{define}` → `%shape`: absolute frets from `base-fret`, `x`, `-1` and `N` read as muted;
+      (2026-12-15: `src/chordpro/read.ts`; `ImportedSong` gained `time`, `duration`, `tags` and
+      `extra`)
+- [x] `inlineToColumns(line)`: a ChordPro line to a chord line over a lyric line; chord-only
+      lines become chord lines (R24) (`src/chordpro/columns.ts`; `%c` and `%t` added where the
+      parser would read a line otherwise)
+- [x] `{define}` → `%shape`: absolute frets from `base-fret`, `x`, `-1` and `N` read as muted;
       `fingers` dropped; checked with `checkShapes` against the song's instrument
-- [ ] `{start_of_tab}` … `{end_of_tab}` → `%ascii` box, kept as written
-- [ ] Import dialog: "Read as ChordPro", the number of songs in the paste or file, and the "Left
+      (`src/chordpro/define.ts`, also `{chord}` and the older form without keywords)
+- [x] `{start_of_tab}` … `{end_of_tab}` → `%ascii` box, kept as written
+- [x] Import dialog: "Read as ChordPro", the number of songs in the paste or file, and the "Left
       out" line; with several songs, one note each, named "Artist - Title" through `freePath`
-- [ ] "Import ChordPro files" command (`import-chordpro-files`), one or more files, one note per
-      song, and a notice with the count
-- [ ] Fixtures: self-written or public-domain `.cho` files in `test/fixtures/chordpro/`, each with
+      (with several songs the title and artist fields are hidden and each song is a row with its
+      own instrument)
+- [x] "Import ChordPro files" command (`import-chordpro-files`), one or more files, one note per
+      song, and a notice with the count (the files' songs open in the same dialog, without the
+      paste box, so "Left out" is shown before importing)
+- [x] Fixtures: self-written or public-domain `.cho` files in `test/fixtures/chordpro/`, each with
       its expected `.songsheet`; real files in the gitignored `test/fixtures/private/chordpro/`
-      with an `expected.json`, as for Ultimate Guitar
-- [ ] Tests: expected bodies, no `parseSong` errors, the importer's `words()` check (nothing lost
-      or reordered), multi-song files, selectors, `{transpose}`, padding
-- [ ] ➕ `CLAUDE.md`: the `chordpro` commit scope and `src/chordpro/` in the architecture list
-- [ ] Exit check, desktop and Android tablet
+      with an `expected.json`, as for Ultimate Guitar (2026-12-15: 3 self-written files, 5 songs;
+      7 real files: the ChordPro project's examples (Molly Malone, Swing Low, The Twelve Days of
+      Christmas), the Campfire app's demo song and directive test, Chord II's Swing Low and a
+      song library's Oh! Susanna. The same three self-written files are in `dev-vault/ChordPro/`
+      for the picker on the tablet, and as text in its "ChordPro samples" note: Obsidian Sync
+      copies `.cho` files only with "Other types" on)
+- [x] Tests: expected bodies, no `parseSong` errors, the importer's `words()` check (nothing lost
+      or reordered), multi-song files, selectors, `{transpose}`, padding (`test/chordpro.test.ts`:
+      lyric letters and chords compared in order, as chords move to their own lines)
+- [x] ➕ `CLAUDE.md`: the `chordpro` commit scope and `src/chordpro/` in the architecture list
+- [x] Exit check, desktop and Android tablet (2026-12-15: the 7 real files from 4 sources (the
+      ChordPro project, the Campfire and Chord II apps' files, a song library) import with no
+      parse errors and no lyrics or chords lost; on the tablet, the file picker takes several
+      files, and paste import reads ChordPro. The picker, not a list of the vault's ChordPro
+      files, is the way in: Sync does not copy `.cho` files by default)
 
 ### Phase 15: ChordPro export
 

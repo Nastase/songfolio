@@ -33,15 +33,17 @@ One parser feeds every renderer, on screen and in the PDF.
 - `src/model/`: song model types.
 - `src/render/{header,lyrics,strum,tab,ascii,scroll}`: renderers that read the model, and
   autoscroll.
-- `src/commands/{import,transpose,template}`: commands (importer, transpose, template/base).
+- `src/chordpro/`: ChordPro reading (and, later, writing); pure, no `obsidian`.
+- `src/commands/{import,chordpro,transpose,template}`: commands (importer, ChordPro import,
+  transpose, template/base).
 - `src/editor/`: editor helpers that are not editor extensions (autocomplete).
 - `src/print/`: PDF / print styling and export.
 - `src/main.ts`: lifecycle only (register code block processor, commands, settings).
 
 ## Rules
 
-- `src/parser` and `src/model` must not import `obsidian` (enforced by ESLint) so they stay
-  unit-testable in Node.
+- `src/parser`, `src/model` and `src/chordpro` must not import `obsidian` (enforced by ESLint)
+  so they stay unit-testable in Node.
 - Must run on Android: no Node or Electron APIs outside the desktop-only PDF code; guard
   those with `Platform.isDesktop`. Keep `isDesktopOnly: false`.
 - alphaTab is loaded lazily, only when a song contains `%tab`.
@@ -66,8 +68,8 @@ Every commit message follows [Conventional Commits](https://www.conventionalcomm
 - Types: `feat`, `fix`, `docs`, `style`, `refactor`, `perf`, `test`, `build`, `ci`,
   `chore`, `revert`.
 - Scopes follow the source layout: `parser`, `model`, `header`, `lyrics`, `strum`, `tab`,
-  `ascii`, `scroll`, `import`, `transpose`, `template`, `editor`, `print`, `settings`, `vault`,
-  `deps`.
+  `ascii`, `scroll`, `import`, `chordpro`, `transpose`, `template`, `editor`, `print`,
+  `settings`, `vault`, `deps`.
   Spikes use `spike`, e.g. `feat(spike): render one %tab block with alphaTab`.
 - Summary in lowercase, imperative, no trailing period, about 72 characters max.
 - Breaking changes (for example to block syntax or property names) use `!` after the
