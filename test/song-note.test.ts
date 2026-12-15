@@ -54,6 +54,14 @@ describe('songProperties', () => {
 		expect(props.type).toBe('song');
 	});
 
+	it('adds extra properties after the song properties, over the template', () => {
+		const extra = { composer: 'A', album: 'Given', capo: 5, type: 'x', year: null };
+		const props = songProperties({ title: 'Song' }, marker, { album: 'Template', mood: 'calm' }, formatDate, 'guitar', extra);
+		expect(Object.keys(props).slice(-5)).toEqual(['tags', 'composer', 'album', 'type', 'mood']);
+		expect(props).toMatchObject({ composer: 'A', album: 'Given', capo: 0, type: 'song', mood: 'calm' });
+		expect('year' in props).toBe(false);
+	});
+
 	it('gives the default instrument and its standard tuning', () => {
 		const props = songProperties({ title: 'Song' }, marker, null, formatDate, 'ukulele');
 		expect(props).toMatchObject({ instrument: 'ukulele', tuning: 'G C E A' });

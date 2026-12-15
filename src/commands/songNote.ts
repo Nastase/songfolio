@@ -90,6 +90,9 @@ export type FormatDate = (format: string) => string;
  * the marker always has its value. The instrument is the one given, the template's, or the
  * default instrument (an id); the default tuning is that instrument's standard, and a template
  * tuning that does not fit the instrument (a guitar tuning in a ukulele song) is left out.
+ * `extra` holds other properties found in an imported song (ChordPro's `composer`, `album`…):
+ * they follow the song properties, win over the template's, and never replace a song property
+ * or the marker.
  */
 export function songProperties(
 	values: SongValues,
@@ -97,6 +100,7 @@ export function songProperties(
 	template: Record<string, unknown> | null,
 	formatDate: FormatDate,
 	defaultInstrument: string = GUITAR.id,
+	extra: Record<string, unknown> = {},
 ): Record<string, unknown> {
 	const filled = template ? fillPlaceholders(template, values.title, formatDate) : {};
 	const given = (name: SongProperty): unknown => {
@@ -116,6 +120,9 @@ export function songProperties(
 		if (value !== undefined) result[name] = value;
 		else if (name in filled) result[name] = filled[name];
 		else result[name] = fallback[name];
+	}
+	for (const [name, value] of Object.entries(extra)) {
+		if (!(name in result) && name !== marker.name && value !== null && value !== undefined) result[name] = value;
 	}
 	result[marker.name] = marker.value;
 	for (const [name, value] of Object.entries(filled)) {
