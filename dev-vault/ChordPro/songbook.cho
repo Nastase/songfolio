@@ -1,0 +1,40 @@
+# Self-written songbook: three traditional songs (public domain) in one file.
+{title: Amazing Grace}
+{artist: John Newton}
+{key: G}
+{time: 3/4}
+{transpose: -2}
+{define: D7 base-fret 1 frets x x 0 2 1 2}
+
+{c: Verse 1}
+A[G]mazing [G7]grace, how [C]sweet the [G]sound
+That saved a [Em]wretch like [D]me.
+I [G]once was [G7]lost, but [C]now am [G]found,
+Was [Em]blind, but [D]now I [G]see.
+
+{start_of_abc}
+X:1
+K:G
+{end_of_abc}
+{key: A}
+{new_song}
+{title: Home on the Range}
+{st: Brewster M. Higley}
+{meta: instrument cavaquinho}
+{capo: 2}
+
+[Verse]
+Oh, [D]give me a home where the [G]buffalo roam,
+Where the [D]deer and the antelope [A]play.
+
+[Chorus]
+[D]Home, [D7]home on the [G]range,
+{chorus: Last chorus}
+{ns}
+{t: Down in the Valley}
+{define: G frets 0 0 0 0}
+{start_of_verse}
+[G]Down in the valley, the valley so [D7]low,
+Hang your head over, hear the wind [G]blow.
+{end_of_verse}
+[G] [D7] [G] %

@@ -54,18 +54,19 @@ function formatNow(format: string): string {
 }
 
 /**
- * Creates a song note in the song folder, named `Artist - Title`, with its properties and a
- * block holding `body`, then opens it.
+ * Creates a song note in the song folder, named `Artist - Title`, with its properties (and
+ * `extra` ones, see `songProperties`) and a block holding `body`, then opens it.
  */
 export async function createSongNote(
 	app: App,
 	settings: SongfolioSettings,
 	values: SongValues,
 	body: string,
+	extra: Record<string, unknown> = {},
 ): Promise<TFile> {
 	const marker = { name: settings.markerProperty, value: settings.markerValue };
 	const template = templateProperties(app, settings);
-	const properties = songProperties(values, marker, template, formatNow, settings.defaultInstrument);
+	const properties = songProperties(values, marker, template, formatNow, settings.defaultInstrument, extra);
 	const artist = typeof values.artist === 'string' ? values.artist : null;
 
 	const folder = await songFolder(app, settings);

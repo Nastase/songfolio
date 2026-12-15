@@ -1,0 +1,29 @@
+# Self-written ChordPro file of a Stephen Foster song (1848, public domain), for ukulele.
+{t: Oh! Susanna}
+{artist: Stephen Foster}
+{year: 1848}
+{tag: Folk}
+{tag: Campfire songs}
+{key: C}
+{meta: tuning G C E A}
+{meta: difficulty Beginner}
+{x_onsong_flow: V C V C}
+{define-ukulele: G7 base-fret 1 frets 0 2 1 2}
+{define-guitar: G7 base-fret 1 frets 3 2 0 0 0 1}
+{define-ukulele: F base-fret 1 frets 2 0 1 0}
+{comment-guitar: Capo 2 on guitar}
+
+{start_of_grid label="Intro" shape="1+4x2+1"}
+|| C . . . | G7 . . . |
+| C . F~G7 . | C . . . ||
+{end_of_grid}
+
+{start_of_verse}
+I [C]come from Alabama with my [G7]banjo on my knee,
+I'm [C]goin' to Louisiana, my [G7]true love for to [C]see.
+{end_of_verse}
+
+{start_of_chorus}
+[F]Oh! Su[F]sanna, oh [C]don't you cry for [G7]me,
+For I [C]come from Alabama with my [G7]banjo on my [C]knee.
+{end_of_chorus}

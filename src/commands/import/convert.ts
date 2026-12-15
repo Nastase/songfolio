@@ -17,6 +17,14 @@ export interface ImportedSong {
 	tuning: string | null;
 	tempo: number | null;
 	difficulty: string | null;
+	/** Time signature, such as `3/4`; null when the paste gives none. */
+	time: string | null;
+	/** Duration as written, such as `3:45`; null when the paste gives none. */
+	duration: string | null;
+	/** Tags for the `tags` property; null or missing when the paste gives none. */
+	tags?: string[] | null;
+	/** Other properties for the note, by name (ChordPro's `composer`, `album`…). */
+	extra?: Record<string, unknown>;
 	/** The instrument the paste names, by its title, tuning or words; null when it names none. */
 	named: Instrument | null;
 	/** The instrument the song is for, and the tuning was read for. */
@@ -25,7 +33,7 @@ export interface ImportedSong {
 	body: string;
 }
 
-type Meta = Omit<ImportedSong, 'body' | 'named' | 'instrument'>;
+type Meta = Omit<ImportedSong, 'body' | 'named' | 'instrument' | 'tags' | 'extra'>;
 
 export interface ImportOptions {
 	/** The instrument of a paste that names none: the default instrument. */
@@ -37,7 +45,17 @@ export interface ImportOptions {
 /** Reads a pasted song. */
 export function importSong(text: string, options: ImportOptions = {}): ImportedSong {
 	const lines = cleanLines(text);
-	const meta: Meta = { title: null, artist: null, key: null, capo: null, tuning: null, tempo: null, difficulty: null };
+	const meta: Meta = {
+		title: null,
+		artist: null,
+		key: null,
+		capo: null,
+		tuning: null,
+		tempo: null,
+		difficulty: null,
+		time: null,
+		duration: null,
+	};
 	const { kept, start, titleLine, kind } = readPreamble(lines, meta);
 
 	const named = namedInstrument(kind, meta.tuning, lines.slice(0, start).filter((_, index) => index !== titleLine));
@@ -63,7 +81,8 @@ const SPACES = /[\u00A0\u1680\u2000-\u200A\u202F\u205F\u3000]/g;
 /** Ultimate Guitar's own markup, kept in some copies: `[ch]Am[/ch]`, `[tab]…[/tab]`. */
 const UG_MARKUP = /\[\/?(ch|tab)\]/g;
 
-function cleanLines(text: string): string[] {
+/** The lines of a paste: line ends, zero-width characters, odd spaces and tabs made plain. */
+export function cleanLines(text: string): string[] {
 	let clean = text.replace(/\r\n?/g, '\n').replace(ZERO_WIDTH, '').replace(SPACES, ' ');
 	if (/\[\/(ch|tab)\]/.test(clean)) clean = clean.replace(UG_MARKUP, '');
 	return clean.split('\n').map((line) => expandTabs(line).trimEnd());
@@ -216,7 +235,7 @@ const PORTUGUESE_TUNINGS: Record<string, string> = {
  * A tuning as spaced notes, in string order, when it can be read; otherwise as written. Octaves
  * are kept when it has them, as low G does: `G3 C4 E4 A4`.
  */
-function readTuning(value: string, instrument: Instrument): string {
+export function readTuning(value: string, instrument: Instrument): string {
 	const tuning = parseTuning(englishTuning(value), instrument);
 	if (!tuning.valid) return value;
 	const { notes, midi } = tuning;
@@ -257,14 +276,24 @@ function namedInstrument(kind: string | null, tuning: string | null, preamble: r
 		if (found.length === 1) return found[0] ?? null;
 	}
 	if (tuning !== null) {
-		const value = englishTuning(tuning);
-		const fits = INSTRUMENTS.filter((instrument) => parseTuning(value, instrument).valid);
-		const known = fits.filter((instrument) => isKnownTuning(value, instrument));
-		if (known.length === 1) return known[0] ?? null;
-		if (fits.length === 1) return fits[0] ?? null;
+		const named = tuningInstrument(tuning);
+		if (named) return named;
 	}
 	const found = [...new Set(preamble.flatMap(instrumentsIn))];
 	return found.length === 1 ? (found[0] ?? null) : null;
+}
+
+/**
+ * The instrument a tuning names: the one instrument with a standard or named tuning of those
+ * notes, else the one instrument it reads on. Null when none or several fit.
+ */
+export function tuningInstrument(tuning: string): Instrument | null {
+	const value = englishTuning(tuning);
+	const fits = INSTRUMENTS.filter((instrument) => parseTuning(value, instrument).valid);
+	const known = fits.filter((instrument) => isKnownTuning(value, instrument));
+	if (known.length === 1) return known[0] ?? null;
+	if (fits.length === 1) return fits[0] ?? null;
+	return null;
 }
 
 /** The instruments named in a text, by their ids and other names, as whole words. */
@@ -301,7 +330,8 @@ function namedBy(name: string): Instrument | undefined {
 	return INSTRUMENTS.find((instrument) => instrument.id === name || instrument.aliases.includes(name));
 }
 
-function readDifficulty(value: string): string {
+/** A difficulty as the `difficulty` property writes it: `beginner`, `intermediate`, `advanced`. */
+export function readDifficulty(value: string): string {
 	const word = value.toLowerCase();
 	if (/novice|beginner|iniciante/.test(word)) return 'beginner';
 	if (/intermediate|intermedi/.test(word)) return 'intermediate';
@@ -383,14 +413,17 @@ const SECTION_WORDS = [
 function sectionLabel(line: string): string | null {
 	const match = /^\s*([^\s:][^:]{0,30}?)\s*:\s*$/.exec(line);
 	const name = match?.[1];
-	if (!name) return null;
-	const lower = name.toLowerCase();
-	const known = SECTION_WORDS.some((word) => {
+	return name && isSectionName(name) ? name : null;
+}
+
+/** Whether a text reads as a section name: a section word and at most two more words (`Verse 2`). */
+export function isSectionName(name: string): boolean {
+	const lower = name.trim().toLowerCase();
+	return SECTION_WORDS.some((word) => {
 		if (lower === word) return true;
 		if (!lower.startsWith(`${word} `)) return false;
 		return lower.slice(word.length).trim().split(/\s+/).length <= 2;
 	});
-	return known ? name : null;
 }
 
 /** `Intro:` alone on a line becomes the section `[Intro]`. */
@@ -406,7 +439,7 @@ function labelsToHeaders(lines: readonly string[]): string[] {
 const DIRECTIVE_LIKE = /^\s*%[a-z]/;
 
 /** A lyric line starting with `%` would read as a directive: `%t` forces it to stay text. */
-function escapeDirectives(lines: readonly string[]): string[] {
+export function escapeDirectives(lines: readonly string[]): string[] {
 	return lines.map((line) => (DIRECTIVE_LIKE.test(line) ? `${line} %t` : line));
 }
 
@@ -424,7 +457,7 @@ function wrapTabs(lines: readonly string[]): string[] {
 }
 
 /** No blank lines at the start or end, and at most one in a row. */
-function collapseBlanks(lines: readonly string[]): string[] {
+export function collapseBlanks(lines: readonly string[]): string[] {
 	const result: string[] = [];
 	for (const line of lines) {
 		const blank = BLANK.test(line);

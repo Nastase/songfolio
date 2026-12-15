@@ -5,25 +5,38 @@ import { readProperty } from '../frontmatter';
 import { createSongNote } from '../note';
 import { blockAt, findSongBlocks } from '../songBlocks';
 import { convertAsciiAt } from './asciiToTex';
-import { ImportModal } from './importModal';
+import { ImportModal, type ImportEntry } from './importModal';
 
-/** "Import song from clipboard" (R11): a pasted song becomes a new song note. */
+/** "Import song from clipboard" (R11, R24): a pasted song, or ChordPro songs, become new song notes. */
 export function registerImportCommand(plugin: SongfolioPlugin): void {
-	const { app } = plugin;
 	plugin.addCommand({
 		id: 'import-song-from-clipboard',
 		name: 'Import song from clipboard',
 		callback: () => {
-			new ImportModal(app, plugin.settings.defaultInstrument, (song, title, artist) => {
-				const { key, capo, tuning, tempo, difficulty, body } = song;
-				const values = { title, artist, instrument: song.instrument.id, key, capo, tuning, tempo, difficulty };
-				createSongNote(app, plugin.settings, values, body).catch((error: unknown) => {
-					console.error('Songfolio: could not import the song', error);
-					new Notice(`Could not import the song: ${error instanceof Error ? error.message : String(error)}`);
-				});
+			new ImportModal(plugin.app, plugin.settings.defaultInstrument, (entries) => {
+				void importEntries(plugin, entries);
 			}).open();
 		},
 	});
+}
+
+/** Creates one song note per entry, in order, then says how many when there were several. */
+export async function importEntries(plugin: SongfolioPlugin, entries: readonly ImportEntry[]): Promise<void> {
+	let imported = 0;
+	for (const { song, title, artist } of entries) {
+		const { key, capo, tuning, tempo, difficulty, time, duration, tags, body } = song;
+		const values = { title, artist, instrument: song.instrument.id, key, capo, tuning, tempo, difficulty, time, duration, tags };
+		try {
+			await createSongNote(plugin.app, plugin.settings, values, body, song.extra);
+			imported++;
+		} catch (error: unknown) {
+			console.error('Songfolio: could not import the song', error);
+			new Notice(`Could not import ${title}: ${error instanceof Error ? error.message : String(error)}`);
+		}
+	}
+	if (entries.length > 1) {
+		new Notice(imported === entries.length ? `Imported ${imported} songs.` : `Imported ${imported} of ${entries.length} songs.`);
+	}
 }
 
 /**
