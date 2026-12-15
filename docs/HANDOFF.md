@@ -1434,21 +1434,24 @@ makes one note per song; pasting and file import both work on the Android tablet
 chordpro.org) reads each file without a warning and makes a PDF; one other app opens one
 export; importing an export gives back the same song model, except the rhythm of `%tab` blocks.
 
-- [ ] **Decide:** where an export goes (recommended: "Copy song as ChordPro", to the clipboard,
+- [x] **Decide:** where an export goes (recommended: "Copy song as ChordPro", to the clipboard,
       on every platform; and "Export song as ChordPro file", writing `Artist - Title.cho` next to
       the note through the vault API, no Electron save dialog, so it works on Android)
-- [ ] **Decide:** which directives (recommended: the widely read ChordPro 6 subset, `title`,
+      (2026-12-15: as recommended; an export already there is replaced, and the notice says so)
+- [x] **Decide:** which directives (recommended: the widely read ChordPro 6 subset, `title`,
       `artist`, `key`, `capo`, `tempo`, `time`, `duration`, the verse, chorus, bridge and tab
       environments, `comment` and `define`; `{meta: …}` for `instrument`, `tuning` and
-      `difficulty`; `x_songfolio_pattern` and `x_songfolio_strum` for strumming)
-- [ ] **Decide:** sections (recommended: names that read as verse, chorus or bridge, in English
+      `difficulty`; `x_songfolio_pattern` and `x_songfolio_strum` for strumming) (2026-12-15: as
+      recommended; the reader reads the two `x_songfolio_` directives back, for the round trip)
+- [x] **Decide:** sections (recommended: names that read as verse, chorus or bridge, in English
       or Portuguese, become environments with the name as label; others become
-      `{comment: Name}`, with the section's note)
-- [ ] **Decide:** `%tab` (ASCII tab only, rhythm lost, or also an alphaTex copy for a lossless
+      `{comment: Name}`, with the section's note) (2026-12-15: as recommended)
+- [x] **Decide:** `%tab` (ASCII tab only, rhythm lost, or also an alphaTex copy for a lossless
       round trip; settle by checking what the reference program and one app do with an unknown
-      environment or `x_` directives)
-- [ ] **Decide:** a note with several songs (recommended: one file, songs separated by
-      `{new_song}`)
+      environment or `x_` directives) (2026-12-15: ASCII tab only, as R26 allows; a re-import
+      gives a `%ascii` block)
+- [x] **Decide:** a note with several songs (recommended: one file, songs separated by
+      `{new_song}`) (2026-12-15: as recommended)
 - [ ] `writeChordPro(song, meta, instrument)`: inline chords at their columns, spaces added
       where a chord stands past the end of the lyric; chord-only lines as `[C] [G]`; other words
       as annotations (R25)
@@ -1460,7 +1463,8 @@ export; importing an export gives back the same song model, except the rhythm of
 - [ ] Round-trip test: every fixture and dev-vault song, export then import, the same model but
       `%tab` rhythm (R26)
 - [ ] ➕ Check with the `chordpro` program (Homebrew or CPAN) and one app; record what each
-      ignores
+      ignores (2026-12-15: the reference program is skipped, as it is in neither Homebrew nor
+      the machine's tools; one app only)
 - [ ] Exit check
 
 ### Phase 16: docs and release 1.3.0
