@@ -1467,8 +1467,12 @@ export; importing an export gives back the same song model, except the rhythm of
       after the fret; beats that give no notes are kept as written)
 - [x] `{define}` from `%shape`, `base-fret` chosen so the diagram spans the fretted notes
       (base fret 1 while every fret fits in the first four, else the lowest fretted note)
-- [ ] Commands `copy-song-as-chordpro` and `export-song-as-chordpro` (`checkCallback`, the song
+- [x] Commands `copy-song-as-chordpro` and `export-song-as-chordpro` (`checkCallback`, the song
       under the cursor or, in reading view, the first song of the note, as transpose finds them)
+      (2026-12-15: the song under the cursor, else every song of the note, as `editSongs` finds
+      them, one file with `{new_song}` between them; each song takes the note's properties. The
+      file is replaced through `vault.modify`; Obsidian lists `.cho` files only with "Detect all
+      file extensions" on, so the notice gives the path)
 - [x] Round-trip test: every fixture and dev-vault song, export then import, the same model but
       `%tab` rhythm (R26) (`test/chordpro-export.test.ts`: chords at their columns, lyrics, tabs,
       sections and notes, strumming, patterns, shapes and properties; runs of blank lines are
