@@ -1,4 +1,5 @@
 import { Plugin } from 'obsidian';
+import { registerChordProImportCommand } from './commands/chordpro';
 import { registerConvertTabCommand, registerImportCommand } from './commands/import';
 import { registerScrollCommand } from './commands/scroll';
 import { registerTemplateCommands } from './commands/template';
@@ -37,6 +38,7 @@ export default class SongfolioPlugin extends Plugin {
 
 		registerTemplateCommands(this);
 		registerImportCommand(this);
+		registerChordProImportCommand(this);
 		registerConvertTabCommand(this);
 		registerTransposeCommands(this);
 		registerScrollCommand(this);

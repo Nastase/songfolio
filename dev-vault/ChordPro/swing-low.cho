@@ -1,0 +1,43 @@
+# Self-written ChordPro file of a traditional spiritual (public domain).
+{title: Swing Low, Sweet Chariot}
+{subtitle: Traditional}
+{composer: Wallace Willis}
+{key: D}
+{tempo: 72}
+{time: 4/4}
+{textfont: Times}
+{define: A7 base-fret 1 frets x 0 2 0 2 0 fingers 0 0 2 0 3 0}
+{define: G base-fret 3 frets 1 3 3 2 1 1}
+
+{start_of_chorus}
+Swing [D]low, sweet [G]chari[D]ot,
+Comin' for to carry me [A7]home,
+Swing [D]low, sweet [G]chari[D]ot,
+Comin' for to [A7]carry me [D]home.
+{end_of_chorus}
+
+{start_of_verse: Verse 1}
+I [D]looked over Jordan, and [G]what did I [D]see,
+Comin' for to carry me [A7]home?
+A [D]band of angels [G]comin' after [D]me,
+Comin' for to [A7]carry me [D]home.
+{end_of_verse}
+
+{chorus}
+
+{comment: Verse 2}
+If [D]you get there be[G]fore I [D]do,
+Comin' for to carry me [A7]home,
+{comment_italic: softly}
+Tell [D]all my friends I'm [G]comin' too,
+Comin' for to [A7]carry me [D]home.
+
+{start_of_tab: Solo}
+e|-----2---3---2---|
+B|---3---3---3---3-|
+G|-2-------------2-|
+{end_of_tab}
+
+{new_page}
+{image: chariot.png}
+[*Rit.][D] [G] [A7] [D]
