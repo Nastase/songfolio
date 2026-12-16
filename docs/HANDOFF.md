@@ -1495,12 +1495,12 @@ export; importing an export gives back the same song model, except the rhythm of
 - [x] `manifest.json` and `package.json`: description and the `chordpro` keyword (2026-12-16:
       "… from one code block. Imports and exports ChordPro."; the overview line in `CLAUDE.md`.
       `minAppVersion` stays 1.10.0: `no-unsupported-api` passes)
-- [ ] Release notes; tag `1.3.0` as in Phase 8; post in the forum thread (2026-12-16: `main`
+- [x] Release notes; tag `1.3.0` as in Phase 8; post in the forum thread (2026-12-16: `main`
       takes squash-merged PRs only, so the bump went through #5 and the tag is on its merge
       commit; the release workflow made the draft, and the notes were added. Checked: `main.js`,
       `manifest.json`, `styles.css`; `main.js` and `styles.css` attested, `main.js` byte for byte
       the local build, 1,875,893 bytes; version 1.3.0, minAppVersion 1.10.0, the three licence
-      notices in `main.js`. Published the same day. To do: post in the forum thread)
+      notices in `main.js`. Published the same day, and announced in the forum thread)
 
 ---
 
