@@ -21,8 +21,9 @@ Applies to every phase; not repeated below.
    - plugin: `npm run typecheck && npm test && npm run lint`, and `main.js` is unchanged (see
      **Bundle check**);
    - site: `npm run build --prefix site` passes, and the page matches its mockups at 390px
-     (phone), 834px (tablet) and 1440px (desktop), in light and dark, with nothing scrolling
-     sideways at 320px (see **Responsive rules**).
+     (phone), 834px (tablet) and 1440px (desktop), in light and dark, in English and Portuguese,
+     with nothing scrolling sideways at 320px (see **Responsive rules**). New interface strings
+     are in `src/i18n/ui.ts` in both languages, never written into a page.
 4. Conventional Commits with the `site` scope (`feat(site): add release notes page`), one logical
    change per commit. Workflow changes use `ci(site): …`.
 5. Tick the boxes here in the same commit as the work.
@@ -31,17 +32,20 @@ Applies to every phase; not repeated below.
 
 ## Roadmap
 
-| Phase | What                                    | Exit in short                                  |
-| ----- | --------------------------------------- | ---------------------------------------------- |
-| S0    | Plan and design                         | Structure, workflow, design system and mockups |
-| S1    | Scaffold `site/` and guardrails         | Empty site builds; `main.js` unchanged         |
-| S2    | Plugin code on the site (shim, demos)   | One real song renders on a site page           |
-| S3    | Layout, Home and Features               | Both pages match the mockups                   |
-| S4    | Docs                                    | Every docs page in the sidebar written         |
-| S5    | Playground                              | Edit, transpose, errors, all in the browser    |
-| S6    | Release notes                           | Built from GitHub releases                     |
-| S7    | Install page, polish, accessibility     | Lighthouse and keyboard checks pass            |
-| S8    | Deploy with GitHub Pages                | Live at nastase.github.io/songfolio            |
+| Phase | What                                      | Exit in short                                             |
+| ----- | ----------------------------------------- | --------------------------------------------------------- |
+| S0    | Plan and design                           | Structure, workflow, design system and mockups            |
+| S1    | Scaffold `site/`, i18n, theme, guardrails | Empty site builds in EN and PT; `main.js` unchanged       |
+| S2    | Plugin code on the site (shim, demos)     | One real song renders on a site page                      |
+| S3    | Layout, Home and Features                 | Both pages match the mockups, in EN and PT                |
+| S4    | Docs                                      | Every docs page in the sidebar written, EN and PT         |
+| S5    | Playground                                | Edit, transpose, errors, all in the browser               |
+| S6    | Release notes                             | Built from GitHub releases                                |
+| S7    | Install page, polish, accessibility       | Lighthouse and keyboard checks pass                       |
+| S8    | Deploy with GitHub Pages                  | Live at nastase.github.io/songfolio (custom domain later) |
+
+Every phase from S1 on is done only when its pages work in both languages: English (default) and
+European Portuguese. See **Languages (i18n)** below.
 
 ---
 
@@ -87,6 +91,23 @@ Canvas pages and boards:
   Obsidian-like violet look. Directions A (Azulejo), B (Songbook) and C (Stage) were compared;
   A with B's serif headings won.
 - **No analytics, no cookies, no third-party scripts**, in line with the plugin's privacy promise.
+  The site's own small inline scripts (theme, language) are fine; what they remember goes in
+  `localStorage`, never a cookie.
+- **Two languages from the first release: English (default) and European Portuguese** (decided
+  2026-12-16). English at `/`, Portuguese at `/pt/`, same slugs in both. Browser language
+  redirects once on the first visit; a selector in the nav overrides it. Everything is translated
+  except release notes, which come from GitHub in English. Details in **Languages (i18n)**.
+- **Light and dark: follow the system, with a toggle in the nav** (decided 2026-12-16). The
+  choice is kept in `localStorage`; with nothing saved the site follows `prefers-color-scheme`.
+- **Custom domain later** (decided 2026-12-16). The user wants one but has not registered it
+  yet. Build and deploy for `nastase.github.io/songfolio` until then; keep `site` and `base` in
+  `astro.config.mjs` the only places that know the address, and build every internal link from
+  `import.meta.env.BASE_URL` (through the i18n helpers), so moving to `/` on a new domain is a
+  config change. See the S8 task.
+- **Plugin text stays English on Portuguese pages** (decided 2026-12-16). The renderers' own
+  strings (block errors, tooltips, the chord chooser) come from the plugin, which has no i18n, so
+  the demos show exactly what Obsidian shows. Translating the plugin would be a separate
+  decision with its own phase in `docs/HANDOFF.md`.
 
 ### Pages
 
@@ -99,7 +120,12 @@ Canvas pages and boards:
 | `/releases`, `/releases/<tag>` | Release notes, newest first, one page per tag | `ui/Releases` |
 | `/install` | Install: from community plugins or a release's files; Obsidian 1.10+, PDF desktop only | none yet |
 
-Nav order: Features, Docs, Playground, Release notes, then a GitHub icon link and "Install".
+Every route above also exists under `/pt/` (`/pt/`, `/pt/features`, `/pt/docs/…`,
+`/pt/playground`, `/pt/releases/…`, `/pt/install`). The 404 is one page in both languages (see
+S7).
+
+Nav order: Features, Docs, Playground, Release notes, then the language selector, the theme
+toggle, a GitHub icon link and "Install".
 
 Docs sidebar (from the mockup):
 
@@ -125,9 +151,17 @@ songfolio/
 │  └─ src/
 │     ├─ pages/              index, features, docs/[...slug], playground,
 │     │                      releases/index, releases/[tag], install, 404
-│     ├─ content/docs/       syntax docs (Markdown)
+│     │  └─ pt/              the same routes in Portuguese (thin wrappers, see i18n)
+│     ├─ views/              one component per page, taking `locale`; pages/ and
+│     │                      pages/pt/ render these
+│     ├─ i18n/               config.ts (locales), ui.ts (strings, typed), utils.ts
+│     │                      (t(), localised paths, dates)
+│     ├─ content/docs/en/    syntax docs in English (Markdown)
+│     ├─ content/docs/pt/    the same pages in Portuguese, same file names
 │     ├─ data/releases.json  fetched in CI, gitignored
-│     ├─ components/         Nav, Footer, SongDemo.ts, Playground.ts, ReleaseNote.astro
+│     ├─ components/         Nav, LanguageSelect, ThemeToggle, Footer, SongDemo.ts,
+│     │                      Playground.ts, ReleaseNote.astro
+│     ├─ scripts/            head.ts (theme and language before paint, inlined)
 │     ├─ shim/obsidian.ts    stand-ins for the Obsidian APIs the renderers use
 │     ├─ layouts/Base.astro
 │     └─ styles/             tokens.css, bundle.css (from the design system), plugin.css
@@ -150,6 +184,87 @@ Obsidian APIs the renderers import today (what the shim must cover), from `src/r
 `setIcon`, `setTooltip`, `Notice`, `Modal`, `MarkdownRenderChild`, plus the types `App` and
 `MarkdownPostProcessorContext`. Re-check with `grep -rn "from 'obsidian'" src/render` before
 writing the shim.
+
+### Languages (i18n)
+
+Decided 2026-12-16. English is the default language; European Portuguese is the second.
+
+| | English | Portuguese |
+| - | ------- | ---------- |
+| Locale code (Astro, content folders) | `en` | `pt` |
+| `<html lang>`, `hreflang`, `og:locale` | `en`, `en`, `en_GB` | `pt-PT`, `pt-PT`, `pt_PT` |
+| URL prefix | none (`/songfolio/docs/sections`) | `/pt/` (`/songfolio/pt/docs/sections`) |
+| In the selector (shown, then read out) | `EN`, "English" | `PT`, "Português" |
+| Dates | 9 December 2026 | 9 de dezembro de 2026 |
+
+**Routing.** Astro's built-in i18n routing, `defaultLocale: 'en'`, `locales: ['en', 'pt']`,
+`prefixDefaultLocale: false`. Slugs stay in English in both languages, so switching language
+only adds or removes `/pt`. Each page body lives once in `src/views/` and takes a `locale` prop;
+`pages/x.astro` and `pages/pt/x.astro` are two-line wrappers. Dynamic routes (docs, releases)
+return both locales from `getStaticPaths`. Every page sets `<html lang>`, a canonical URL and
+`<link rel="alternate" hreflang>` for `en`, `pt-PT` and `x-default` (English).
+
+**Interface strings.** One typed dictionary in `src/i18n/ui.ts`: English is the source, and the
+Portuguese object must have every key (a TypeScript type built from the English keys makes a
+missing string a build error). A `t(locale, key)` helper reads it; `localePath(locale, path)`
+builds every internal link from `import.meta.env.BASE_URL`; `formatDate(locale, date)` uses
+`Intl.DateTimeFormat` with `en-GB` and `pt-PT`.
+
+**First visit and the selector.**
+
+- An inline script in `<head>`, on English pages only: if `localStorage['songfolio-lang']` is
+  not set and the first entry of `navigator.languages` starts with `pt` (`pt-PT`, `pt-BR`, `pt`),
+  replace the location with the `/pt/` version of the same page, keeping the hash. It runs once:
+  anything already saved wins, and nothing redirects from `/pt/` to English.
+- The selector (`sf-lang` in the design system's Site nav) is a pair of real links, one per
+  language, each pointing to the same page in that language, with `lang`, `hreflang` and
+  `aria-current="true"` on the current one. Each shows its code (`EN`, `PT`) followed by the
+  language's own name for screen readers only, so it is read as "EN English". On phones only the
+  other language shows. It works without JavaScript; with it, a click also saves
+  `songfolio-lang`, so the choice sticks.
+- Shared links and search engines are never redirected: a `/pt/…` link always opens in
+  Portuguese, and crawlers find both versions through the `hreflang` links and the sitemap.
+
+**What is translated.** Interface (nav, footer, buttons, labels, `aria-label`s, page titles and
+descriptions, 404), Home, Features, Install, the Playground's interface, and every docs page.
+Not translated:
+
+- **Release notes:** bodies come from GitHub in English. `/pt/releases` shows them as they are,
+  under a short Portuguese note, with Portuguese headings, dates and buttons around them.
+- **Plugin text** inside demos (block errors, tooltips, chord chooser): English, as in Obsidian.
+- **Songs:** the public-domain example songs keep their original lyrics.
+- **Song syntax:** directives, property names and chord names (`%tab`, `instrument:`, `Am7`) are
+  code and stay as they are; the Portuguese docs explain them in Portuguese.
+
+**Docs in two languages.** `content/docs/en/` and `content/docs/pt/` hold the same file names.
+A build check fails when a page exists in one language and not the other, or when their `group`
+and `order` differ, so the sidebars always match. Each Portuguese page records
+`translatedFrom` (the English page's last commit when it was translated), so a stale translation
+can be found with `git log`.
+
+**Writing Portuguese.** European Portuguese, current spelling (Acordo Ortográfico de 1990, as
+used in Portugal), sentence case, no emoji or exclamation marks, as in English. Address the
+reader without `tu` or `você` where possible (imperative or impersonal: "Instale o plugin",
+"Escreva os acordes sobre a letra"); **Decide** in S1 if that reads badly in practice. A glossary
+in `src/i18n/GLOSSARY.md` fixes the music and Obsidian terms (acorde, letra, secção, padrão de
+rasgueado, tablatura, cavaquinho, cofre/vault, plugin da comunidade, …) so every page uses the
+same word; Obsidian's own Portuguese interface is the reference for its terms. A native
+European Portuguese speaker reviews each page before its phase is closed.
+
+### Theme toggle
+
+- `data-theme="light"` or `"dark"` on `<html>`, set before first paint by the same inline head
+  script: the saved `localStorage['songfolio-theme']` if there is one, else
+  `prefers-color-scheme`. No flash of the wrong theme.
+- The toggle (`sf-theme` in the design system's Site nav) is a `<button>` in the nav with a
+  moon icon, a fixed, translated `aria-label` and `title` ("Dark theme" / "Tema escuro") and
+  `aria-pressed="true"` while the dark theme is on (glaze ground, filled moon). The label never
+  changes; only the pressed state does. A click switches and saves the choice. With nothing saved, a change of the system theme is
+  followed live (`matchMedia` listener).
+- Without JavaScript the site follows `prefers-color-scheme` through CSS and the toggle stays
+  hidden: it ships with the `hidden` attribute and the head script removes it.
+- The design system keys dark on `data-theme="dark"`; check that `tokens.css` also covers
+  `prefers-color-scheme: dark` for the no-script case, or add that rule in the site's styles.
 
 ### Guardrails: keeping `main.js` the same
 
@@ -205,8 +320,20 @@ From the design system's "Responsive" section; the mockups follow them.
 | Tablet | 641–1024px | Sidebars fold away: docs sidebar → `sf-menu` at the top, release versions → a row of `sf-chip`, "On this page" hidden; Home's instrument cards in a 2 × 2 grid |
 | Desktop | 1025px and up | The desktop mockups as drawn |
 
-- **Nav on phones:** brand, GitHub and Install on the first row, the four links spread across a
-  second row. Links are never hidden behind a menu button.
+- **Nav on tablets and phones** (1024px and below): brand, language selector, theme toggle and
+  Install on the first row, the four links on a second row. Links are never hidden behind a menu
+  button. On phones the links spread across the row, GitHub moves to the footer (which has the
+  same link), and the language selector shows only the other language as one 44px square. Below
+  380px the mark stands alone (the word "Songfolio" is still read out) and the links step down to
+  14px; links that still do not fit wrap to a third line instead of scrolling out of sight.
+  Measured in headless Chrome: the first row fits from 320px in both languages; the Portuguese
+  links fit one row from 360px, and wrap "Novidades" to a second line at 320px.
+- **Portuguese nav labels (proposed, for review):** "Funções", "Documentação", "Playground",
+  "Novidades", and "Instalar". "Funcionalidades" and "Notas de versão" were too long for a phone's
+  link row (they overflow by 60 to 100px at 390px). Page titles can be longer than nav labels:
+  the release notes page itself can be titled "Notas de versão".
+- **Portuguese runs longer:** nav links, buttons and card titles are checked in both languages at
+  every width; nothing may rely on English word lengths.
 - **Home on phones:** the code chip moves under the screenshot instead of over it; instrument and
   feature cards become rows (icon or diagram left, text right).
 - **Playground on phones:** the toolbar stacks, and an Edit / Preview switch (`sf-segmented`)
@@ -225,8 +352,14 @@ import { fileURLToPath } from 'node:url';
 const shim = fileURLToPath(new URL('./src/shim/obsidian.ts', import.meta.url));
 
 export default defineConfig({
+	// Custom domain later: set site to it and base to '/', and add public/CNAME.
 	site: 'https://nastase.github.io',
 	base: '/songfolio',
+	i18n: {
+		defaultLocale: 'en',
+		locales: ['en', 'pt'],
+		routing: { prefixDefaultLocale: false },
+	},
 	vite: {
 		resolve: { alias: { obsidian: shim } },
 		server: { fs: { allow: ['..'] } },
@@ -337,23 +470,37 @@ Notes on the workflow:
 - [x] Nav, Footer and the four page mockups restyled from the design system
 - [x] Phone (390px) and tablet (834px) mockups of the four pages; responsive rules, Chip, Menu and
       Segmented added to the design system; checked in headless Chrome at 390, 834 and 1440px
-- [ ] Review the restyled mockups in the canvas, light and dark, desktop, tablet and phone; note
-      changes here
+- [x] Review the restyled mockups in the canvas, light and dark, desktop, tablet and phone; note
+      changes here (2026-12-16: approved as drawn, no changes)
 - [ ] Mockups for `/features` and `/install` (or decide to build them straight from the system)
 - [ ] Retake `docs/images/song.png` and `docs/images/print.png` with Obsidian's accent colour set to
-      cobalt `#1f4fa8`, so chords match the site (the README uses them too)
+      cobalt `#1f4fa8`, so chords match the site (the README uses them too). Postponed
+      (2026-12-16); does not block S1
+- [x] Design system: styles for the nav's language selector and theme toggle, as part of
+      `sf-nav` (`sf-lang`, `sf-theme`, `sf-nav__wordmark`, `sf-visually-hidden`); the nav on two
+      rows at 1024px and below; Site nav guidelines and preview (English light, Portuguese dark);
+      a "Languages" section in the brand guide (2026-12-16). The selector shows `EN` / `PT` at
+      every width rather than full names, so the nav keeps one row on desktop in Portuguese
+- [x] Canvas: `ui/Nav` takes `locale` and `theme` props and every page board passes its theme;
+      `ui/Footer` takes `locale`; new boards `ui/HomePt` (desktop), `ui/HomePtPhone` (390px) and
+      `ui/NavNarrow` (both languages at 320px); the design system copy on the canvas updated, and
+      the tablet Playground board grown by 60px for the taller tablet nav (2026-12-16)
 
-## Phase S1: scaffold `site/` and guardrails
+## Phase S1: scaffold `site/`, i18n, theme and guardrails
 
-**Exit:** `npm run dev --prefix site` serves an empty Home with the nav and footer in both themes,
-`npm run build --prefix site` passes, and the bundle check shows `main.js` and `styles.css`
+**Exit:** `npm run dev --prefix site` serves an empty Home at `/` (English) and `/pt/`
+(Portuguese) with the nav and footer, in both themes; the language selector and theme toggle
+work and remember the choice; a first visit with a Portuguese browser lands on `/pt/`;
+`npm run build --prefix site` passes; and the bundle check shows `main.js` and `styles.css`
 unchanged.
 
-- [ ] **Decide:** custom domain or `nastase.github.io/songfolio` (the plan assumes the latter;
-      a custom domain changes `site`/`base` in the Astro config)
+- [x] **Decide:** custom domain or `nastase.github.io/songfolio`. 2026-12-16: a custom domain
+      later, not registered yet; build for `nastase.github.io/songfolio` until then (see
+      **Decisions so far** and S8)
 - [ ] `site/package.json` with Astro, its own lockfile; scripts `dev`, `build`, `preview`,
       `releases` (the same `gh api` call as the workflow, for local release notes)
-- [ ] `site/astro.config.mjs` as planned above; `site/tsconfig.json` extending Astro's strict config
+- [ ] `site/astro.config.mjs` as planned above, with the `i18n` block; `site/tsconfig.json`
+      extending Astro's strict config
 - [ ] `.gitignore`: `site/node_modules`, `site/dist`, `site/.astro`, `site/src/data/releases.json`
 - [ ] Root ESLint config ignores `site/`; a `no-restricted-imports` pattern on `src/**` forbids
       imports from `site/`
@@ -365,10 +512,29 @@ unchanged.
       and DM Mono (`woff2` in `site/public/fonts`, `font-display: swap`), and add their OFL notices
 - [ ] `<meta name="viewport" content="width=device-width, initial-scale=1">` in the layout, and
       no fixed widths in page CSS (the media queries come from `bundle.css`)
-- [ ] `layouts/Base.astro`: `lang="en"`, title and description props, `class="sf-page"`, theme
-      from `prefers-color-scheme` (no toggle unless decided otherwise), skip link to `main`
-- [ ] `Nav` and `Footer` components from the mockups, with `aria-current` on the current section;
-      the nav's two-row phone layout
+- [ ] `src/i18n/`: `config.ts` (locales, codes from the table in **Languages (i18n)**), `ui.ts`
+      (English strings and a Portuguese object typed to have every key), `utils.ts` (`t`,
+      `localePath`, `alternatePath`, `formatDate`); unit-tested if the site gets tests, else
+      checked by the build
+- [ ] `src/i18n/GLOSSARY.md` with the first terms (nav, footer, Home); grows with each phase
+- [ ] `src/views/` and the thin wrappers in `pages/` and `pages/pt/` for Home and 404, the
+      pattern every later page follows
+- [ ] `layouts/Base.astro`: `lang` from the locale (`en` / `pt-PT`), translated title and
+      description props, canonical and `hreflang` alternates (`en`, `pt-PT`, `x-default`),
+      `og:locale`, `class="sf-page"`, skip link to `main` (translated), and the inline head script
+      (`src/scripts/head.ts`): theme before paint, first-visit language redirect on English pages
+- [ ] Dark theme without JavaScript: `prefers-color-scheme: dark` gives the dark tokens when no
+      `data-theme` is set (check `tokens.css`; add the rule in the site's styles if missing)
+- [ ] `ThemeToggle` component as in **Theme toggle**: saves `songfolio-theme`, follows the system
+      while nothing is saved, hidden without JavaScript
+- [ ] `LanguageSelect` component as in **Languages (i18n)**: links to the same page in the other
+      language, `aria-current` on the current one, saves `songfolio-lang` on click
+- [ ] `Nav` and `Footer` components from the mockups, in both languages, with `aria-current` on
+      the current section; the nav's two-row phone layout with the selector and toggle on the
+      first row
+- [ ] Check by hand: a fresh profile with Portuguese first in the browser's languages opens `/`
+      and lands on `/pt/`; choosing English then sticks across reloads; a `/pt/` link opened
+      with an English browser stays in Portuguese; the theme survives reloads with no flash
 - [ ] Favicon from the mark (`songfolio-mark.svg` in the design system's Logos)
 - [ ] Bundle check
 
@@ -391,12 +557,15 @@ renderers: header with chord diagrams, strumming pattern, chords over lyrics, AS
 - [ ] alphaTab loads only on pages with a `%tab` example, as in the plugin
 - [ ] Chord diagram chooser (click a diagram) either works with the shim or is turned off on the
       site; note which
+- [ ] The demo page works under `/pt/` too: the site's own text around the demo is translated,
+      the plugin's text inside it stays English (see **Decisions so far**); the shim's `Notice`
+      and `Modal` add no English of their own beyond what the renderers pass them
 - [ ] Bundle check
 
 ## Phase S3: Home and Features
 
-**Exit:** `/` matches `ui/Home`, `ui/HomeTablet` and `ui/HomePhone`, and `/features` shows each
-feature with a live example, in light and dark, from 320px to 1440px.
+**Exit:** `/` and `/pt/` match `ui/Home`, `ui/HomeTablet` and `ui/HomePhone`, and `/features` and
+`/pt/features` show each feature with a live example, in light and dark, from 320px to 1440px.
 
 - [ ] Home hero: badge with the latest version (from `releases.json` or `manifest.json`), title,
       lead, Install and Playground buttons, screenshot framed with the "What you type" code chip
@@ -408,15 +577,21 @@ feature with a live example, in light and dark, from 320px to 1440px.
 - [ ] `/features`: chords over lyrics, chord diagrams, strumming, `%tab`, ASCII tab, transpose,
       autoscroll, PDF, song library and importer, ChordPro; each with a live `SongDemo` where it
       can render on the web, and a screenshot otherwise (autoscroll, PDF, commands)
-- [ ] Install button target: `obsidian://show-plugin?id=songfolio`, with `/install` as the fallback
-- [ ] Social image (1200×630) and Open Graph and Twitter meta
+- [ ] Install button target: `obsidian://show-plugin?id=songfolio`, with `/install` (or
+      `/pt/install`) as the fallback
+- [ ] Social image (1200×630) per language, and Open Graph and Twitter meta with `og:locale` and
+      `og:locale:alternate`
+- [ ] Portuguese copy for Home and Features reviewed by a native speaker; glossary updated
 
 ## Phase S4: docs
 
-**Exit:** every page in the docs sidebar exists, nothing in the README is missing from the docs, and
-each docs example renders live.
+**Exit:** every page in the docs sidebar exists in English and Portuguese, nothing in the README is
+missing from the docs, and each docs example renders live.
 
-- [ ] Content collection `docs` with front matter `title`, `group`, `order`, `description`
+- [ ] Content collection `docs` over `content/docs/{en,pt}/` with front matter `title`, `group`,
+      `order`, `description`, and `translatedFrom` on Portuguese pages; group names translated
+      through `ui.ts`
+- [ ] Build check: every docs page exists in both languages with the same `group` and `order`
 - [ ] `docs/[...slug].astro` from `ui/Docs`: sidebar with groups, breadcrumb, "On this page" from
       the headings, previous/next, "Edit this page on GitHub"
 - [ ] Tablet and phone: the sidebar as a "Docs menu" (`sf-menu`) at the top naming the current
@@ -429,7 +604,10 @@ each docs example renders live.
 - [ ] Reference: Song properties, Instruments, Settings
 - [ ] Library and playing: Song library, Importing a song, ChordPro, Transposing, Playing a song,
       Printing a song
-- [ ] **Decide:** search (Pagefind at build time, no network) or none at first
+- [ ] The Portuguese version of every page above, reviewed by a native speaker; glossary updated
+- [ ] "Edit this page on GitHub" points to the file in the page's own language
+- [ ] **Decide:** search (Pagefind at build time, no network, one index per language) or none at
+      first
 - [ ] **Decide:** README stays the full reference too, or shrinks to a summary that links to the
       docs (the store page shows the README)
 
@@ -446,15 +624,18 @@ and instrument, transpose, see slot-count errors, copy the block; nothing leaves
       logic, without its Obsidian wiring)
 - [ ] Block errors shown as the plugin lists them, in an `sf-callout` with `role="status"`
 - [ ] "Copy block" copies the full `songsheet` block with front matter
-- [ ] **Decide:** keep the text in the URL hash so a playground can be shared, or not
+- [ ] **Decide:** keep the text in the URL hash so a playground can be shared, or not (if so, the
+      language selector and the first-visit redirect keep the hash)
 - [ ] Phone: the Edit / Preview switch; the toolbar stacks; long song lines scroll inside the
       preview
+- [ ] `/pt/playground`: toolbar, labels and messages in Portuguese; example songs and the plugin's
+      block errors in English
 - [ ] No network requests from the page (check the browser's network panel)
 
 ## Phase S6: release notes
 
-**Exit:** `/releases` and `/releases/<tag>` list every published release, newest first, from GitHub,
-and rebuild when a release is published.
+**Exit:** `/releases` and `/releases/<tag>`, and their `/pt/` versions, list every published
+release, newest first, from GitHub, and rebuild when a release is published.
 
 - [ ] `releases` script in `site/package.json` (same `gh api` call as the workflow)
 - [ ] Content collection or loader over `releases.json`: tag, date, Markdown body
@@ -464,17 +645,27 @@ and rebuild when a release is published.
 - [ ] `/releases/<tag>`: one release per page
 - [ ] Release bodies render as Markdown in the site's style (`###` headings → `sf-eyebrow`, code)
 - [ ] An empty or missing `releases.json` still builds (a short "No releases yet" state)
+- [ ] `/pt/releases`: Portuguese headings, buttons and dates ("9 de dezembro de 2026"), English
+      bodies with `lang="en"` on their container, under a short note saying the notes are
+      published in English
 - [ ] Feed link (GitHub's `releases.atom`, or a site RSS feed if decided)
 
 ## Phase S7: install page, polish and checks
 
-**Exit:** Lighthouse 95+ for accessibility, best practices and SEO on every page type; the keyboard
-reaches everything with a visible focus ring; no horizontal scroll at 375px.
+**Exit:** Lighthouse 95+ for accessibility, best practices and SEO on every page type in both
+languages; the keyboard reaches everything with a visible focus ring; no horizontal scroll at
+320px.
 
-- [ ] `/install`: from Community plugins, from a release's files (`main.js`, `manifest.json`,
-      `styles.css` into `.obsidian/plugins/songfolio/`); needs Obsidian 1.10+; PDF export desktop only
-- [ ] `404.astro` in the site's style
-- [ ] `sitemap` integration and `robots.txt`
+- [ ] `/install` and `/pt/install`: from Community plugins, from a release's files (`main.js`,
+      `manifest.json`, `styles.css` into `.obsidian/plugins/songfolio/`); needs Obsidian 1.10+;
+      PDF export desktop only
+- [ ] 404 in the site's style, in both languages: one static `404.html` (GitHub Pages serves only
+      one) that shows the Portuguese text when the path starts with `/pt/` or `songfolio-lang`
+      is `pt`
+- [ ] `sitemap` integration with its `i18n` option (both languages, `hreflang` alternates) and
+      `robots.txt`
+- [ ] SEO check: every page has `lang`, canonical and `hreflang` links pointing at pages that
+      exist; no page is reachable only through the redirect
 - [ ] Images: Astro `<Image>` with widths and `alt` text from the mockups
 - [ ] Accessibility: landmarks, one `h1` per page, `aria-current`, labels, 44px targets, contrast
       in both themes
@@ -485,6 +676,11 @@ reaches everything with a visible focus ring; no horizontal scroll at 375px.
       on iOS (16px or more)
 - [ ] Copy pass: sentence case, British spelling, the "not affiliated with Obsidian" line in the
       footer
+- [ ] Portuguese copy pass: European Portuguese throughout (no Brazilian forms such as "você
+      pode", "arquivo", "tela"), glossary terms used consistently, the footer's "not affiliated"
+      line translated
+- [ ] Theme toggle and language selector: keyboard, focus ring, `aria-pressed` and
+      `aria-current` announced by a screen reader (VoiceOver), and both work on the Android tablet
 
 ## Phase S8: deploy
 
@@ -493,21 +689,33 @@ touch its sources and when a release is published, and the README links to it.
 
 - [ ] `.github/workflows/site.yml` as planned above (check action versions)
 - [ ] Repo Settings › Pages › Source: GitHub Actions (not enabled yet as of 2026-12-16)
-- [ ] First deploy from `main` with `workflow_dispatch`; check every page and asset under `/songfolio/`
-- [ ] Publish a release (the next one, see below) and check the notes page rebuilds by itself
+- [ ] First deploy from `main` with `workflow_dispatch`; check every page and asset under
+      `/songfolio/` and `/songfolio/pt/`
+- [ ] Publish a release (the next one after 1.3.0) and check the notes page rebuilds by itself,
+      in both languages
 - [ ] README: link to the site at the top; `manifest.json` keeps `authorUrl` as it is unless decided
 - [ ] `THIRD_PARTY_NOTICES.md`: note the site's fonts if they are committed to the repo
 - [ ] Bundle check one last time, and confirm `release.yml` never builds the site
+- [ ] Custom domain, once registered (not yet as of 2026-12-16): DNS records for GitHub Pages,
+      `site/public/CNAME`, Settings › Pages › Custom domain and "Enforce HTTPS"; in
+      `astro.config.mjs` set `site` to the domain and `base` to `/`; check no link still contains
+      `/songfolio/`; GitHub redirects the old `nastase.github.io/songfolio` address by itself
 
 ---
 
 ## Open notes
 
-- **ChordPro is merged but not released.** Import and export are on `main` (#1, #2) and in the
-  README, but `1.3.0` is not tagged yet (`docs/HANDOFF.md` Phase 16). The site's release notes
-  and "New in" card will show 1.2.0 until it is, and the Features page should not promise
-  ChordPro before it ships, or should say "coming in 1.3.0".
+- **ChordPro shipped in 1.3.0** (released 2026-12-16), so the Features page and the "New in"
+  card can show it as available.
 - **Screenshots** on the site and in the README were taken with Obsidian's violet accent; see S0.
+  They show Obsidian's interface in English, and the Portuguese pages reuse them as they are
+  (with Portuguese `alt` text) unless a later decision adds Portuguese screenshots.
+- **The "New in" card on the Portuguese Home** takes its title and bullets from the newest GitHub
+  release, so they stay in English (marked `lang="en"`, as in `ui/HomePt`) under a Portuguese
+  eyebrow and link. If that reads badly, the alternative is a short hand-written summary per
+  language in the site's content, updated with each release.
+- **Plugin i18n is out of scope.** If the plugin is ever translated, the demos on `/pt/` should
+  switch to its Portuguese strings, and this file's "plugin text stays English" decision goes.
 - **Mockups are the reference, not the code.** The canvas HTML uses inline styles for speed; the
   real site should use the design system's classes and tokens, not copy those inline styles.
   Page-level layout classes in the mockups (`home-hero`, `rel-layout`, `docs-layout`, `pg-panes`…)
