@@ -2,6 +2,7 @@
 /** Home, in either language. Phase S1 shows the hero text only; S3 builds the page. */
 import type { Locale } from '../i18n/config';
 import Base from '../layouts/Base.astro';
+import SongDemo from '../components/SongDemo.astro';
 import { t } from '../i18n/utils';
 
 interface Props {
@@ -19,6 +20,13 @@ const { locale } = Astro.props;
 			</p>
 		</div>
 	</section>
+	<section class="sf-section sf-band--glaze">
+		<div class="sf-container home-demo">
+			<h2 class="display-m">{t(locale, 'demo.heading')}</h2>
+			<p class="lead">{t(locale, 'demo.lead')}</p>
+			<SongDemo song="Amazing Grace" label={t(locale, 'demo.label')} />
+		</div>
+	</section>
 </Base>
 
 <style>
@@ -34,5 +42,19 @@ const { locale } = Astro.props;
 	}
 	.home-hero p {
 		color: var(--ink-muted);
+	}
+	.home-demo {
+		display: flex;
+		flex-direction: column;
+		gap: var(--space-4);
+	}
+	.home-demo h2,
+	.home-demo > p {
+		margin: 0;
+		max-width: 760px;
+	}
+	.home-demo > p {
+		color: var(--ink-muted);
+		margin-bottom: var(--space-3);
 	}
 </style>

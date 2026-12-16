@@ -15,7 +15,8 @@
 		"fonts": "node scripts/copy-fonts.mjs"
 	},
 	"dependencies": {
-		"astro": "^7.5.2"
+		"astro": "^7.5.2",
+		"yaml": "^2.9.1"
 	},
 	"devDependencies": {
 		"@astrojs/check": "^0.9.12",

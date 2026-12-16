@@ -1,0 +1,175 @@
+/*
+ * The plugin's look on the site. Songs are drawn by the plugin's own code and styled by its own
+ * stylesheet (the root styles.css, the file users install), which reads Obsidian's theme
+ * variables. Here those variables get values from the design tokens, so a demo looks like a
+ * song in Obsidian with Songfolio's colours, in both site themes.
+ *
+ * Only loaded on pages with a demo (SongDemo.astro imports it).
+ */
+@import '../../../styles.css';
+
+/* Obsidian's variables, from the design tokens. Modals and notices sit outside the demo, at the
+   end of <body>, so they get the same values. */
+.sf-demo,
+.sf-modal,
+.sf-notices {
+	--text-normal: var(--ink);
+	--text-muted: var(--ink-muted);
+	--text-faint: var(--line-strong);
+	--text-accent: var(--cobalt);
+	--text-error: var(--terracotta-strong);
+	--interactive-accent: var(--cobalt);
+	--background-primary: var(--surface);
+	--background-secondary: var(--porcelain);
+	--background-modifier-hover: var(--glaze);
+	--background-modifier-border: var(--line);
+	--background-modifier-border-focus: var(--line-strong);
+	--code-background: var(--glaze);
+	--code-size: 0.875em;
+
+	--font-text: var(--font-sans);
+	--font-interface: var(--font-sans);
+	--font-monospace: var(--font-mono);
+	--font-text-size: 16px;
+	--font-smaller: 0.875em;
+	--font-ui-small: 13px;
+	--font-ui-smaller: 12px;
+	--font-normal: 400;
+	--font-semibold: 600;
+	--font-bold: 700;
+	--line-height-normal: 1.5;
+	--line-height-tight: 1.3;
+	--h2-size: 26px;
+	--h2-weight: 700;
+
+	--size-2-1: 2px;
+	--size-2-2: 4px;
+	--size-4-1: 4px;
+	--size-4-2: 8px;
+	--size-4-3: 12px;
+	--size-4-4: 16px;
+	--size-4-6: 24px;
+	--size-4-8: 32px;
+	--size-4-9: 36px;
+	--cursor: pointer;
+}
+
+/* The song card the demo sits in. */
+.sf-demo {
+	position: relative;
+	padding: var(--space-5);
+	border: 1px solid var(--line);
+	border-radius: var(--radius-l);
+	background: var(--surface);
+	color: var(--ink);
+	font-family: var(--font-sans);
+	font-size: 16px;
+	line-height: 1.5;
+}
+
+/* The song title in the site's display face, as in the mockups. */
+.sf-demo .songfolio-title {
+	font-family: var(--font-display);
+	letter-spacing: -0.005em;
+}
+
+/* What Obsidian's own stylesheet gives the elements the plugin draws. */
+.sf-demo ul {
+	margin: 0;
+}
+
+.sf-demo .clickable-icon {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	width: 36px;
+	height: 36px;
+	padding: 0;
+	border: 0;
+	border-radius: var(--radius-s);
+	background: transparent;
+	color: var(--ink-muted);
+	cursor: pointer;
+}
+
+.sf-demo .clickable-icon:hover,
+.sf-demo .clickable-icon.is-active {
+	background: var(--glaze);
+	color: var(--cobalt-strong);
+}
+
+.sf-demo .clickable-icon:focus-visible,
+.sf-modal button:focus-visible {
+	outline: 2px solid var(--focus);
+	outline-offset: 2px;
+}
+
+.sf-demo .svg-icon {
+	width: 18px;
+	height: 18px;
+}
+
+.sf-demo button {
+	font: inherit;
+}
+
+/* Obsidian's Modal, as a <dialog>. */
+.sf-modal {
+	max-width: min(640px, calc(100vw - 32px));
+	max-height: calc(100vh - 64px);
+	padding: var(--space-5);
+	border: 1px solid var(--line);
+	border-radius: var(--radius-l);
+	background: var(--surface);
+	color: var(--ink);
+	font-family: var(--font-sans);
+	box-shadow: var(--shadow-float);
+}
+
+.sf-modal::backdrop {
+	background: rgba(10, 16, 32, 0.45);
+}
+
+.sf-modal__title {
+	margin-bottom: var(--space-4);
+	font: 700 20px/26px var(--font-display);
+}
+
+.sf-modal button {
+	font: inherit;
+	color: inherit;
+	background: var(--surface);
+	border: 1px solid var(--line);
+	border-radius: var(--radius-m);
+	cursor: pointer;
+}
+
+/* Obsidian's Notice: a short message at the bottom of the screen. */
+.sf-notices {
+	position: fixed;
+	inset-inline: 0;
+	bottom: var(--space-5);
+	z-index: 20;
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	gap: var(--space-2);
+	pointer-events: none;
+}
+
+.sf-notice {
+	max-width: min(480px, calc(100vw - 32px));
+	padding: var(--space-3) var(--space-4);
+	border-radius: var(--radius-m);
+	background: var(--code-surface);
+	color: var(--code-ink);
+	font: 400 15px/22px var(--font-sans);
+	box-shadow: var(--shadow-float);
+	pointer-events: auto;
+}
+
+@media (max-width: 640px) {
+	.sf-demo {
+		padding: var(--space-4);
+	}
+}

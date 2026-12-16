@@ -580,20 +580,36 @@ renderers: header with chord diagrams, strumming pattern, chords over lyrics, AS
       for the transpose and note code the render graph reaches. The site's Vite config aliases
       `obsidian` to it, allows `..`, and loads alphaTab's `Bravura.woff2` as base64 as the
       plugin's esbuild loader does
-- [ ] `SongDemo.ts` island: takes a `songsheet` block and properties, parses and renders it
-- [ ] Example songs loaded with `import.meta.glob('../../../dev-vault/Songs/*.md', { query: '?raw' })`;
+- [x] `SongDemo` island (`components/SongDemo.astro`, `demo/mount.ts`): takes a `songsheet` block
+      and properties and draws it with the plugin's own `SongBlock`, given a stand-in host (the
+      plugin's `DEFAULT_SETTINGS`) and a context with no place in a note. The plugin code is a
+      dynamic import, fetched only on pages with a demo; until it runs, and without JavaScript,
+      the song's source shows. A theme change triggers the plugin's `css-change` redraw of tabs
+- [x] Example songs loaded with `import.meta.glob('../../../dev-vault/Songs/*.md', { query: '?raw' })`;
       cut out the front matter and the `songsheet` block; never read `dev-vault/Private/`
-- [ ] **Decide:** how the plugin's look maps onto the site. The renderers use Obsidian CSS
+      (`demo/songs.ts`, at build time; front matter read with `yaml`; a missing song fails the build)
+- [x] **Decide:** how the plugin's look maps onto the site. The renderers use Obsidian CSS
       variables (`--text-normal`, `--interactive-accent`, …): define those on the demo container
       in `site/src/styles/plugin.css`, mapped to design tokens (accent → `cobalt`), and load the
-      root `styles.css` there, or copy the needed rules
-- [ ] alphaTab loads only on pages with a `%tab` example, as in the plugin
-- [ ] Chord diagram chooser (click a diagram) either works with the shim or is turned off on the
-      site; note which
-- [ ] The demo page works under `/pt/` too: the site's own text around the demo is translated,
+      root `styles.css` there, or copy the needed rules. 2026-12-16: the first: `plugin.css`
+      imports the root `styles.css` as users install it and maps every Obsidian variable it reads
+      to tokens on `.sf-demo` (and on the site's modal and notices), so demos follow the site
+      theme. It adds only what Obsidian's own stylesheet would give: `.clickable-icon`, the
+      `<dialog>` and the notice. The song title uses the site's display face
+- [x] alphaTab loads only on pages with a `%tab` example, as in the plugin: its own 1.2 MB chunk,
+      fetched when a tab is drawn; a page with no demo fetches neither it nor the plugin code. The
+      plugin chunk is 592 kB, most of it the Bravura font inlined as in `main.js`: worth moving into
+      the alphaTab chunk in S7's performance pass
+- [x] Chord diagram chooser (click a diagram) either works with the shim or is turned off on the
+      site; note which. It works: the shapes open in a `<dialog>` (Escape and the backdrop close
+      it); picking another shows the plugin's notice "Chord shapes can only be changed from the
+      note itself.", and so do the transpose buttons for transposing. Autoscroll finds no note to
+      scroll and does nothing. The playground (S5) will need transpose and shapes to work there
+- [x] The demo page works under `/pt/` too: the site's own text around the demo is translated,
       the plugin's text inside it stays English (see **Decisions so far**); the shim's `Notice`
-      and `Modal` add no English of their own beyond what the renderers pass them
-- [ ] Bundle check
+      and `Modal` add no English of their own beyond what the renderers pass them. The demo is on
+      Home in both languages for now (S3 places it in the real page)
+- [x] Bundle check: `main.js` and `styles.css` hashes match `main` (2026-12-16)
 
 ## Phase S3: Home and Features
 
