@@ -1489,9 +1489,9 @@ export; importing an export gives back the same song model, except the rhythm of
 
 **Exit:** `1.3.0` published, with ChordPro in the store listing.
 
-- [ ] README: a "ChordPro" section (import, export, the mapping table, what is left out, `%tab`
+- [x] README: a "ChordPro" section (import, export, the mapping table, what is left out, `%tab`
       rhythm); "Import song from clipboard" names ChordPro
-- [ ] README "Privacy": the file picker reads only the files you choose; still no network
+- [x] README "Privacy": the file picker reads only the files you choose; still no network
 - [ ] `manifest.json` and `package.json`: description and the `chordpro` keyword
 - [ ] Release notes; tag `1.3.0` as in Phase 8; post in the forum thread
 
