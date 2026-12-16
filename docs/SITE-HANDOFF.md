@@ -20,8 +20,9 @@ Applies to every phase; not repeated below.
 3. Before calling a task done:
    - plugin: `npm run typecheck && npm test && npm run lint`, and `main.js` is unchanged (see
      **Bundle check**);
-   - site: `npm run build --prefix site` passes, and the page works at 375px, 768px and 1440px
-     wide, in light and dark.
+   - site: `npm run build --prefix site` passes, and the page matches its mockups at 390px
+     (phone), 834px (tablet) and 1440px (desktop), in light and dark, with nothing scrolling
+     sideways at 320px (see **Responsive rules**).
 4. Conventional Commits with the `site` scope (`feat(site): add release notes page`), one logical
    change per commit. Workflow changes use `ci(site): …`.
 5. Tick the boxes here in the same commit as the work.
@@ -67,6 +68,9 @@ Canvas pages and boards:
 - **Site UI:** `ui/Home`, `ui/Releases`, `ui/Playground` (interactive), `ui/Docs` (the strumming
   patterns page as the docs template), and the components `ui/Nav` and `ui/Footer`. Each page has
   a light/dark `theme` prop.
+- **Site UI · phone and tablet:** the same four pages at 390px and 834px (`ui/*Phone`,
+  `ui/*Tablet`), plus the playground's phone Preview view (`ui/PlaygroundPhonePreview`). They
+  import the desktop pages, so there is one source per page and its media queries do the rest.
 - **Design directions:** `Azulejo`, `Songbook`, `Stage`, `AzulejoSerif` (the chosen one).
 
 ### Decisions so far
@@ -191,6 +195,27 @@ Full details are in the design system artifact (brand guide in `project/README.m
   not made by or affiliated with Obsidian.
 - Fonts come from Google Fonts in the design system; the site hosts them itself (all SIL OFL).
 
+### Responsive rules
+
+From the design system's "Responsive" section; the mockups follow them.
+
+| Size | Width | What changes |
+| ---- | ----- | ------------ |
+| Phone | 640px and below | One column; `--gutter` 24 → 16px; display type steps down (`display-xl` 40px, `display-l` 34px, `display-m` 28px, `display-s` 22px, `lead` 17px); buttons in `sf-actions` go full width; tighter card, code and table padding; song lines 14px and scroll inside their box |
+| Tablet | 641–1024px | Sidebars fold away: docs sidebar → `sf-menu` at the top, release versions → a row of `sf-chip`, "On this page" hidden; Home's instrument cards in a 2 × 2 grid |
+| Desktop | 1025px and up | The desktop mockups as drawn |
+
+- **Nav on phones:** brand, GitHub and Install on the first row, the four links spread across a
+  second row. Links are never hidden behind a menu button.
+- **Home on phones:** the code chip moves under the screenshot instead of over it; instrument and
+  feature cards become rows (icon or diagram left, text right).
+- **Playground on phones:** the toolbar stacks, and an Edit / Preview switch (`sf-segmented`)
+  shows one pane at a time; tablet and desktop show both.
+- **Helpers:** `sf-desktop-only`, `sf-compact-only` (1024px and below), `sf-phone-only`,
+  `sf-hide-phone`, `sf-section`. Media queries cannot read CSS variables: write `640px` and
+  `1024px` (tokens `breakpoint-phone`, `breakpoint-tablet` record them).
+- **Widths to check:** 320 (nothing scrolls sideways), 390, 834, 1024, 1025, 1440.
+
 ### Planned `site/astro.config.mjs`
 
 ```js
@@ -310,7 +335,10 @@ Notes on the workflow:
 - [x] Design system built (tokens, 13 components, logo, tile motif, brand guide) and installed on
       the canvas
 - [x] Nav, Footer and the four page mockups restyled from the design system
-- [ ] Review the restyled mockups in the canvas, light and dark; note changes here
+- [x] Phone (390px) and tablet (834px) mockups of the four pages; responsive rules, Chip, Menu and
+      Segmented added to the design system; checked in headless Chrome at 390, 834 and 1440px
+- [ ] Review the restyled mockups in the canvas, light and dark, desktop, tablet and phone; note
+      changes here
 - [ ] Mockups for `/features` and `/install` (or decide to build them straight from the system)
 - [ ] Retake `docs/images/song.png` and `docs/images/print.png` with Obsidian's accent colour set to
       cobalt `#1f4fa8`, so chords match the site (the README uses them too)
@@ -335,9 +363,12 @@ unchanged.
 - [ ] Copy `tokens.css` and `components/bundle.css` from the design system into
       `site/src/styles/`; replace the Google Fonts `@import` with self-hosted Fraunces, DM Sans
       and DM Mono (`woff2` in `site/public/fonts`, `font-display: swap`), and add their OFL notices
+- [ ] `<meta name="viewport" content="width=device-width, initial-scale=1">` in the layout, and
+      no fixed widths in page CSS (the media queries come from `bundle.css`)
 - [ ] `layouts/Base.astro`: `lang="en"`, title and description props, `class="sf-page"`, theme
       from `prefers-color-scheme` (no toggle unless decided otherwise), skip link to `main`
-- [ ] `Nav` and `Footer` components from the mockups, with `aria-current` on the current section
+- [ ] `Nav` and `Footer` components from the mockups, with `aria-current` on the current section;
+      the nav's two-row phone layout
 - [ ] Favicon from the mark (`songfolio-mark.svg` in the design system's Logos)
 - [ ] Bundle check
 
@@ -364,8 +395,8 @@ renderers: header with chord diagrams, strumming pattern, chords over lyrics, AS
 
 ## Phase S3: Home and Features
 
-**Exit:** `/` matches `ui/Home` and `/features` shows each feature with a live example, in light and
-dark, from 375px to 1440px.
+**Exit:** `/` matches `ui/Home`, `ui/HomeTablet` and `ui/HomePhone`, and `/features` shows each
+feature with a live example, in light and dark, from 320px to 1440px.
 
 - [ ] Home hero: badge with the latest version (from `releases.json` or `manifest.json`), title,
       lead, Install and Playground buttons, screenshot framed with the "What you type" code chip
@@ -388,6 +419,8 @@ each docs example renders live.
 - [ ] Content collection `docs` with front matter `title`, `group`, `order`, `description`
 - [ ] `docs/[...slug].astro` from `ui/Docs`: sidebar with groups, breadcrumb, "On this page" from
       the headings, previous/next, "Edit this page on GitHub"
+- [ ] Tablet and phone: the sidebar as a "Docs menu" (`sf-menu`) at the top naming the current
+      page; "On this page" hidden; wide tables scroll inside their box
 - [ ] Docs styles: tables (`sf-table`), callouts (`sf-callout`), code (`sf-code`), inline code
 - [ ] A Markdown way to render a live song in a page (a `songsheet` fence rendered by `SongDemo`)
 - [ ] Getting started: Installing, Your first song
@@ -402,7 +435,8 @@ each docs example renders live.
 
 ## Phase S5: playground
 
-**Exit:** `/playground` matches `ui/Playground`: edit the block and see it render, switch examples
+**Exit:** `/playground` matches `ui/Playground` and its phone and tablet boards: edit the block and
+see it render, switch examples
 and instrument, transpose, see slot-count errors, copy the block; nothing leaves the browser.
 
 - [ ] `Playground.ts` island: textarea (labelled), debounced re-render with the real parser and
@@ -413,6 +447,8 @@ and instrument, transpose, see slot-count errors, copy the block; nothing leaves
 - [ ] Block errors shown as the plugin lists them, in an `sf-callout` with `role="status"`
 - [ ] "Copy block" copies the full `songsheet` block with front matter
 - [ ] **Decide:** keep the text in the URL hash so a playground can be shared, or not
+- [ ] Phone: the Edit / Preview switch; the toolbar stacks; long song lines scroll inside the
+      preview
 - [ ] No network requests from the page (check the browser's network panel)
 
 ## Phase S6: release notes
@@ -424,6 +460,7 @@ and rebuild when a release is published.
 - [ ] Content collection or loader over `releases.json`: tag, date, Markdown body
 - [ ] `/releases` from `ui/Releases`: versions sidebar, a card per release, "Latest" badge,
       "On GitHub" link; dates as "9 December 2026"
+- [ ] Tablet and phone: the versions as a scrolling row of chips (`sf-chip`) instead of the sidebar
 - [ ] `/releases/<tag>`: one release per page
 - [ ] Release bodies render as Markdown in the site's style (`###` headings → `sf-eyebrow`, code)
 - [ ] An empty or missing `releases.json` still builds (a short "No releases yet" state)
@@ -442,6 +479,10 @@ reaches everything with a visible focus ring; no horizontal scroll at 375px.
 - [ ] Accessibility: landmarks, one `h1` per page, `aria-current`, labels, 44px targets, contrast
       in both themes
 - [ ] Performance: no layout shift from fonts or images, alphaTab only where needed
+- [ ] Responsive pass on real devices: an iPhone-size phone, an Android phone, a tablet in both
+      orientations (the Android tablet used for the plugin works); nothing scrolls sideways at 320px
+- [ ] Touch: every target 44px or more; the playground's textarea does not zoom the page on focus
+      on iOS (16px or more)
 - [ ] Copy pass: sentence case, British spelling, the "not affiliated with Obsidian" line in the
       footer
 
@@ -469,5 +510,7 @@ touch its sources and when a release is published, and the README links to it.
 - **Screenshots** on the site and in the README were taken with Obsidian's violet accent; see S0.
 - **Mockups are the reference, not the code.** The canvas HTML uses inline styles for speed; the
   real site should use the design system's classes and tokens, not copy those inline styles.
+  Page-level layout classes in the mockups (`home-hero`, `rel-layout`, `docs-layout`, `pg-panes`…)
+  show which media-query changes each page needs.
 - **Design system changes** go in the design system artifact first, then are copied to
   `site/src/styles/`, so the two do not drift.
