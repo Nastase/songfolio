@@ -1,0 +1,85 @@
+/* Songfolio — generated from tokens.json */
+:root, [data-theme="light"] {
+	--porcelain: #f7f8fa;
+	--surface: #ffffff;
+	--glaze: #e6eefa;
+	--line: #d5dce8;
+	--line-strong: #8392ad;
+	--ink: #14213d;
+	--ink-muted: #5a6478;
+	--cobalt: #1f4fa8;
+	--cobalt-strong: #163b80;
+	--on-cobalt: #ffffff;
+	--terracotta: #b6472a;
+	--terracotta-strong: #943820;
+	--on-terracotta: #ffffff;
+	--code-surface: #14213d;
+	--code-ink: #e6eefa;
+	--code-chord: #9fbcf5;
+	--code-muted: #9aa6bf;
+	--warn-surface: #fdf1e7;
+	--warn-line: #e8b48f;
+	--warn-ink: #7a3413;
+	--focus: var(--cobalt);
+	--shadow-float: 0 24px 60px rgba(20, 33, 61, 0.14);
+}
+[data-theme="dark"] {
+	--porcelain: #0f1626;
+	--surface: #16203a;
+	--glaze: #1b2a4a;
+	--line: #2a3a5c;
+	--line-strong: #5e7299;
+	--ink: #eef2fa;
+	--ink-muted: #a9b4c8;
+	--cobalt: #8fb0f0;
+	--cobalt-strong: #b5cbf5;
+	--on-cobalt: #0f1626;
+	--terracotta: #e07a5a;
+	--terracotta-strong: #ec9478;
+	--on-terracotta: #0f1626;
+	--code-surface: #0a1020;
+	--code-ink: #e6eefa;
+	--code-chord: #9fbcf5;
+	--code-muted: #9aa6bf;
+	--warn-surface: #33221a;
+	--warn-line: #7a4a30;
+	--warn-ink: #f3c3a8;
+	--focus: var(--cobalt);
+	--shadow-float: 0 24px 60px rgba(0, 0, 0, 0.5);
+}
+:root {
+	--space-1: 4px;
+	--space-2: 8px;
+	--space-3: 12px;
+	--space-4: 16px;
+	--space-5: 24px;
+	--space-6: 32px;
+	--space-7: 48px;
+	--space-8: 64px;
+	--space-9: 96px;
+	--radius-s: 6px;
+	--radius-m: 10px;
+	--radius-l: 16px;
+	--radius-pill: 999px;
+	--content-max: 1200px;
+	--prose-max: 760px;
+	--gutter: 24px;
+	--breakpoint-phone: 640px;
+	--breakpoint-tablet: 1024px;
+	--font-display: "Fraunces", Georgia, serif;
+	--font-sans: "DM Sans", system-ui, sans-serif;
+	--font-mono: "DM Mono", ui-monospace, monospace;
+}
+.display-xl { font-family: var(--font-display); font-size: 64px; line-height: 68px; font-weight: 700; letter-spacing: -0.02em; font-variation-settings: 'opsz' 96; }
+.display-l { font-family: var(--font-display); font-size: 46px; line-height: 52px; font-weight: 700; letter-spacing: -0.015em; font-variation-settings: 'opsz' 72; }
+.display-m { font-family: var(--font-display); font-size: 36px; line-height: 42px; font-weight: 700; letter-spacing: -0.01em; font-variation-settings: 'opsz' 48; }
+.display-s { font-family: var(--font-display); font-size: 26px; line-height: 32px; font-weight: 700; letter-spacing: -0.005em; font-variation-settings: 'opsz' 32; }
+.song-title { font-family: var(--font-display); font-size: 20px; line-height: 26px; font-weight: 700; font-variation-settings: 'opsz' 24; }
+.lead { font-family: var(--font-sans); font-size: 19px; line-height: 30px; font-weight: 400; }
+.body { font-family: var(--font-sans); font-size: 16px; line-height: 26px; font-weight: 400; }
+.body-s { font-family: var(--font-sans); font-size: 14px; line-height: 22px; font-weight: 400; }
+.label { font-family: var(--font-sans); font-size: 15px; line-height: 20px; font-weight: 600; }
+.eyebrow { font-family: var(--font-sans); font-size: 13px; line-height: 18px; font-weight: 700; letter-spacing: 0.08em; }
+.chord { font-family: var(--font-mono); font-size: 16px; line-height: 22px; font-weight: 500; }
+.lyric { font-family: var(--font-mono); font-size: 16px; line-height: 24px; font-weight: 400; }
+.code { font-family: var(--font-mono); font-size: 14px; line-height: 22px; font-weight: 400; }

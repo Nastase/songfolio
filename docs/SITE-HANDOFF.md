@@ -147,7 +147,7 @@ songfolio/
 │  ├─ package.json           own dependencies (astro)
 │  ├─ astro.config.mjs       base /songfolio, obsidian alias
 │  ├─ tsconfig.json
-│  ├─ public/                favicon, social image, fonts
+│  ├─ public/                favicon, social image
 │  └─ src/
 │     ├─ pages/              index, features, docs/[...slug], playground,
 │     │                      releases/index, releases/[tag], install, 404
@@ -164,7 +164,9 @@ songfolio/
 │     ├─ scripts/            head.ts (theme and language before paint, inlined)
 │     ├─ shim/obsidian.ts    stand-ins for the Obsidian APIs the renderers use
 │     ├─ layouts/Base.astro
-│     └─ styles/             tokens.css, bundle.css (from the design system), plugin.css
+│     ├─ fonts/              self-hosted woff2 (Fraunces, DM Sans, DM Mono)
+│     └─ styles/             tokens.css, bundle.css (from the design system), fonts.css,
+│                            site.css, plugin.css
 └─ .github/workflows/
    ├─ lint.yml, release.yml  unchanged
    └─ site.yml               new: build and deploy Pages
@@ -516,9 +518,12 @@ unchanged.
 - [x] Root `tsconfig.json` still includes only `src`, `test`, `vitest.config.ts` (`tsc
       --listFilesOnly` lists nothing from `site/`)
 - [x] CLAUDE.md: add the `site` commit scope, the site commands, and a line pointing to this file
-- [ ] Copy `tokens.css` and `components/bundle.css` from the design system into
+- [x] Copy `tokens.css` and `components/bundle.css` from the design system into
       `site/src/styles/`; replace the Google Fonts `@import` with self-hosted Fraunces, DM Sans
-      and DM Mono (`woff2` in `site/public/fonts`, `font-display: swap`), and add their OFL notices
+      and DM Mono (`font-display: swap`), and add their OFL notices. The latin `woff2` files are in
+      `site/src/fonts` rather than `public/`, so Vite fingerprints them and adds the base path
+      (`npm run fonts` copies them from Fontsource); Fraunces and DM Sans are the variable files
+      with the optical-size axis the type scale uses. Notices in `site/THIRD_PARTY_NOTICES.md`
 - [ ] `<meta name="viewport" content="width=device-width, initial-scale=1">` in the layout, and
       no fixed widths in page CSS (the media queries come from `bundle.css`)
 - [ ] `src/i18n/`: `config.ts` (locales, codes from the table in **Languages (i18n)**), `ui.ts`
@@ -544,7 +549,9 @@ unchanged.
 - [ ] Check by hand: a fresh profile with Portuguese first in the browser's languages opens `/`
       and lands on `/pt/`; choosing English then sticks across reloads; a `/pt/` link opened
       with an English browser stays in Portuguese; the theme survives reloads with no flash
-- [ ] Favicon from the mark (`songfolio-mark.svg` in the design system's Logos)
+- [x] Favicon from the mark: `site/public/favicon.svg`, drawn from the nav's inline mark in the
+      fixed light colours (the design system's Logos folder describes `songfolio-mark.svg` but does
+      not hold the file)
 - [ ] Bundle check
 
 ## Phase S2: plugin code on the site
