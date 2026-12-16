@@ -1,0 +1,48 @@
+---
+/**
+ * Language selector: one real link per language to the same page in that language, so it works
+ * without JavaScript. A click also saves the choice, which the head script then respects.
+ */
+import { localeInfo, locales, storageKeys, type Locale } from '../i18n/config';
+import { alternatePath, t } from '../i18n/utils';
+
+interface Props {
+	locale: Locale;
+	/** The current page's path, to link to its other-language version. */
+	pathname: string;
+}
+const { locale, pathname } = Astro.props;
+---
+
+<div class="sf-lang" role="group" aria-label={t(locale, 'nav.language')} data-lang-key={storageKeys.lang}>
+	{
+		locales.map((l) => (
+			<a
+				class="sf-lang__option"
+				href={alternatePath(l, pathname)}
+				lang={localeInfo[l].htmlLang}
+				hreflang={localeInfo[l].htmlLang}
+				aria-current={l === locale ? 'true' : undefined}
+				data-locale={l}
+			>
+				{localeInfo[l].code}
+				<span class="sf-visually-hidden"> {localeInfo[l].name}</span>
+			</a>
+		))
+	}
+</div>
+
+<script>
+	for (const group of document.querySelectorAll<HTMLElement>('.sf-lang')) {
+		const key = group.dataset.langKey ?? 'songfolio-lang';
+		group.addEventListener('click', (event) => {
+			const link = (event.target as Element).closest<HTMLAnchorElement>('a[data-locale]');
+			if (!link?.dataset.locale) return;
+			try {
+				localStorage.setItem(key, link.dataset.locale);
+			} catch {
+				// Without storage the link still works; the choice is just not remembered.
+			}
+		});
+	}
+</script>

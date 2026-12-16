@@ -1,0 +1,61 @@
+/* Site-only rules on top of the design system. */
+
+/* Without JavaScript the head script cannot set data-theme, so follow the system theme here.
+   Generated from the [data-theme="dark"] block of tokens.css: keep the two in step. */
+@media (prefers-color-scheme: dark) {
+	:root:not([data-theme]) {
+		--porcelain: #0f1626;
+		--surface: #16203a;
+		--glaze: #1b2a4a;
+		--line: #2a3a5c;
+		--line-strong: #5e7299;
+		--ink: #eef2fa;
+		--ink-muted: #a9b4c8;
+		--cobalt: #8fb0f0;
+		--cobalt-strong: #b5cbf5;
+		--on-cobalt: #0f1626;
+		--terracotta: #e07a5a;
+		--terracotta-strong: #ec9478;
+		--on-terracotta: #0f1626;
+		--code-surface: #0a1020;
+		--code-ink: #e6eefa;
+		--code-chord: #9fbcf5;
+		--code-muted: #9aa6bf;
+		--warn-surface: #33221a;
+		--warn-line: #7a4a30;
+		--warn-ink: #f3c3a8;
+		--focus: var(--cobalt);
+		--shadow-float: 0 24px 60px rgba(0, 0, 0, 0.5);
+	}
+}
+
+:root { color-scheme: light; }
+:root[data-theme="dark"] { color-scheme: dark; }
+@media (prefers-color-scheme: dark) {
+	:root:not([data-theme]) { color-scheme: dark; }
+}
+
+/* Skip link: hidden until focused. */
+.sf-skip {
+	position: absolute;
+	inset-inline-start: var(--space-4);
+	top: var(--space-3);
+	z-index: 10;
+	padding: var(--space-2) var(--space-4);
+	border-radius: var(--radius-m);
+	background: var(--surface);
+	color: var(--cobalt);
+	font-weight: 600;
+	transform: translateY(-200%);
+}
+.sf-skip:focus { transform: none; }
+
+/* Keep the footer at the bottom of short pages. */
+body.sf-page {
+	display: flex;
+	flex-direction: column;
+	min-height: 100vh;
+	min-height: 100dvh;
+}
+.site-main { display: block; flex: 1 0 auto; }
+.site-main:focus { outline: none; }

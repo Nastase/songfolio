@@ -1,0 +1,74 @@
+---
+import type { Locale } from '../i18n/config';
+import type { UiKey } from '../i18n/ui';
+import { localePath, t } from '../i18n/utils';
+import LanguageSelect from './LanguageSelect.astro';
+import Mark from './Mark.astro';
+import ThemeToggle from './ThemeToggle.astro';
+
+export type Section = 'home' | 'features' | 'docs' | 'playground' | 'releases' | 'none';
+
+interface Props {
+	locale: Locale;
+	current: Section;
+	/** The current page's path; the language selector links to its other-language version. */
+	pathname: string;
+}
+const { locale, current, pathname } = Astro.props;
+
+const links: { id: Section; path: string; label: UiKey }[] = [
+	{ id: 'features', path: '/features/', label: 'nav.features' },
+	{ id: 'docs', path: '/docs/', label: 'nav.docs' },
+	{ id: 'playground', path: '/playground/', label: 'nav.playground' },
+	{ id: 'releases', path: '/releases/', label: 'nav.releases' },
+];
+---
+
+<header class="sf-nav">
+	<nav class="sf-nav__inner" aria-label={t(locale, 'nav.main')}>
+		<a class="sf-nav__brand" href={localePath(locale, '/')} aria-current={current === 'home' ? 'page' : undefined}>
+			<Mark />
+			<span class="sf-nav__wordmark">Songfolio</span>
+		</a>
+		<div class="sf-nav__links">
+			{
+				links.map((link) => (
+					<a
+						class="sf-nav__link"
+						href={localePath(locale, link.path)}
+						aria-current={link.id === current ? 'page' : undefined}
+					>
+						{t(locale, link.label)}
+					</a>
+				))
+			}
+		</div>
+		<div class="sf-nav__actions">
+			<LanguageSelect locale={locale} pathname={pathname} />
+			<ThemeToggle locale={locale} />
+			<a
+				class="sf-button sf-button--icon-bare sf-hide-phone"
+				href="https://github.com/Nastase/songfolio"
+				aria-label={t(locale, 'nav.github')}
+			>
+				<svg
+					aria-hidden="true"
+					width="22"
+					height="22"
+					viewBox="0 0 24 24"
+					fill="none"
+					stroke="currentColor"
+					stroke-width="1.8"
+					stroke-linecap="round"
+					stroke-linejoin="round"
+					><path
+						d="M9 19c-4.3 1.4-4.3-2.5-6-3m12 5v-3.5c0-1 .1-1.4-.5-2 2.8-.3 5.5-1.4 5.5-6a4.6 4.6 0 0 0-1.3-3.2 4.2 4.2 0 0 0-.1-3.2s-1.1-.3-3.5 1.3a12.3 12.3 0 0 0-6.2 0C6.5 2.8 5.4 3.1 5.4 3.1a4.2 4.2 0 0 0-.1 3.2A4.6 4.6 0 0 0 4 9.5c0 4.6 2.7 5.7 5.5 6-.6.6-.6 1.2-.5 2V21"
+					></path></svg
+				>
+			</a>
+			<a class="sf-button sf-button--primary sf-button--small" href={localePath(locale, '/install/')}>
+				{t(locale, 'nav.install')}
+			</a>
+		</div>
+	</nav>
+</header>

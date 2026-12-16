@@ -1,0 +1,76 @@
+---
+/**
+ * Dark theme toggle: a pressed/not-pressed button with a fixed label. Ships hidden, so it never
+ * shows without JavaScript (the site then follows the system theme through CSS).
+ */
+import type { Locale } from '../i18n/config';
+import { storageKeys } from '../i18n/config';
+import { t } from '../i18n/utils';
+
+interface Props {
+	locale: Locale;
+}
+const { locale } = Astro.props;
+const label = t(locale, 'nav.dark');
+---
+
+<button
+	class="sf-button sf-button--icon-bare sf-theme"
+	type="button"
+	aria-pressed="false"
+	aria-label={label}
+	title={label}
+	data-theme-key={storageKeys.theme}
+	hidden
+>
+	<svg
+		aria-hidden="true"
+		width="22"
+		height="22"
+		viewBox="0 0 24 24"
+		fill="none"
+		stroke="currentColor"
+		stroke-width="1.8"
+		stroke-linecap="round"
+		stroke-linejoin="round"><path class="sf-theme__moon" d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5Z"></path></svg
+	>
+</button>
+
+<script>
+	const root = document.documentElement;
+	const system = window.matchMedia('(prefers-color-scheme: dark)');
+
+	function saved(key: string): string | null {
+		try {
+			return localStorage.getItem(key);
+		} catch {
+			return null;
+		}
+	}
+
+	function apply(dark: boolean): void {
+		root.setAttribute('data-theme', dark ? 'dark' : 'light');
+		for (const button of document.querySelectorAll<HTMLButtonElement>('.sf-theme')) {
+			button.setAttribute('aria-pressed', String(dark));
+		}
+	}
+
+	for (const button of document.querySelectorAll<HTMLButtonElement>('.sf-theme')) {
+		const key = button.dataset.themeKey ?? 'songfolio-theme';
+		button.hidden = false;
+		button.setAttribute('aria-pressed', String(root.getAttribute('data-theme') === 'dark'));
+		button.addEventListener('click', () => {
+			const dark = root.getAttribute('data-theme') !== 'dark';
+			apply(dark);
+			try {
+				localStorage.setItem(key, dark ? 'dark' : 'light');
+			} catch {
+				// The choice then lasts for this page only.
+			}
+		});
+		// With nothing saved, follow the system theme as it changes.
+		system.addEventListener('change', (event) => {
+			if (!saved(key)) apply(event.matches);
+		});
+	}
+</script>

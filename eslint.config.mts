@@ -2,6 +2,13 @@ import obsidianmd from 'eslint-plugin-obsidianmd';
 import globals from 'globals';
 import { globalIgnores, defineConfig } from 'eslint/config';
 
+// The plugin never depends on the website, so the site cannot change main.js. Every block that
+// sets no-restricted-imports repeats this pattern, as a later block replaces the rule's options.
+const noSiteImports = {
+	group: ['**/site/**', 'site/**'],
+	message: 'The plugin must not import from site/; the site imports from src/, never the reverse.',
+};
+
 export default defineConfig(
 	globalIgnores([
 		'node_modules',
@@ -17,6 +24,8 @@ export default defineConfig(
 		'package.json',
 		'package-lock.json',
 		'tsconfig.json',
+		// The website lints and type-checks itself (`npm run build --prefix site`).
+		'site',
 	]),
 	{
 		languageOptions: {
@@ -34,12 +43,19 @@ export default defineConfig(
 	},
 	...obsidianmd.configs.recommended,
 	{
+		files: ['src/**/*.ts'],
+		rules: {
+			'no-restricted-imports': ['error', { patterns: [noSiteImports] }],
+		},
+	},
+	{
 		// The parser, model, ChordPro reader and layout are pure TypeScript so Vitest can test them without Obsidian.
 		files: ['src/parser/**/*.ts', 'src/model/**/*.ts', 'src/chordpro/**/*.ts', 'src/render/**/layout.ts', 'src/settings/values.ts'],
 		rules: {
 			'no-restricted-imports': [
 				'error',
 				{
+					patterns: [noSiteImports],
 					paths: [
 						{
 							name: 'obsidian',
@@ -64,6 +80,7 @@ export default defineConfig(
 			'no-restricted-imports': [
 				'error',
 				{
+					patterns: [noSiteImports],
 					paths: [
 						{
 							name: 'obsidian',

@@ -1,0 +1,49 @@
+---
+/**
+ * The 404 page. GitHub Pages serves one 404.html for every address, so it speaks both languages:
+ * English first, then Portuguese marked with its own lang.
+ */
+import Base from '../layouts/Base.astro';
+import { localeInfo } from '../i18n/config';
+import { localePath, t } from '../i18n/utils';
+---
+
+<Base locale="en" title={t('en', 'notFound.title')} translated={false}>
+	<section class="sf-section">
+		<div class="sf-container not-found">
+			{
+				(['en', 'pt'] as const).map((l) => (
+					<div lang={localeInfo[l].htmlLang}>
+						{l === 'en' ? (
+							<h1 class="display-l">{t(l, 'notFound.heading')}</h1>
+						) : (
+							<h2 class="display-m">{t(l, 'notFound.heading')}</h2>
+						)}
+						<p>{t(l, 'notFound.body')}</p>
+						<p>
+							<a class="sf-link" href={localePath(l, '/')}>
+								{t(l, 'notFound.home')}
+							</a>
+						</p>
+					</div>
+				))
+			}
+		</div>
+	</section>
+</Base>
+
+<style>
+	.not-found {
+		display: flex;
+		flex-direction: column;
+		gap: var(--space-7);
+	}
+	.not-found h1,
+	.not-found h2 {
+		margin: 0 0 var(--space-3);
+	}
+	.not-found p {
+		margin: 0 0 var(--space-2);
+		max-width: 760px;
+	}
+</style>
