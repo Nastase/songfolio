@@ -526,11 +526,11 @@ unchanged.
       with the optical-size axis the type scale uses. Notices in `site/THIRD_PARTY_NOTICES.md`
 - [ ] `<meta name="viewport" content="width=device-width, initial-scale=1">` in the layout, and
       no fixed widths in page CSS (the media queries come from `bundle.css`)
-- [ ] `src/i18n/`: `config.ts` (locales, codes from the table in **Languages (i18n)**), `ui.ts`
+- [x] `src/i18n/`: `config.ts` (locales, codes from the table in **Languages (i18n)**), `ui.ts`
       (English strings and a Portuguese object typed to have every key), `utils.ts` (`t`,
-      `localePath`, `alternatePath`, `formatDate`); unit-tested if the site gets tests, else
-      checked by the build
-- [ ] `src/i18n/GLOSSARY.md` with the first terms (nav, footer, Home); grows with each phase
+      `localePath`, `alternatePath`, `formatDate`); the site has no unit tests yet, so `astro
+      check` in the build catches a missing key, and the browser checks below cover the paths
+- [x] `src/i18n/GLOSSARY.md` with the first terms (nav, footer, Home); grows with each phase
 - [ ] `src/views/` and the thin wrappers in `pages/` and `pages/pt/` for Home and 404, the
       pattern every later page follows
 - [ ] `layouts/Base.astro`: `lang` from the locale (`en` / `pt-PT`), translated title and
