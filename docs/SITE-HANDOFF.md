@@ -114,11 +114,11 @@ Canvas pages and boards:
 | Route | Page | Mockup |
 | ----- | ---- | ------ |
 | `/` | Home: hero with a screenshot and the source it came from, the four instruments, feature cards, PDF band, "Start in a minute", "New in" card | `ui/Home` |
-| `/features` | Features: one section per feature, each with a live example | none yet (Home's feature cards for now) |
+| `/features` | Features: jump links, then one section per feature with a live example or a screenshot, "And the small things", a playground and install band | `ui/Features` |
 | `/docs/…` | Syntax docs: sidebar, article, "On this page", previous/next | `ui/Docs` |
 | `/playground` | Playground: editable block, examples, instrument, transpose, copy, live render | `ui/Playground` |
 | `/releases`, `/releases/<tag>` | Release notes, newest first, one page per tag | `ui/Releases` |
-| `/install` | Install: from community plugins or a release's files; Obsidian 1.10+, PDF desktop only | none yet |
+| `/install` | Install: requirements, from Community plugins (recommended) or a release's three files, then your first song, good to know | `ui/Install` |
 
 Every route above also exists under `/pt/` (`/pt/`, `/pt/features`, `/pt/docs/…`,
 `/pt/playground`, `/pt/releases/…`, `/pt/install`). The 404 is one page in both languages (see
@@ -472,10 +472,15 @@ Notes on the workflow:
       Segmented added to the design system; checked in headless Chrome at 390, 834 and 1440px
 - [x] Review the restyled mockups in the canvas, light and dark, desktop, tablet and phone; note
       changes here (2026-12-16: approved as drawn, no changes)
-- [ ] Mockups for `/features` and `/install` (or decide to build them straight from the system)
+- [x] Mockups for `/features` and `/install`: `ui/Features` and `ui/Install` at 1440px, with tablet
+      (834px) and phone (390px) boards; the nav takes `current="features"` and `"none"`, and the
+      footer's Features and Install links point at the new pages (2026-12-16). Measured in headless
+      Chrome: nothing scrolls sideways from 320px. Features has two picture slots that need real
+      screenshots: autoscroll playing on a tablet, and the starter songs base's "Learning now" view
 - [ ] Retake `docs/images/song.png` and `docs/images/print.png` with Obsidian's accent colour set to
-      cobalt `#1f4fa8`, so chords match the site (the README uses them too). Postponed
-      (2026-12-16); does not block S1
+      cobalt `#1f4fa8`, so chords match the site (the README uses them too), and take the two
+      Features screenshots (autoscroll, songs base) the same way. Postponed (2026-12-16); does not
+      block S1
 - [x] Design system: styles for the nav's language selector and theme toggle, as part of
       `sf-nav` (`sf-lang`, `sf-theme`, `sf-nav__wordmark`, `sf-visually-hidden`); the nav on two
       rows at 1024px and below; Site nav guidelines and preview (English light, Portuguese dark);
