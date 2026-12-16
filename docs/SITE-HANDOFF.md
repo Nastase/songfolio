@@ -502,16 +502,20 @@ unchanged.
 - [x] **Decide:** custom domain or `nastase.github.io/songfolio`. 2026-12-16: a custom domain
       later, not registered yet; build for `nastase.github.io/songfolio` until then (see
       **Decisions so far** and S8)
-- [ ] `site/package.json` with Astro, its own lockfile; scripts `dev`, `build`, `preview`,
-      `releases` (the same `gh api` call as the workflow, for local release notes)
-- [ ] `site/astro.config.mjs` as planned above, with the `i18n` block; `site/tsconfig.json`
-      extending Astro's strict config
-- [ ] `.gitignore`: `site/node_modules`, `site/dist`, `site/.astro`, `site/src/data/releases.json`
-- [ ] Root ESLint config ignores `site/`; a `no-restricted-imports` pattern on `src/**` forbids
-      imports from `site/`
-- [ ] Root `tsconfig.json` still includes only `src`, `test`, `vitest.config.ts` (check `tsc` does
-      not pick up `site/`)
-- [ ] CLAUDE.md: add the `site` commit scope, the site commands, and a line pointing to this file
+- [x] `site/package.json` with Astro, its own lockfile; scripts `dev`, `build`, `preview`,
+      `releases` (the same `gh api` call as the workflow, for local release notes). Astro 7.5;
+      `build` runs `astro check` first. Astro 7 needs Node 22.23.4 or later (`engines`); CI uses 24
+- [x] `site/astro.config.mjs` as planned above, with the `i18n` block and `trailingSlash:
+      'always'` (as GitHub Pages serves folders); the `vite` alias and `fs.allow` come in S2 with
+      the shim. `site/tsconfig.json` extends Astro's strict config
+- [x] `.gitignore`: `site/node_modules`, `site/dist`, `site/.astro`, `site/src/data/releases.json`
+- [x] Root ESLint config ignores `site/`; a `no-restricted-imports` pattern on `src/**` forbids
+      imports from `site/`. The blocks that already set the rule for `obsidian` repeat the pattern,
+      as a later block replaces the rule's options; checked with a probe file in `src/render` and
+      `src/parser`
+- [x] Root `tsconfig.json` still includes only `src`, `test`, `vitest.config.ts` (`tsc
+      --listFilesOnly` lists nothing from `site/`)
+- [x] CLAUDE.md: add the `site` commit scope, the site commands, and a line pointing to this file
 - [ ] Copy `tokens.css` and `components/bundle.css` from the design system into
       `site/src/styles/`; replace the Google Fonts `@import` with self-hosted Fraunces, DM Sans
       and DM Mono (`woff2` in `site/public/fonts`, `font-display: swap`), and add their OFL notices

@@ -26,6 +26,15 @@ General Obsidian plugin guidelines (manifest, releases, store policies, UX copy)
 
 Run `npm run typecheck && npm test && npm run lint` before calling a change done.
 
+Website (`site/`, Astro; needs Node 22.23.4 or later, CI uses 24):
+
+- `npm ci --prefix site` once, then `npm run dev --prefix site` (http://localhost:4321/songfolio/).
+- `npm run build --prefix site`: `astro check` + static build into `site/dist`.
+- `npm run releases --prefix site`: fetch release notes with `gh` for local builds.
+- `npm run fonts --prefix site`: copy the self-hosted fonts from Fontsource into `site/src/fonts`.
+
+The website's plan and checklist are in `docs/SITE-HANDOFF.md`; read it before site work.
+
 ## Architecture
 
 One parser feeds every renderer, on screen and in the PDF.
@@ -40,6 +49,8 @@ One parser feeds every renderer, on screen and in the PDF.
 - `src/editor/`: editor helpers that are not editor extensions (autocomplete).
 - `src/print/`: PDF / print styling and export.
 - `src/main.ts`: lifecycle only (register code block processor, commands, settings).
+- `site/`: the website. It may import from `src/`; `src/` never imports from `site/` (ESLint),
+  and nothing in `site/` changes `main.js` or `styles.css`.
 
 ## Rules
 
@@ -70,7 +81,7 @@ Every commit message follows [Conventional Commits](https://www.conventionalcomm
   `chore`, `revert`.
 - Scopes follow the source layout: `parser`, `model`, `header`, `lyrics`, `strum`, `tab`,
   `ascii`, `scroll`, `import`, `chordpro`, `transpose`, `template`, `editor`, `print`,
-  `settings`, `vault`, `deps`.
+  `settings`, `vault`, `deps`, and `site` for the website.
   Spikes use `spike`, e.g. `feat(spike): render one %tab block with alphaTab`.
 - Summary in lowercase, imperative, no trailing period, about 72 characters max.
 - Breaking changes (for example to block syntax or property names) use `!` after the

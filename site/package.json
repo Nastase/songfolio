@@ -1,0 +1,27 @@
+{
+	"name": "songfolio-site",
+	"private": true,
+	"type": "module",
+	"description": "The Songfolio website: showcase, docs, playground, release notes and install help.",
+	"engines": {
+		"node": ">=22.23.4"
+	},
+	"scripts": {
+		"dev": "astro dev",
+		"build": "astro check && astro build",
+		"preview": "astro preview",
+		"check": "astro check",
+		"releases": "mkdir -p src/data && gh api 'repos/Nastase/songfolio/releases?per_page=100' --jq '[.[] | select(.draft | not) | {tag: .tag_name, date: .published_at, body}]' > src/data/releases.json",
+		"fonts": "node scripts/copy-fonts.mjs"
+	},
+	"dependencies": {
+		"astro": "^7.5.2"
+	},
+	"devDependencies": {
+		"@astrojs/check": "^0.9.12",
+		"@fontsource-variable/dm-sans": "^5.3.1",
+		"@fontsource-variable/fraunces": "^5.3.2",
+		"@fontsource/dm-mono": "^5.3.1",
+		"typescript": "^5.9.3"
+	}
+}
