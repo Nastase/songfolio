@@ -1434,34 +1434,56 @@ makes one note per song; pasting and file import both work on the Android tablet
 chordpro.org) reads each file without a warning and makes a PDF; one other app opens one
 export; importing an export gives back the same song model, except the rhythm of `%tab` blocks.
 
-- [ ] **Decide:** where an export goes (recommended: "Copy song as ChordPro", to the clipboard,
+- [x] **Decide:** where an export goes (recommended: "Copy song as ChordPro", to the clipboard,
       on every platform; and "Export song as ChordPro file", writing `Artist - Title.cho` next to
       the note through the vault API, no Electron save dialog, so it works on Android)
-- [ ] **Decide:** which directives (recommended: the widely read ChordPro 6 subset, `title`,
+      (2026-12-15: as recommended; an export already there is replaced, and the notice says so)
+- [x] **Decide:** which directives (recommended: the widely read ChordPro 6 subset, `title`,
       `artist`, `key`, `capo`, `tempo`, `time`, `duration`, the verse, chorus, bridge and tab
       environments, `comment` and `define`; `{meta: …}` for `instrument`, `tuning` and
-      `difficulty`; `x_songfolio_pattern` and `x_songfolio_strum` for strumming)
-- [ ] **Decide:** sections (recommended: names that read as verse, chorus or bridge, in English
+      `difficulty`; `x_songfolio_pattern` and `x_songfolio_strum` for strumming) (2026-12-15: as
+      recommended; the reader reads the two `x_songfolio_` directives back, for the round trip)
+- [x] **Decide:** sections (recommended: names that read as verse, chorus or bridge, in English
       or Portuguese, become environments with the name as label; others become
-      `{comment: Name}`, with the section's note)
-- [ ] **Decide:** `%tab` (ASCII tab only, rhythm lost, or also an alphaTex copy for a lossless
+      `{comment: Name}`, with the section's note) (2026-12-15: as recommended)
+- [x] **Decide:** `%tab` (ASCII tab only, rhythm lost, or also an alphaTex copy for a lossless
       round trip; settle by checking what the reference program and one app do with an unknown
-      environment or `x_` directives)
-- [ ] **Decide:** a note with several songs (recommended: one file, songs separated by
-      `{new_song}`)
-- [ ] `writeChordPro(song, meta, instrument)`: inline chords at their columns, spaces added
+      environment or `x_` directives) (2026-12-15: ASCII tab only, as R26 allows; a re-import
+      gives a `%ascii` block)
+- [x] **Decide:** a note with several songs (recommended: one file, songs separated by
+      `{new_song}`) (2026-12-15: as recommended)
+- [x] `writeChordPro(song, meta, instrument)`: inline chords at their columns, spaces added
       where a chord stands past the end of the lyric; chord-only lines as `[C] [G]`; other words
-      as annotations (R25)
-- [ ] ➕ alphaTex → ASCII tab, the reverse of `asciiToTex` (one column per beat, bar lines kept,
-      chord names above)
-- [ ] `{define}` from `%shape`, `base-fret` chosen so the diagram spans the fretted notes
-- [ ] Commands `copy-song-as-chordpro` and `export-song-as-chordpro` (`checkCallback`, the song
+      as annotations (R25) (`src/chordpro/write.ts`. Tokens that touch, as `G/`, stay one
+      annotation; brackets in a lyric become parentheses. Sections: `{x_songfolio_section: Name}`
+      before the comment, or before an environment whose section has a note, so the reader tells
+      a section from a lyric comment and a note from the name; an empty `[Chorus] (repeat)` is
+      `{chorus}`; a section of one tab is `{start_of_tab: Name}`; a verse holding a tab is written
+      as a comment section, since the tab would end the environment. Shapes of other instruments
+      than the guitar use a selector, `{define-ukulele: …}`)
+- [x] ➕ alphaTex → ASCII tab, the reverse of `asciiToTex` (one column per beat, bar lines kept,
+      chord names above) (`src/chordpro/texToAscii.ts`: strings named by the tuning, a new
+      system at each source line that starts a bar, `h`, `p`, slides, bends and vibrato drawn
+      after the fret; beats that give no notes are kept as written)
+- [x] `{define}` from `%shape`, `base-fret` chosen so the diagram spans the fretted notes
+      (base fret 1 while every fret fits in the first four, else the lowest fretted note)
+- [x] Commands `copy-song-as-chordpro` and `export-song-as-chordpro` (`checkCallback`, the song
       under the cursor or, in reading view, the first song of the note, as transpose finds them)
-- [ ] Round-trip test: every fixture and dev-vault song, export then import, the same model but
-      `%tab` rhythm (R26)
-- [ ] ➕ Check with the `chordpro` program (Homebrew or CPAN) and one app; record what each
-      ignores
-- [ ] Exit check
+      (2026-12-15: the song under the cursor, else every song of the note, as `editSongs` finds
+      them, one file with `{new_song}` between them; each song takes the note's properties. The
+      file is replaced through `vault.modify`; Obsidian lists `.cho` files only with "Detect all
+      file extensions" on, so the notice gives the path)
+- [x] Round-trip test: every fixture and dev-vault song, export then import, the same model but
+      `%tab` rhythm (R26) (`test/chordpro-export.test.ts`: chords at their columns, lyrics, tabs,
+      sections and notes, strumming, patterns, shapes and properties; runs of blank lines are
+      not compared. The reader reads `x_songfolio_pattern`, `_strum` and `_section` back)
+- [x] ➕ Check with the `chordpro` program (Homebrew or CPAN) and one app; record what each
+      ignores (2026-12-15: the reference program is skipped, as it is in neither Homebrew nor
+      the machine's tools; one app only) (2026-12-16: SongbookPro on the Android tablet opens
+      the exports as expected)
+- [x] Exit check (2026-12-16: every dev-vault song exports and imports back the same, but the
+      `%tab` rhythm (round-trip test); both commands checked on desktop and on the Android
+      tablet; SongbookPro opens the exports. The reference program check was skipped)
 
 ### Phase 16: docs and release 1.3.0
 

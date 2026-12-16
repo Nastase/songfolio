@@ -26,6 +26,7 @@ import { formatFrets, shapeErrors } from '../parser/shape';
 import { transposeChord } from '../parser/transpose';
 import { inlineToColumns } from './columns';
 import { readDefinition } from './define';
+import { SONGFOLIO_DIRECTIVES } from './write';
 
 // --- What is left out ------------------------------------------------------------------------
 
@@ -405,6 +406,15 @@ function readSong(source: readonly string[], options: ImportOptions): Omit<Chord
 
 	// Shapes, by chord: a later definition replaces an earlier one, as in ChordPro.
 	const shapes = new Map<string, (number | null)[]>();
+	// Strumming patterns from a Songfolio export.
+	const patterns: string[] = [];
+	/**
+	 * The section a Songfolio export named on the line before (`{x_songfolio_section: Intro}`): the
+	 * comment or environment that follows gives its note after the name.
+	 */
+	let sectionNamed: string | null = null;
+	/** `sectionNamed` as the line before left it: in effect for the current line. */
+	let naming: string | null = null;
 
 	// The block being written.
 	const lines: string[] = [];
@@ -517,6 +527,10 @@ function readSong(source: readonly string[], options: ImportOptions): Omit<Chord
 			lines.push(text);
 			return;
 		}
+		if (naming !== null && text.startsWith(naming)) {
+			header(naming, false, text.slice(naming.length).trim() || null);
+			return;
+		}
 		const alone = next === undefined || BLANK.test(next) || readDirective(next) !== null;
 		if (isSectionName(name) && environment === null && alone && filled.has(name.toLowerCase())) {
 			repeat(name);
@@ -606,11 +620,36 @@ function readSong(source: readonly string[], options: ImportOptions): Omit<Chord
 		}
 		if (name === 'chorus') return repeat(readLabel(value) ?? chorusName);
 		const start = /^start_of_(\w+)$/.exec(name);
-		if (start) return open(start[1] ?? '', value);
+		if (start) {
+			const kind = start[1] ?? '';
+			const label = readLabel(value);
+			if (naming !== null && label?.startsWith(naming)) {
+				const note = label.slice(naming.length).trim();
+				open(kind, naming);
+				if (note !== '') lines[section.header] = `[${headerText(naming)}] ${note}`;
+				return;
+			}
+			return open(kind, value);
+		}
 		if (/^end_of_\w+$/.test(name)) return close();
 		if (name === 'image') return leave('image');
 		if (LAYOUT.has(name)) return leave('layout');
 		if (FORMATTING.test(name)) return leave('formatting');
+		if (name === SONGFOLIO_DIRECTIVES.pattern) {
+			if (value !== '') patterns.push(`%pattern ${value}`);
+			return;
+		}
+		if (name === SONGFOLIO_DIRECTIVES.strum) {
+			if (value !== '') content(`%strum ${value}`);
+			return;
+		}
+		if (name === SONGFOLIO_DIRECTIVES.section) {
+			if (value === '') return;
+			close();
+			header(value, false);
+			sectionNamed = value;
+			return;
+		}
 		if (name.startsWith('x_')) return leave('custom');
 		leave('unknown');
 	};
@@ -620,6 +659,9 @@ function readSong(source: readonly string[], options: ImportOptions): Omit<Chord
 	source.forEach((line, index) => {
 		const directive = readDirective(line);
 		const env = current();
+		// A section named by a Songfolio export is given its note by the next line only.
+		naming = sectionNamed;
+		sectionNamed = null;
 		if (directive && (env?.kind !== 'tab' || /^end_of_/.test(directive.name) || isKnownDirective(directive.name))) {
 			directiveLine(directive, source.slice(index + 1).find((later) => !later.trimStart().startsWith('#')));
 			return;
@@ -651,7 +693,7 @@ function readSong(source: readonly string[], options: ImportOptions): Omit<Chord
 	});
 	close();
 
-	// Shapes go at the top of the block, checked against the instrument.
+	// Patterns and shapes go at the top of the block, shapes checked against the instrument.
 	const shapeLines: string[] = [];
 	for (const [name, frets] of shapes) {
 		if (transposed) leave('shapeTransposed');
@@ -659,7 +701,7 @@ function readSong(source: readonly string[], options: ImportOptions): Omit<Chord
 		else shapeLines.push(`%shape ${name} ${formatFrets(frets)}`);
 	}
 
-	const body = collapseBlanks([...shapeLines, '', ...lines]);
+	const body = collapseBlanks([...patterns, ...shapeLines, '', ...lines]);
 	const songKey = transposeKey(key, firstChordShift ?? shift().semitones) ?? key;
 	const artist = artists.length > 0 ? artists.join(', ') : (subtitles.shift() ?? null);
 	if (subtitles.length > 0) extra.set('subtitle', subtitles);
