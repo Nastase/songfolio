@@ -194,7 +194,7 @@ Decided 2026-12-16. English is the default language; European Portuguese is the 
 | Locale code (Astro, content folders) | `en` | `pt` |
 | `<html lang>`, `hreflang`, `og:locale` | `en`, `en`, `en_GB` | `pt-PT`, `pt-PT`, `pt_PT` |
 | URL prefix | none (`/songfolio/docs/sections`) | `/pt/` (`/songfolio/pt/docs/sections`) |
-| Name in the selector | English | Português |
+| In the selector (shown, then read out) | `EN`, "English" | `PT`, "Português" |
 | Dates | 9 December 2026 | 9 de dezembro de 2026 |
 
 **Routing.** Astro's built-in i18n routing, `defaultLocale: 'en'`, `locales: ['en', 'pt']`,
@@ -216,9 +216,12 @@ builds every internal link from `import.meta.env.BASE_URL`; `formatDate(locale, 
   not set and the first entry of `navigator.languages` starts with `pt` (`pt-PT`, `pt-BR`, `pt`),
   replace the location with the `/pt/` version of the same page, keeping the hash. It runs once:
   anything already saved wins, and nothing redirects from `/pt/` to English.
-- The selector is a pair of real links (`English`, `Português`), each pointing to the same page
-  in the other language, with `lang`, `hreflang` and `aria-current="true"` on the current one. It
-  works without JavaScript; with it, a click also saves `songfolio-lang`, so the choice sticks.
+- The selector (`sf-lang` in the design system's Site nav) is a pair of real links, one per
+  language, each pointing to the same page in that language, with `lang`, `hreflang` and
+  `aria-current="true"` on the current one. Each shows its code (`EN`, `PT`) followed by the
+  language's own name for screen readers only, so it is read as "EN English". On phones only the
+  other language shows. It works without JavaScript; with it, a click also saves
+  `songfolio-lang`, so the choice sticks.
 - Shared links and search engines are never redirected: a `/pt/…` link always opens in
   Portuguese, and crawlers find both versions through the `hreflang` links and the sitemap.
 
@@ -253,11 +256,13 @@ European Portuguese speaker reviews each page before its phase is closed.
 - `data-theme="light"` or `"dark"` on `<html>`, set before first paint by the same inline head
   script: the saved `localStorage['songfolio-theme']` if there is one, else
   `prefers-color-scheme`. No flash of the wrong theme.
-- The toggle is a `<button>` in the nav with an icon (sun or moon) and a translated
-  `aria-label` ("Switch to dark theme" / "Mudar para o tema escuro"), `aria-pressed` for dark. A
-  click switches and saves the choice. With nothing saved, a change of the system theme is
+- The toggle (`sf-theme` in the design system's Site nav) is a `<button>` in the nav with a
+  moon icon, a fixed, translated `aria-label` and `title` ("Dark theme" / "Tema escuro") and
+  `aria-pressed="true"` while the dark theme is on (glaze ground, filled moon). The label never
+  changes; only the pressed state does. A click switches and saves the choice. With nothing saved, a change of the system theme is
   followed live (`matchMedia` listener).
-- Without JavaScript the site follows `prefers-color-scheme` through CSS and the toggle is hidden.
+- Without JavaScript the site follows `prefers-color-scheme` through CSS and the toggle stays
+  hidden: it ships with the `hidden` attribute and the head script removes it.
 - The design system keys dark on `data-theme="dark"`; check that `tokens.css` also covers
   `prefers-color-scheme: dark` for the no-script case, or add that rule in the site's styles.
 
@@ -315,11 +320,18 @@ From the design system's "Responsive" section; the mockups follow them.
 | Tablet | 641–1024px | Sidebars fold away: docs sidebar → `sf-menu` at the top, release versions → a row of `sf-chip`, "On this page" hidden; Home's instrument cards in a 2 × 2 grid |
 | Desktop | 1025px and up | The desktop mockups as drawn |
 
-- **Nav on phones:** brand, GitHub and Install on the first row, the four links spread across a
-  second row. Links are never hidden behind a menu button. The language selector shortens to
-  `EN` / `PT` (full names stay in `aria-label` and `title`) and the theme toggle is an icon
-  button; both sit on the first row, every target 44px. Check the first row at 320px, in
-  Portuguese, whose labels run longer ("Instalar", "Notas de versão").
+- **Nav on tablets and phones** (1024px and below): brand, language selector, theme toggle and
+  Install on the first row, the four links on a second row. Links are never hidden behind a menu
+  button. On phones the links spread across the row, GitHub moves to the footer (which has the
+  same link), and the language selector shows only the other language as one 44px square. Below
+  380px the mark stands alone (the word "Songfolio" is still read out) and the links step down to
+  14px; links that still do not fit wrap to a third line instead of scrolling out of sight.
+  Measured in headless Chrome: the first row fits from 320px in both languages; the Portuguese
+  links fit one row from 360px, and wrap "Novidades" to a second line at 320px.
+- **Portuguese nav labels (proposed, for review):** "Funções", "Documentação", "Playground",
+  "Novidades", and "Instalar". "Funcionalidades" and "Notas de versão" were too long for a phone's
+  link row (they overflow by 60 to 100px at 390px). Page titles can be longer than nav labels:
+  the release notes page itself can be titled "Notas de versão".
 - **Portuguese runs longer:** nav links, buttons and card titles are checked in both languages at
   every width; nothing may rely on English word lengths.
 - **Home on phones:** the code chip moves under the screenshot instead of over it; instrument and
@@ -464,15 +476,15 @@ Notes on the workflow:
 - [ ] Retake `docs/images/song.png` and `docs/images/print.png` with Obsidian's accent colour set to
       cobalt `#1f4fa8`, so chords match the site (the README uses them too). Postponed
       (2026-12-16); does not block S1
-- [ ] Design system: styles for the nav's language selector (two links, full names on desktop
-      and tablet, `EN` / `PT` on phones) and theme toggle (icon button, sun and moon, 44px), as
-      part of `sf-nav` or as their own components; brand guide gains a "Languages" note (both
-      names written in their own language, no flags)
-- [ ] Canvas: `ui/Nav` and the Nav in every page board at 1440, 834 and 390px gain the selector
-      and the toggle; add a Portuguese `ui/Home` (a `locale` prop) to check longer copy, and the
-      phone nav's first row at 320px in Portuguese
-
-The two nav tasks above come before S1's Nav and Footer task; the rest do not block S1.
+- [x] Design system: styles for the nav's language selector and theme toggle, as part of
+      `sf-nav` (`sf-lang`, `sf-theme`, `sf-nav__wordmark`, `sf-visually-hidden`); the nav on two
+      rows at 1024px and below; Site nav guidelines and preview (English light, Portuguese dark);
+      a "Languages" section in the brand guide (2026-12-16). The selector shows `EN` / `PT` at
+      every width rather than full names, so the nav keeps one row on desktop in Portuguese
+- [x] Canvas: `ui/Nav` takes `locale` and `theme` props and every page board passes its theme;
+      `ui/Footer` takes `locale`; new boards `ui/HomePt` (desktop), `ui/HomePtPhone` (390px) and
+      `ui/NavNarrow` (both languages at 320px); the design system copy on the canvas updated, and
+      the tablet Playground board grown by 60px for the taller tablet nav (2026-12-16)
 
 ## Phase S1: scaffold `site/`, i18n, theme and guardrails
 
@@ -698,6 +710,10 @@ touch its sources and when a release is published, and the README links to it.
 - **Screenshots** on the site and in the README were taken with Obsidian's violet accent; see S0.
   They show Obsidian's interface in English, and the Portuguese pages reuse them as they are
   (with Portuguese `alt` text) unless a later decision adds Portuguese screenshots.
+- **The "New in" card on the Portuguese Home** takes its title and bullets from the newest GitHub
+  release, so they stay in English (marked `lang="en"`, as in `ui/HomePt`) under a Portuguese
+  eyebrow and link. If that reads badly, the alternative is a short hand-written summary per
+  language in the site's content, updated with each release.
 - **Plugin i18n is out of scope.** If the plugin is ever translated, the demos on `/pt/` should
   switch to its Portuguese strings, and this file's "plugin text stays English" decision goes.
 - **Mockups are the reference, not the code.** The canvas HTML uses inline styles for speed; the
