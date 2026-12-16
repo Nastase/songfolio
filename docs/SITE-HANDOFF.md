@@ -571,9 +571,15 @@ unchanged.
 renderers: header with chord diagrams, strumming pattern, chords over lyrics, ASCII tab, and one
 `%tab` example via alphaTab loaded lazily.
 
-- [ ] `site/src/shim/obsidian.ts`: `setIcon` (inline SVGs for the icons the renderers ask for),
+- [x] `site/src/shim/obsidian.ts`: `setIcon` (inline SVGs for the icons the renderers ask for),
       `setTooltip` (`title` / `aria-label`), `Notice` (a small toast), `Modal` (a `<dialog>`),
-      `MarkdownRenderChild` (a minimal lifecycle), and the types used
+      `MarkdownRenderChild` (a minimal lifecycle), and the types used. Also Obsidian's DOM
+      helpers on elements (`createDiv`, `createSvg`, `empty`, `toggleClass`, `setAttrs`,
+      `setCssProps`, `doc`, `win`, `instanceOf`, `isShown`, …, checked against the globals in
+      `obsidian.d.ts`), and inert `MarkdownView`, `TFile`, `TFolder`, `normalizePath` and `moment`
+      for the transpose and note code the render graph reaches. The site's Vite config aliases
+      `obsidian` to it, allows `..`, and loads alphaTab's `Bravura.woff2` as base64 as the
+      plugin's esbuild loader does
 - [ ] `SongDemo.ts` island: takes a `songsheet` block and properties, parses and renders it
 - [ ] Example songs loaded with `import.meta.glob('../../../dev-vault/Songs/*.md', { query: '?raw' })`;
       cut out the front matter and the `songsheet` block; never read `dev-vault/Private/`

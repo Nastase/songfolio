@@ -1,7 +1,12 @@
 # Third-party notices (website)
 
-The website hosts these fonts itself (`src/fonts/`, copied from the Fontsource packages by
-`npm run fonts`). The plugin's own notices are in the repository's root `THIRD_PARTY_NOTICES.md`.
+The song demos run the plugin's own code, so the site also ships what the plugin bundles: the
+chords-db chord data, alphaTab (Mozilla Public License 2.0) and the Bravura music font (SIL Open
+Font License 1.1). Their notices are in the repository's root `THIRD_PARTY_NOTICES.md` and apply
+to the site in the same way.
+
+The website also hosts these fonts itself (`src/fonts/`, copied from the Fontsource packages by
+`npm run fonts`):
 
 | Font | Files | Copyright | Licence |
 | ---- | ----- | --------- | ------- |
