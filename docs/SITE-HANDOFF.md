@@ -524,35 +524,46 @@ unchanged.
       `site/src/fonts` rather than `public/`, so Vite fingerprints them and adds the base path
       (`npm run fonts` copies them from Fontsource); Fraunces and DM Sans are the variable files
       with the optical-size axis the type scale uses. Notices in `site/THIRD_PARTY_NOTICES.md`
-- [ ] `<meta name="viewport" content="width=device-width, initial-scale=1">` in the layout, and
+- [x] `<meta name="viewport" content="width=device-width, initial-scale=1">` in the layout, and
       no fixed widths in page CSS (the media queries come from `bundle.css`)
 - [x] `src/i18n/`: `config.ts` (locales, codes from the table in **Languages (i18n)**), `ui.ts`
       (English strings and a Portuguese object typed to have every key), `utils.ts` (`t`,
       `localePath`, `alternatePath`, `formatDate`); the site has no unit tests yet, so `astro
       check` in the build catches a missing key, and the browser checks below cover the paths
 - [x] `src/i18n/GLOSSARY.md` with the first terms (nav, footer, Home); grows with each phase
-- [ ] `src/views/` and the thin wrappers in `pages/` and `pages/pt/` for Home and 404, the
-      pattern every later page follows
-- [ ] `layouts/Base.astro`: `lang` from the locale (`en` / `pt-PT`), translated title and
+- [x] `src/views/` and the thin wrappers in `pages/` and `pages/pt/` for Home and 404, the
+      pattern every later page follows. Home shows the mockup's hero heading and lead for now; the
+      404 is one page in both languages (English, then Portuguese with its own `lang`), with
+      `noindex`, no alternates, and a language selector that links to each home page
+- [x] `layouts/Base.astro`: `lang` from the locale (`en` / `pt-PT`), translated title and
       description props, canonical and `hreflang` alternates (`en`, `pt-PT`, `x-default`),
       `og:locale`, `class="sf-page"`, skip link to `main` (translated), and the inline head script
-      (`src/scripts/head.ts`): theme before paint, first-visit language redirect on English pages
-- [ ] Dark theme without JavaScript: `prefers-color-scheme: dark` gives the dark tokens when no
-      `data-theme` is set (check `tokens.css`; add the rule in the site's styles if missing)
-- [ ] `ThemeToggle` component as in **Theme toggle**: saves `songfolio-theme`, follows the system
+      (`src/scripts/head.ts`): theme before paint, first-visit language redirect on English pages.
+      The redirect saves `pt` as it happens, so it runs once; it keeps the query and hash
+- [x] Dark theme without JavaScript: `prefers-color-scheme: dark` gives the dark tokens when no
+      `data-theme` is set. `tokens.css` has no such rule, so `site/src/styles/site.css` repeats
+      the dark block under that media query: keep the two in step when the tokens change
+- [x] `ThemeToggle` component as in **Theme toggle**: saves `songfolio-theme`, follows the system
       while nothing is saved, hidden without JavaScript
-- [ ] `LanguageSelect` component as in **Languages (i18n)**: links to the same page in the other
+- [x] `LanguageSelect` component as in **Languages (i18n)**: links to the same page in the other
       language, `aria-current` on the current one, saves `songfolio-lang` on click
-- [ ] `Nav` and `Footer` components from the mockups, in both languages, with `aria-current` on
+- [x] `Nav` and `Footer` components from the mockups, in both languages, with `aria-current` on
       the current section; the nav's two-row phone layout with the selector and toggle on the
-      first row
-- [ ] Check by hand: a fresh profile with Portuguese first in the browser's languages opens `/`
+      first row. Nav "Install" goes to `/install/`, not straight to Obsidian. Measured in headless
+      Chrome, both languages: the nav is 73px tall from 1025px, 125px at 834–1024px and 106px on
+      phones, as in the mockups; the Portuguese links wrap only at 320px; nothing scrolls sideways
+      from 320px; all three fonts load from the site
+- [x] Check by hand: a fresh profile with Portuguese first in the browser's languages opens `/`
       and lands on `/pt/`; choosing English then sticks across reloads; a `/pt/` link opened
-      with an English browser stays in Portuguese; the theme survives reloads with no flash
+      with an English browser stays in Portuguese; the theme survives reloads with no flash.
+      Scripted with Puppeteer against `astro preview` (2026-12-16), 21 checks passing: those four,
+      plus `pt-BR`, the hash kept, live system-theme changes while nothing is saved, a saved
+      choice ignoring them, and without JavaScript (no redirect, dark from the system, toggle
+      hidden). Worth one look in a real browser too
 - [x] Favicon from the mark: `site/public/favicon.svg`, drawn from the nav's inline mark in the
       fixed light colours (the design system's Logos folder describes `songfolio-mark.svg` but does
       not hold the file)
-- [ ] Bundle check
+- [x] Bundle check: `main.js` and `styles.css` hashes match `main` (2026-12-16)
 
 ## Phase S2: plugin code on the site
 
@@ -720,6 +731,16 @@ touch its sources and when a release is published, and the README links to it.
 ---
 
 ## Open notes
+
+- **Node for the site:** Astro 7 needs Node 22.23.4 or later. The nvm default here was 22.18.0,
+  so S1 was built with Homebrew's Node 25 (`PATH=/opt/homebrew/bin:$PATH`); `nvm install 22`
+  or 24 also works. The plugin itself is unaffected.
+- **Astro telemetry:** Astro sends anonymous usage data from developer machines unless
+  `npx astro telemetry disable` is run once per machine. Set `ASTRO_TELEMETRY_DISABLED: 1` in
+  `site.yml` (S8).
+- **Portuguese copy:** the S1 strings (nav, footer, Home hero, 404, skip link) use the
+  imperative or impersonal form; they still need the native-speaker review, and the "Decide" on
+  the form of address in **Languages (i18n)** stays open until then.
 
 - **ChordPro shipped in 1.3.0** (released 2026-12-16), so the Features page and the "New in"
   card can show it as available.

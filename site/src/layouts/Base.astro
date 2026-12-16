@@ -1,0 +1,76 @@
+---
+import Footer from '../components/Footer.astro';
+import Nav, { type Section } from '../components/Nav.astro';
+import { defaultLocale, localeInfo, locales, storageKeys, type Locale } from '../i18n/config';
+import { alternatePath, localePath, t } from '../i18n/utils';
+import { applyHead, type HeadOptions } from '../scripts/head';
+import '../styles/fonts.css';
+import '../styles/tokens.css';
+import '../styles/bundle.css';
+import '../styles/site.css';
+
+interface Props {
+	locale: Locale;
+	/** The page's own title; the layout adds " · Songfolio" unless it already names Songfolio. */
+	title: string;
+	description?: string;
+	/** The nav section to mark as current. */
+	current?: Section;
+	/** False for a page with no other-language version (the 404): no alternates, no redirect. */
+	translated?: boolean;
+}
+
+const { locale, title, description = t(locale, 'site.description'), current = 'none', translated = true } = Astro.props;
+const pathname = Astro.url.pathname;
+const site = Astro.site ?? Astro.url;
+const fullTitle = title.includes('Songfolio') ? title : `${title} · Songfolio`;
+const canonical = translated ? new URL(pathname, site).href : null;
+const alternates = translated
+	? locales.map((l) => ({ hreflang: localeInfo[l].htmlLang, href: new URL(alternatePath(l, pathname), site).href }))
+	: [];
+const xDefault = translated ? new URL(alternatePath(defaultLocale, pathname), site).href : null;
+
+const headOptions: HeadOptions = {
+	ptPath: translated && locale === defaultLocale ? alternatePath('pt', pathname) : null,
+	langKey: storageKeys.lang,
+	themeKey: storageKeys.theme,
+};
+const headScript = `(${applyHead.toString()})(${JSON.stringify(headOptions)});`;
+---
+
+<!doctype html>
+<html lang={localeInfo[locale].htmlLang}>
+	<head>
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1" />
+		<script is:inline set:html={headScript} />
+		<title>{fullTitle}</title>
+		<meta name="description" content={description} />
+		{canonical && <link rel="canonical" href={canonical} />}
+		{!translated && <meta name="robots" content="noindex" />}
+		{alternates.map((a) => <link rel="alternate" hreflang={a.hreflang} href={a.href} />)}
+		{xDefault && <link rel="alternate" hreflang="x-default" href={xDefault} />}
+		<link rel="icon" href={localePath(defaultLocale, '/favicon.svg')} type="image/svg+xml" />
+		<meta name="color-scheme" content="light dark" />
+		<meta property="og:type" content="website" />
+		<meta property="og:site_name" content="Songfolio" />
+		<meta property="og:title" content={fullTitle} />
+		<meta property="og:description" content={description} />
+		{canonical && <meta property="og:url" content={canonical} />}
+		<meta property="og:locale" content={localeInfo[locale].ogLocale} />
+		{
+			translated &&
+				locales
+					.filter((l) => l !== locale)
+					.map((l) => <meta property="og:locale:alternate" content={localeInfo[l].ogLocale} />)
+		}
+	</head>
+	<body class="sf-page">
+		<a class="sf-skip" href="#main">{t(locale, 'skip.main')}</a>
+		<Nav locale={locale} current={current} pathname={translated ? pathname : localePath(locale, '/')} />
+		<main id="main" class="site-main" tabindex="-1">
+			<slot />
+		</main>
+		<Footer locale={locale} />
+	</body>
+</html>

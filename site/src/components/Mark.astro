@@ -1,0 +1,18 @@
+---
+/** The Songfolio mark, themed through the sf-mark classes. Decorative: give the name in text. */
+interface Props {
+	size?: number;
+}
+const { size = 32 } = Astro.props;
+---
+
+<svg class="sf-mark" width={size} height={size} viewBox="0 0 32 32" aria-hidden="true"
+	><rect class="sf-mark__tile" width="32" height="32" rx="8"></rect><path
+		class="sf-mark__grid"
+		stroke-width="1.5"
+		d="M9 9h14M9 9v14M14 9v14M18 9v14M23 9v14M9 14h14M9 19h14"></path><circle
+		class="sf-mark__dot"
+		cx="18"
+		cy="16.5"
+		r="2.8"></circle></svg
+>
