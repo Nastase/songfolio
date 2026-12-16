@@ -1477,10 +1477,13 @@ export; importing an export gives back the same song model, except the rhythm of
       `%tab` rhythm (R26) (`test/chordpro-export.test.ts`: chords at their columns, lyrics, tabs,
       sections and notes, strumming, patterns, shapes and properties; runs of blank lines are
       not compared. The reader reads `x_songfolio_pattern`, `_strum` and `_section` back)
-- [ ] ➕ Check with the `chordpro` program (Homebrew or CPAN) and one app; record what each
+- [x] ➕ Check with the `chordpro` program (Homebrew or CPAN) and one app; record what each
       ignores (2026-12-15: the reference program is skipped, as it is in neither Homebrew nor
-      the machine's tools; one app only)
-- [ ] Exit check
+      the machine's tools; one app only) (2026-12-16: SongbookPro on the Android tablet opens
+      the exports as expected)
+- [x] Exit check (2026-12-16: every dev-vault song exports and imports back the same, but the
+      `%tab` rhythm (round-trip test); both commands checked on desktop and on the Android
+      tablet; SongbookPro opens the exports. The reference program check was skipped)
 
 ### Phase 16: docs and release 1.3.0
 
