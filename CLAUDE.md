@@ -2,7 +2,8 @@
 
 Obsidian plugin that renders a full song for guitar, ukulele, baritone ukulele or cavaquinho
 (chords over lyrics, sections, strumming patterns, alphaTab tablature, ASCII tab, header with
-chord diagrams) from one `songsheet` code block, with PDF export on desktop.
+chord diagrams) from one `songsheet` code block, with PDF export on desktop and ChordPro import
+and export.
 
 The spec is `docs/SPEC.md`: syntax, properties, requirements
 R1–R17, architecture, risks and the phased plan. Read the relevant section before starting

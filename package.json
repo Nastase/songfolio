@@ -1,7 +1,7 @@
 {
 	"name": "songfolio",
-	"version": "1.2.0",
-	"description": "Obsidian plugin that renders a complete song for guitar, ukulele or cavaquinho from one songsheet code block.",
+	"version": "1.3.0",
+	"description": "Obsidian plugin that renders a complete song for guitar, ukulele or cavaquinho from one songsheet code block, and imports and exports ChordPro.",
 	"main": "main.js",
 	"type": "module",
 	"scripts": {
@@ -24,6 +24,7 @@
 		"baritone-ukulele",
 		"cavaquinho",
 		"chords",
+		"chordpro",
 		"tablature"
 	],
 	"author": "Pedro Anastácio",

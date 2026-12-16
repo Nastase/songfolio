@@ -1492,7 +1492,9 @@ export; importing an export gives back the same song model, except the rhythm of
 - [x] README: a "ChordPro" section (import, export, the mapping table, what is left out, `%tab`
       rhythm); "Import song from clipboard" names ChordPro
 - [x] README "Privacy": the file picker reads only the files you choose; still no network
-- [ ] `manifest.json` and `package.json`: description and the `chordpro` keyword
+- [x] `manifest.json` and `package.json`: description and the `chordpro` keyword (2026-12-16:
+      "… from one code block. Imports and exports ChordPro."; the overview line in `CLAUDE.md`.
+      `minAppVersion` stays 1.10.0: `no-unsupported-api` passes)
 - [ ] Release notes; tag `1.3.0` as in Phase 8; post in the forum thread
 
 ---
