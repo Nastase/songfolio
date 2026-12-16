@@ -1,0 +1,36 @@
+---
+/**
+ * A song drawn on the page by the plugin's own code (see src/demo/mount.ts). Without JavaScript,
+ * and until the plugin code has loaded, the song's source shows instead.
+ */
+import { exampleSong } from '../demo/songs';
+import '../styles/plugin.css';
+
+interface Props {
+	/** The note's name in dev-vault/Songs, without `.md`. */
+	song: string;
+	/** Accessible name of the demo region, in the page's language. */
+	label: string;
+}
+const { song, label } = Astro.props;
+const example = exampleSong(song);
+---
+
+<section class="sf-demo" aria-label={label} data-song={JSON.stringify(example)}>
+	<pre class="sf-code sf-demo__source"><code>{example.source}</code></pre>
+</section>
+
+<script>
+	import type { ExampleSong } from '../demo/songs';
+
+	const demos = document.querySelectorAll<HTMLElement>('.sf-demo[data-song]');
+	if (demos.length > 0) {
+		// The plugin's code loads only on pages with a demo, after the page itself.
+		const { mountSong } = await import('../demo/mount');
+		for (const demo of demos) {
+			const song = JSON.parse(demo.dataset.song ?? '{}') as ExampleSong;
+			demo.querySelector('.sf-demo__source')?.remove();
+			mountSong(demo.appendChild(document.createElement('div')), song);
+		}
+	}
+</script>
