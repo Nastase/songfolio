@@ -910,6 +910,9 @@ languages; the keyboard reaches everything with a visible focus ring; no horizon
 **Exit:** the site is live at https://nastase.github.io/songfolio, deploys on pushes to `main` that
 touch its sources and when a release is published, and the README links to it.
 
+**Status (2026-12-17):** live at https://nastase.github.io/songfolio/. Open: the release rebuild
+(needs the next release) and the custom domain (needs a registered domain).
+
 - [x] `.github/workflows/site.yml` as planned above (check action versions). Versions as of
       2026-12-17: checkout v7, setup-node v7, configure-pages v6, upload-pages-artifact v5,
       deploy-pages v5 (their major releases move to Node 24; upload-pages-artifact leaves out
@@ -926,8 +929,17 @@ touch its sources and when a release is published, and the README links to it.
       `workflow_dispatch` runs), and that run fetches the new notes and deploys `main`
 - [x] Repo Settings › Pages › Source: GitHub Actions. Set by the user on 2026-12-17; the API
       reports `build_type: workflow` and https://nastase.github.io/songfolio/
-- [ ] First deploy from `main` with `workflow_dispatch`; check every page and asset under
-      `/songfolio/` and `/songfolio/pt/`
+- [x] First deploy from `main` with `workflow_dispatch`; check every page and asset under
+      `/songfolio/` and `/songfolio/pt/`. Live 2026-12-17: the merge of #18 deployed by itself
+      (the push touched the workflow), so no `workflow_dispatch` was needed. All 146 files of
+      the Pages artifact are served byte for byte; unknown paths get the 404 page in both
+      languages; 58 pages load with no console errors or failed requests; tablature draws,
+      search finds results in both languages, the playground renders and transposes; Lighthouse
+      on the live home (both languages) and tablature pages: 100 in all four categories.
+      Found on the way: the npm that comes with Node 24 on GitHub is stricter than npm 11.6
+      and fails `npm ci` when `site/package-lock.json` lacks an entry the older npm accepts
+      missing (`@types/node`, on `main` before #17); #17's lockfile already had it. If CI's `npm ci` fails
+      with "Missing: … from lock file", run `npm install --prefix site` and commit the lock
 - [ ] Publish a release (the next one after 1.3.0) and check the notes page rebuilds by itself,
       in both languages
 - [x] README: link to the site at the top; `manifest.json` keeps `authorUrl` as it is unless decided.
