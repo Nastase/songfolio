@@ -1,0 +1,321 @@
+/*
+ * The docs pages, from the `ui/Docs` mockups: sidebar, article and "On this page" on desktops; the
+ * Docs menu over the article on tablets and phones. Article rules reach only the page's own
+ * Markdown (direct children of .docs-body), never the songs the plugin draws inside it.
+ */
+
+.docs-layout {
+	max-width: 1280px;
+	padding-top: 40px;
+	padding-bottom: var(--space-9);
+	display: flex;
+	gap: var(--space-7);
+	align-items: flex-start;
+}
+
+.docs-side {
+	flex: 0 0 240px;
+	display: flex;
+	flex-direction: column;
+	gap: var(--space-5);
+}
+
+.docs-article {
+	flex: 1 1 auto;
+	min-width: 0;
+	max-width: var(--prose-max);
+	display: flex;
+	flex-direction: column;
+	gap: 20px;
+}
+.docs-article > h1,
+.docs-article > p {
+	margin: 0;
+}
+
+.docs-lead {
+	color: var(--ink-muted);
+}
+
+/* Breadcrumb: Docs › Writing a song */
+.docs-crumbs ol {
+	margin: 0;
+	padding: 0;
+	list-style: none;
+	display: flex;
+	flex-wrap: wrap;
+	font: 400 14px/22px var(--font-sans);
+	color: var(--ink-muted);
+}
+.docs-crumbs li + li::before {
+	content: '›';
+	margin: 0 var(--space-2);
+}
+
+/* The page's Markdown */
+.docs-body {
+	display: flex;
+	flex-direction: column;
+	gap: 20px;
+	min-width: 0;
+}
+.docs-body > * {
+	margin: 0;
+}
+.docs-body > h2 {
+	margin-top: var(--space-5);
+	font-family: var(--font-display);
+	font-size: 26px;
+	line-height: 32px;
+	font-weight: 700;
+	letter-spacing: -0.005em;
+	font-variation-settings: 'opsz' 32;
+	scroll-margin-top: var(--space-5);
+}
+.docs-body > h3 {
+	margin-top: var(--space-3);
+	font: 600 18px/24px var(--font-sans);
+	scroll-margin-top: var(--space-5);
+}
+.docs-body > ul,
+.docs-body > ol {
+	padding-left: 22px;
+	display: flex;
+	flex-direction: column;
+	gap: var(--space-2);
+}
+.docs-body > ul > li > ul,
+.docs-body > ol > li > ul {
+	margin-top: var(--space-2);
+	padding-left: 22px;
+	display: flex;
+	flex-direction: column;
+	gap: var(--space-1);
+}
+.docs-body li::marker {
+	color: var(--ink-muted);
+}
+.docs-body > p > img {
+	display: block;
+	max-width: 100%;
+	height: auto;
+	border-radius: var(--radius-m);
+	box-shadow: var(--shadow-float);
+}
+
+/* Code inside a code block keeps the block's look, not the inline-code chip. */
+.sf-prose pre code {
+	padding: 0;
+	border-radius: 0;
+	background: none;
+	color: inherit;
+	font-size: inherit;
+}
+.docs-body > .sf-code {
+	max-width: 100%;
+}
+
+/* Tables scroll sideways inside their box on narrow screens, never the page. */
+.docs-table {
+	overflow-x: auto;
+	border-radius: var(--radius-m);
+}
+.docs-table--wide .sf-table {
+	min-width: 720px;
+}
+.docs-table .sf-table code {
+	white-space: nowrap;
+}
+.docs-table .sf-table th[scope='row'],
+.docs-table .sf-table td:first-child {
+	white-space: nowrap;
+}
+
+/* Callouts: the paragraph inside keeps the callout's text style. */
+.sf-callout__body {
+	display: flex;
+	flex-direction: column;
+	gap: var(--space-2);
+	min-width: 0;
+}
+.sf-callout__body > * {
+	margin: 0;
+}
+
+/* A live example: what you type beside what Songfolio draws. */
+.sf-card.docs-demo {
+	padding: 0;
+	flex-direction: row;
+	flex-wrap: wrap;
+	gap: 0;
+	overflow: hidden;
+}
+/* Each side starts at its content's width, so a short snippet sits beside its song and a long
+   one stacks above it. */
+.docs-demo__source {
+	flex: 1 1 auto;
+	min-width: 0;
+	box-sizing: border-box;
+	border-radius: 0;
+}
+.docs-demo__out {
+	flex: 1 1 260px;
+	box-sizing: border-box;
+	min-width: 0;
+	padding: var(--space-4) var(--space-5);
+	display: flex;
+	flex-direction: column;
+	gap: var(--space-3);
+}
+.sf-card.docs-demo--stack {
+	flex-direction: column;
+	flex-wrap: nowrap;
+}
+.docs-demo--stack > .docs-demo__source,
+.docs-demo--stack > .docs-demo__out {
+	flex: none;
+}
+
+/* Previous and next */
+.docs-pager {
+	display: flex;
+	flex-wrap: wrap;
+	gap: var(--space-4);
+	margin-top: var(--space-5);
+}
+.sf-card.docs-pager__link {
+	flex: 1 1 240px;
+	padding: var(--space-4) 20px;
+	gap: 2px;
+	text-decoration: none;
+}
+.docs-pager__link--next {
+	text-align: right;
+	margin-left: auto;
+}
+.docs-pager__link:hover {
+	border-color: var(--cobalt);
+}
+.docs-pager__link:focus-visible {
+	outline: 2px solid var(--focus);
+	outline-offset: 2px;
+}
+.docs-pager__label {
+	font: 400 14px/22px var(--font-sans);
+	color: var(--ink-muted);
+}
+.docs-pager__title {
+	font: 600 15px/20px var(--font-sans);
+	color: var(--cobalt);
+}
+
+.docs-meta {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0 var(--space-2);
+	font: 400 14px/22px var(--font-sans);
+	color: var(--ink-muted);
+}
+
+/* On this page */
+.docs-toc {
+	flex: 0 0 200px;
+	position: sticky;
+	top: var(--space-5);
+	display: flex;
+	flex-direction: column;
+	gap: var(--space-2);
+	font: 400 14px/22px var(--font-sans);
+}
+.docs-toc ul {
+	margin: 0;
+	padding: 0;
+	list-style: none;
+	display: flex;
+	flex-direction: column;
+	gap: var(--space-2);
+}
+.docs-toc a {
+	display: block;
+	padding-left: var(--space-3);
+	border-left: 2px solid var(--line);
+	color: var(--ink);
+	text-decoration: none;
+}
+.docs-toc a:hover {
+	color: var(--cobalt);
+}
+.docs-toc a[aria-current] {
+	border-left-color: var(--terracotta);
+	color: var(--cobalt-strong);
+	font-weight: 600;
+}
+.docs-toc a:focus-visible {
+	outline: 2px solid var(--focus);
+	outline-offset: 2px;
+}
+
+/* The docs index: each group's pages as cards. */
+.docs-index__group {
+	display: flex;
+	flex-direction: column;
+	gap: var(--space-4);
+	margin-top: var(--space-4);
+}
+.docs-index__group > h2 {
+	margin: 0;
+}
+.docs-index__list {
+	margin: 0;
+	padding: 0;
+	list-style: none;
+	display: grid;
+	grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+	gap: var(--space-3);
+}
+.sf-card.docs-index__card {
+	height: 100%;
+	gap: var(--space-1);
+	padding: var(--space-4);
+	text-decoration: none;
+}
+.docs-index__card:hover {
+	border-color: var(--cobalt);
+}
+.docs-index__card:hover .sf-card__title {
+	color: var(--cobalt);
+}
+.docs-index__card:focus-visible {
+	outline: 2px solid var(--focus);
+	outline-offset: 2px;
+}
+
+/* Tablets and phones: the Docs menu over the article, no "On this page". */
+@media (max-width: 1024px) {
+	.docs-layout {
+		flex-direction: column;
+		align-items: stretch;
+		gap: var(--space-5);
+		padding-top: var(--space-5);
+	}
+	.docs-article {
+		max-width: none;
+	}
+}
+
+@media (max-width: 640px) {
+	.docs-layout {
+		padding-bottom: var(--space-8);
+	}
+	.docs-article,
+	.docs-body {
+		gap: var(--space-4);
+	}
+	.docs-body > h2 {
+		font-size: 22px;
+		line-height: 28px;
+	}
+	.docs-demo__out {
+		padding: var(--space-4);
+	}
+}

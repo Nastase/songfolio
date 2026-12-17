@@ -1,0 +1,40 @@
+---
+/** The docs' front page, in either language: every page by group, with its description. */
+import type { Locale } from '../i18n/config';
+import { inline } from '../i18n/inline';
+import { localePath, t } from '../i18n/utils';
+import DocsLayout from '../layouts/DocsLayout.astro';
+import { docSidebar } from '../docs/pages';
+
+interface Props {
+	locale: Locale;
+}
+const { locale } = Astro.props;
+const groups = await docSidebar(locale);
+---
+
+<DocsLayout locale={locale} title={t(locale, 'docs.title')} description={t(locale, 'docs.description')}>
+	<article class="sf-prose docs-article">
+		<h1 class="display-l">{t(locale, 'docs.title')}</h1>
+		<p class="lead docs-lead" set:html={inline(t(locale, 'docs.lead'))} />
+		{
+			groups.map(({ group, pages }) => (
+				<section class="docs-index__group" aria-labelledby={`group-${group}`}>
+					<h2 class="display-s" id={`group-${group}`}>
+						{t(locale, `docs.group.${group}`)}
+					</h2>
+					<ul class="docs-index__list">
+						{pages.map((page) => (
+							<li>
+								<a class="sf-card docs-index__card" href={localePath(locale, `/docs/${page.slug}/`)}>
+									<span class="sf-card__title">{page.title}</span>
+									<span class="sf-card__text" set:html={inline(page.description)} />
+								</a>
+							</li>
+						))}
+					</ul>
+				</section>
+			))
+		}
+	</article>
+</DocsLayout>

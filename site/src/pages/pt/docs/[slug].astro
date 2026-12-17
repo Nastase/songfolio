@@ -1,0 +1,12 @@
+---
+import type { GetStaticPaths } from 'astro';
+import { docPages, type DocPage } from '../../../docs/pages';
+import Doc from '../../../views/Doc.astro';
+
+export const getStaticPaths = (async () =>
+	(await docPages('pt')).map((page) => ({ params: { slug: page.slug }, props: { page } }))) satisfies GetStaticPaths;
+
+const { page } = Astro.props as { page: DocPage };
+---
+
+<Doc locale="pt" page={page} />

@@ -38,6 +38,34 @@ export const en = {
 	'notFound.heading': 'Page not found',
 	'notFound.body': 'There is no page at this address. It may have moved, or the link may be mistyped.',
 	'notFound.home': 'Go to the home page',
+
+	'docs.title': 'Docs',
+	'docs.description':
+		'How to write a song in a songsheet block, every property and setting, and what each Songfolio command does.',
+	'docs.lead':
+		'Everything a `songsheet` block can hold, the properties and settings that shape it, and what each command does. Every example on these pages is drawn by the plugin itself.',
+	'docs.nav': 'Docs',
+	'docs.menu': 'Docs menu',
+	'docs.group.getting-started': 'Getting started',
+	'docs.group.writing': 'Writing a song',
+	'docs.group.reference': 'Reference',
+	'docs.group.library': 'Library and playing',
+	'docs.toc': 'On this page',
+	'docs.breadcrumb': 'Breadcrumb',
+	'docs.previous': 'Previous',
+	'docs.next': 'Next',
+	'docs.pager': 'Previous and next page',
+	'docs.edit': 'Edit this page on GitHub',
+	'docs.playground': 'Try it in the playground',
+	'docs.youWrite': 'You write',
+	'docs.draws': 'Songfolio draws',
+	'docs.demo': 'Example drawn by Songfolio',
+	'docs.search': 'Search the docs',
+	'docs.searchPlaceholder': 'capo, %shape…',
+	'docs.searchOne': '1 result',
+	'docs.searchMany': '{n} results',
+	'docs.searchNone': 'No results',
+	'docs.searchUnavailable': 'Search works on the published site only.',
 } as const;
 
 export type UiKey = keyof typeof en;
@@ -78,6 +106,34 @@ export const pt: Record<UiKey, string> = {
 	'notFound.heading': 'Página não encontrada',
 	'notFound.body': 'Não existe nenhuma página neste endereço. Pode ter mudado de sítio, ou a ligação pode ter um erro.',
 	'notFound.home': 'Ir para a página inicial',
+
+	'docs.title': 'Documentação',
+	'docs.description':
+		'Como escrever uma canção num bloco songsheet, todas as propriedades e definições, e o que faz cada comando do Songfolio.',
+	'docs.lead':
+		'Tudo o que um bloco `songsheet` pode conter, as propriedades e definições que lhe dão forma, e o que faz cada comando. Todos os exemplos destas páginas são desenhados pelo próprio plugin.',
+	'docs.nav': 'Documentação',
+	'docs.menu': 'Menu da documentação',
+	'docs.group.getting-started': 'Primeiros passos',
+	'docs.group.writing': 'Escrever uma canção',
+	'docs.group.reference': 'Referência',
+	'docs.group.library': 'Biblioteca e tocar',
+	'docs.toc': 'Nesta página',
+	'docs.breadcrumb': 'Localização',
+	'docs.previous': 'Anterior',
+	'docs.next': 'Seguinte',
+	'docs.pager': 'Página anterior e seguinte',
+	'docs.edit': 'Editar esta página no GitHub',
+	'docs.playground': 'Experimentar no playground',
+	'docs.youWrite': 'O que escreve',
+	'docs.draws': 'O que o Songfolio desenha',
+	'docs.demo': 'Exemplo desenhado pelo Songfolio',
+	'docs.search': 'Pesquisar na documentação',
+	'docs.searchPlaceholder': 'capotraste, %shape…',
+	'docs.searchOne': '1 resultado',
+	'docs.searchMany': '{n} resultados',
+	'docs.searchNone': 'Sem resultados',
+	'docs.searchUnavailable': 'A pesquisa só funciona no site publicado.',
 };
 
 export const ui = { en, pt } as const;

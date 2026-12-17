@@ -1,0 +1,94 @@
+---
+/**
+ * A docs page in either language: breadcrumb, title, the description as the lead, the page's
+ * Markdown (drawn by docs/markdown.ts, with live songs), previous and next, and links to the
+ * playground and to the page's source on GitHub.
+ */
+import { render } from 'astro:content';
+import type { Locale } from '../i18n/config';
+import { inline } from '../i18n/inline';
+import { localePath, t } from '../i18n/utils';
+import DocsLayout from '../layouts/DocsLayout.astro';
+import { docPages, type DocPage } from '../docs/pages';
+import '../styles/plugin.css';
+
+interface Props {
+	locale: Locale;
+	page: DocPage;
+}
+const { locale, page } = Astro.props;
+const pages = await docPages(locale);
+const index = pages.findIndex((p) => p.slug === page.slug);
+const previous = pages[index - 1];
+const next = pages[index + 1];
+const { Content, headings } = await render(page.entry);
+const toc = headings.filter((heading) => heading.depth === 2);
+const href = (p: DocPage) => localePath(locale, `/docs/${p.slug}/`);
+const edit = `https://github.com/Nastase/songfolio/edit/main/site/src/content/docs/${locale}/${page.slug}.md`;
+// The meta description is plain text: no Markdown backticks.
+const description = page.description.replace(/`/g, '');
+---
+
+<DocsLayout locale={locale} title={page.title} description={description} current={{ slug: page.slug, title: page.title }}>
+	<article class="sf-prose docs-article" data-pagefind-body>
+		<nav class="docs-crumbs" aria-label={t(locale, 'docs.breadcrumb')} data-pagefind-ignore>
+			<ol>
+				<li><a href={localePath(locale, '/docs/')}>{t(locale, 'docs.title')}</a></li>
+				<li>{t(locale, `docs.group.${page.group}`)}</li>
+			</ol>
+		</nav>
+		<h1 class="display-l">{page.title}</h1>
+		<p class="lead docs-lead" set:html={inline(page.description)} />
+		<div class="docs-body">
+			<Content />
+		</div>
+		{
+			(previous || next) && (
+		<nav class="docs-pager" aria-label={t(locale, 'docs.pager')} data-pagefind-ignore>
+			{
+				previous && (
+					<a class="sf-card docs-pager__link" href={href(previous)} rel="prev">
+						<span class="docs-pager__label">{t(locale, 'docs.previous')}</span>
+						<span class="docs-pager__title">← {previous.title}</span>
+					</a>
+				)
+			}
+			{
+				next && (
+					<a class="sf-card docs-pager__link docs-pager__link--next" href={href(next)} rel="next">
+						<span class="docs-pager__label">{t(locale, 'docs.next')}</span>
+						<span class="docs-pager__title">{next.title} →</span>
+					</a>
+				)
+			}
+		</nav>
+			)
+		}
+		<p class="docs-meta" data-pagefind-ignore>
+			<a href={localePath(locale, '/playground/')}>{t(locale, 'docs.playground')}</a>
+			<span aria-hidden="true">·</span>
+			<a href={edit}>{t(locale, 'docs.edit')}</a>
+		</p>
+	</article>
+	{
+		toc.length > 0 && (
+			<aside slot="toc" class="docs-toc sf-desktop-only" aria-labelledby="docs-toc-heading">
+				<p class="sf-eyebrow" id="docs-toc-heading">
+					{t(locale, 'docs.toc')}
+				</p>
+				<ul>
+					{toc.map((heading) => (
+						<li>
+							<a href={`#${heading.slug}`}>{heading.text}</a>
+						</li>
+					))}
+				</ul>
+			</aside>
+		)
+	}
+</DocsLayout>
+
+<script>
+	import '../demo/hydrate';
+	import '../docs/toc';
+</script>

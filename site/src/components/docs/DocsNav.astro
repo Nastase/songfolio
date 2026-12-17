@@ -1,0 +1,92 @@
+---
+/** The docs pages by group, with the current page marked: the sidebar, and the body of the Docs menu. */
+import type { Locale } from '../../i18n/config';
+import { localePath, t } from '../../i18n/utils';
+import { docSidebar } from '../../docs/pages';
+
+interface Props {
+	locale: Locale;
+	/** The current page's slug; none on the docs index. */
+	current?: string;
+	/** `menu` lays the groups out in columns, for the Docs menu on tablets and phones. */
+	variant?: 'side' | 'menu';
+}
+const { locale, current, variant = 'side' } = Astro.props;
+const groups = await docSidebar(locale);
+---
+
+<nav class:list={['docs-nav', `docs-nav--${variant}`]} aria-label={t(locale, 'docs.nav')}>
+	{
+		groups.map(({ group, pages }) => (
+			<div class="docs-nav__group">
+				<p class="sf-eyebrow docs-nav__heading">{t(locale, `docs.group.${group}`)}</p>
+				<ul class="docs-nav__list">
+					{pages.map((page) => (
+						<li>
+							<a
+								class="docs-nav__link"
+								href={localePath(locale, `/docs/${page.slug}/`)}
+								aria-current={page.slug === current ? 'page' : undefined}
+							>
+								{page.title}
+							</a>
+						</li>
+					))}
+				</ul>
+			</div>
+		))
+	}
+</nav>
+
+<style>
+	.docs-nav {
+		display: flex;
+		flex-direction: column;
+		gap: var(--space-5);
+	}
+	.docs-nav--menu {
+		flex-direction: row;
+		flex-wrap: wrap;
+		gap: var(--space-4) var(--space-6);
+	}
+	.docs-nav--menu .docs-nav__group {
+		flex: 1 1 200px;
+	}
+	.docs-nav__heading {
+		margin-bottom: var(--space-2);
+	}
+	.docs-nav__list {
+		margin: 0;
+		padding: 0;
+		list-style: none;
+		display: flex;
+		flex-direction: column;
+		gap: 2px;
+	}
+	.docs-nav__link {
+		display: flex;
+		align-items: center;
+		min-height: 36px;
+		padding: 0 var(--space-3);
+		border-radius: var(--radius-m);
+		color: var(--ink);
+		font: 400 15px/20px var(--font-sans);
+		text-decoration: none;
+	}
+	.docs-nav__link:hover {
+		background: var(--glaze);
+	}
+	.docs-nav__link[aria-current='page'] {
+		background: var(--glaze);
+		color: var(--cobalt-strong);
+		font-weight: 600;
+	}
+	.docs-nav__link:focus-visible {
+		outline: 2px solid var(--focus);
+		outline-offset: 2px;
+	}
+	/* Touch screens get full-size targets. */
+	.docs-nav--menu .docs-nav__link {
+		min-height: 44px;
+	}
+</style>

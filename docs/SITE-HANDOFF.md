@@ -666,28 +666,64 @@ renderers: header with chord diagrams, strumming pattern, chords over lyrics, AS
 **Exit:** every page in the docs sidebar exists in English and Portuguese, nothing in the README is
 missing from the docs, and each docs example renders live.
 
-- [ ] Content collection `docs` over `content/docs/{en,pt}/` with front matter `title`, `group`,
+- [x] Content collection `docs` over `content/docs/{en,pt}/` with front matter `title`, `group`,
       `order`, `description`, and `translatedFrom` on Portuguese pages; group names translated
-      through `ui.ts`
-- [ ] Build check: every docs page exists in both languages with the same `group` and `order`
-- [ ] `docs/[...slug].astro` from `ui/Docs`: sidebar with groups, breadcrumb, "On this page" from
-      the headings, previous/next, "Edit this page on GitHub"
-- [ ] Tablet and phone: the sidebar as a "Docs menu" (`sf-menu`) at the top naming the current
-      page; "On this page" hidden; wide tables scroll inside their box
-- [ ] Docs styles: tables (`sf-table`), callouts (`sf-callout`), code (`sf-code`), inline code
-- [ ] A Markdown way to render a live song in a page (a `songsheet` fence rendered by `SongDemo`)
-- [ ] Getting started: Installing, Your first song
-- [ ] Writing a song: Chords and lyrics, Sections, Strumming patterns, Chord diagrams and shapes,
+      through `ui.ts`. `src/content.config.ts` (glob loader, `{en,pt}/*.md`); the groups and their
+      order are in `src/docs/groups.ts`, their names `docs.group.<id>` in `ui.ts`. `description`
+      is both the meta description and the lead under the title (inline Markdown)
+- [x] Build check: every docs page exists in both languages with the same `group` and `order`
+      (`src/docs/pages.ts`, run by every docs route: a page missing in one language, a different
+      group or order, two pages in one place, or a Portuguese page without `translatedFrom` fails
+      the build). **Changed:** `translatedFrom` records the **date** the English page was
+      translated from (`2026-12-17`), not a commit: PRs are squash-merged, so a branch commit never
+      reaches `main`. Find stale translations with
+      `git log --since=<translatedFrom> -- site/src/content/docs/en/<slug>.md`
+- [x] `docs/[slug].astro` from `ui/Docs`: sidebar with groups, breadcrumb, "On this page" from
+      the headings, previous/next, "Edit this page on GitHub". Views `Doc.astro` and
+      `DocsIndex.astro` (`/docs/` lists every page by group with its description), frame
+      `layouts/DocsLayout.astro`, sidebar `components/docs/DocsNav.astro`. "On this page" marks
+      the section being read (`docs/toc.ts`). The sidebar is not sticky: at 900px high it is
+      taller than the screen
+- [x] Tablet and phone: the sidebar as a "Docs menu" (`sf-menu`) at the top naming the current
+      page; "On this page" hidden; wide tables scroll inside their box (tables of four columns or
+      more keep a 720px minimum width there rather than squeeze)
+- [x] Docs styles: tables (`sf-table`), callouts (`sf-callout`), code (`sf-code`), inline code
+      (`styles/docs.css`; Markdown rules reach only the page's own blocks, never the songs drawn
+      inside it)
+- [x] A Markdown way to render a live song in a page (a `songsheet` fence rendered by `SongDemo`).
+      Astro 7 renders Markdown with Sätteri, not remark/rehype: `src/docs/markdown.ts` is a
+      Sätteri hast plugin (registered in `astro.config.mjs`, so it imports only pure code) that
+      turns a `songsheet` fence into "You write" beside "Songfolio draws", the same `.sf-demo`
+      markup `SongDemo` makes, mounted by the shared `demo/hydrate.ts`. Words after `songsheet`
+      are note properties (`time=3/4 instrument="baritone ukulele"`), plus `focus=…` and `stack`;
+      a source line over 28 characters stacks by itself. Other fences get `sf-code` (no syntax
+      highlighter), tables `sf-table`, and `> [!NOTE]` / `> [!WARNING]` become callouts. Code
+      colouring moved to `demo/highlight.ts` (parser only)
+- [x] Getting started: Installing, Your first song
+- [x] Writing a song: Chords and lyrics, Sections, Strumming patterns, Chord diagrams and shapes,
       Tablature, ASCII tab, Errors
-- [ ] Reference: Song properties, Instruments, Settings
-- [ ] Library and playing: Song library, Importing a song, ChordPro, Transposing, Playing a song,
-      Printing a song
-- [ ] The Portuguese version of every page above, reviewed by a native speaker; glossary updated
-- [ ] "Edit this page on GitHub" points to the file in the page's own language
-- [ ] **Decide:** search (Pagefind at build time, no network, one index per language) or none at
-      first
-- [ ] **Decide:** README stays the full reference too, or shrinks to a summary that links to the
-      docs (the store page shows the README)
+- [x] Reference: Song properties, Instruments, Settings
+- [x] Library and playing: Song library, Importing a song, ChordPro, Transposing, Playing a song,
+      Printing a song. Every README section has a home: Editing help is in "Your first song";
+      Privacy, Limits, Feedback and Credits are in "Installing". Development and Releasing stay in
+      the README only (for contributors, not users)
+- [ ] The Portuguese version of every page above, reviewed by a native speaker; glossary updated.
+      Translated and glossary updated (2026-12-17); the native-speaker review is still to do
+- [x] "Edit this page on GitHub" points to the file in the page's own language
+- [x] **Decide:** search (Pagefind at build time, no network, one index per language) or none at
+      first. 2026-12-17: Pagefind. `npm run build` runs `pagefind --site dist` after Astro; only
+      the docs articles are indexed (`data-pagefind-body`, demos and page furniture
+      `data-pagefind-ignore`), one index per `<html lang>`. The field (`DocsSearch.astro`) uses
+      Pagefind's JS API with the site's own result list, loads the index on first focus, and is
+      hidden without JavaScript; under `astro dev` there is no index, and it says so. Results
+      link to the page in the reader's language
+- [x] **Decide:** README stays the full reference too, or shrinks to a summary that links to the
+      docs (the store page shows the README). 2026-12-17: the README stays the full reference;
+      revisit after the site is live (S8). A change to a feature updates both
+- [x] Link check: `scripts/check-links.mjs` runs at the end of `npm run build` (and alone as
+      `npm run links`): every internal link and `#anchor` in `dist/` must exist. Routes of later
+      phases (`/playground/`, `/releases/`, `/install/`) are listed in its `PENDING` until built:
+      remove each in its phase
 
 ## Phase S5: playground
 
@@ -816,10 +852,10 @@ touch its sources and when a release is published, and the README links to it.
   ScrollMode.Off` in `src/render/tab`, its own `fix(tab)` commit); it changes `main.js`, so it
   reaches Obsidian users with the next plugin release. The playground (S5) can show a `%tab` in
   a scrolling pane.
-- **Docs links from Home and Features** point at the S4 slugs (`/docs/chords-and-lyrics/`,
-  `/docs/chord-diagrams-and-shapes/`, `/docs/strumming-patterns/`, `/docs/tablature/`,
-  `/docs/instruments/`, `/docs/transposing/`, `/docs/playing-a-song/`,
-  `/docs/printing-a-song/`, `/docs/song-library/`, `/docs/chordpro/`) and 404 until S4 writes
-  them; `/install/` 404s until S7. Keep those slugs in S4.
+- **Docs links from Home and Features** point at the S4 slugs, which exist since S4; the link
+  check keeps them working. `/playground/`, `/releases/` and `/install/` 404 until S5, S6 and S7.
+- **Docs and the plugin move together:** a change to a feature updates `README.md`, the English
+  docs page, and the Portuguese page (or leaves it for translation: `translatedFrom` shows it is
+  older). Docs examples are live, so a syntax change shows up on the page at once.
 - **Design system changes** go in the design system artifact first, then are copied to
   `site/src/styles/`, so the two do not drift.

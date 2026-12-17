@@ -1,6 +1,8 @@
+import { satteri } from '@astrojs/markdown-satteri';
 import { defineConfig } from 'astro/config';
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
+import { docsMarkdown } from './src/docs/markdown.ts';
 
 const shim = fileURLToPath(new URL('./src/shim/obsidian.ts', import.meta.url));
 
@@ -29,6 +31,12 @@ export default defineConfig({
 		defaultLocale: 'en',
 		locales: ['en', 'pt'],
 		routing: { prefixDefaultLocale: false },
+	},
+	markdown: {
+		// The docs draw code in the design system's style, and songsheet fences as live songs
+		// (src/docs/markdown.ts), so no syntax highlighter.
+		syntaxHighlight: false,
+		processor: satteri({ hastPlugins: [docsMarkdown()] }),
 	},
 	vite: {
 		plugins: [woff2AsBase64],

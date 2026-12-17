@@ -1,0 +1,177 @@
+---
+/**
+ * Search over the docs of the page's language, with Pagefind: its index is built from the
+ * published pages after `astro build` (`pagefind --site dist`), one per language, and loaded from
+ * the site itself the first time the field is used. Nothing leaves the browser. Without
+ * JavaScript, or in `astro dev` where there is no index, the field explains or stays hidden.
+ */
+import type { Locale } from '../../i18n/config';
+import { t } from '../../i18n/utils';
+
+interface Props {
+	locale: Locale;
+	/** Unique on the page: the sidebar and the Docs menu each have a search field. */
+	id: string;
+}
+const { locale, id } = Astro.props;
+const strings = {
+	one: t(locale, 'docs.searchOne'),
+	many: t(locale, 'docs.searchMany'),
+	none: t(locale, 'docs.searchNone'),
+	unavailable: t(locale, 'docs.searchUnavailable'),
+};
+---
+
+<form class="docs-search" role="search" hidden data-docs-search data-strings={JSON.stringify(strings)}>
+	<label class="sf-field" for={id}>
+		{t(locale, 'docs.search')}
+		<input
+			class="sf-field__input"
+			id={id}
+			type="search"
+			placeholder={t(locale, 'docs.searchPlaceholder')}
+			autocomplete="off"
+			spellcheck="false"
+			aria-describedby={`${id}-status`}
+		/>
+	</label>
+	<p class="docs-search__status" id={`${id}-status`} aria-live="polite"></p>
+	<ul class="docs-search__results"></ul>
+</form>
+
+<script>
+	interface PagefindResult {
+		url: string;
+		excerpt: string;
+		meta: { title?: string };
+	}
+	interface Pagefind {
+		options(options: Record<string, unknown>): Promise<void>;
+		debouncedSearch(query: string, options?: unknown, ms?: number): Promise<{ results: { data(): Promise<PagefindResult> }[] } | null>;
+	}
+
+	const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+	let pagefind: Promise<Pagefind | null> | null = null;
+
+	/** Pagefind's own script, from the built site; null where there is none (astro dev). */
+	function load(): Promise<Pagefind | null> {
+		pagefind ??= import(/* @vite-ignore */ `${base}pagefind/pagefind.js`)
+			.then(async (module: Pagefind) => {
+				await module.options({ baseUrl: base, excerptLength: 18 });
+				return module;
+			})
+			.catch(() => null);
+		return pagefind;
+	}
+
+	for (const form of document.querySelectorAll<HTMLFormElement>('[data-docs-search]')) {
+		const input = form.querySelector('input')!;
+		const status = form.querySelector('.docs-search__status')!;
+		const list = form.querySelector('.docs-search__results')!;
+		const strings = JSON.parse(form.dataset.strings ?? '{}') as Record<'one' | 'many' | 'none' | 'unavailable', string>;
+		form.hidden = false;
+		form.addEventListener('submit', (event) => event.preventDefault());
+		input.addEventListener('focus', () => void load(), { once: true });
+		input.addEventListener('keydown', (event) => {
+			if (event.key === 'Escape' && input.value) {
+				input.value = '';
+				input.dispatchEvent(new Event('input'));
+			}
+		});
+		input.addEventListener('input', async () => {
+			const query = input.value.trim();
+			const search = await load();
+			if (input.value.trim() !== query) return;
+			if (!query) {
+				status.textContent = '';
+				list.replaceChildren();
+				return;
+			}
+			if (!search) {
+				status.textContent = strings.unavailable;
+				return;
+			}
+			const found = await search.debouncedSearch(query, {}, 250);
+			// null: a newer search replaced this one.
+			if (!found || input.value.trim() !== query) return;
+			const results = await Promise.all(found.results.slice(0, 8).map((result) => result.data()));
+			const count = found.results.length;
+			status.textContent = count === 0 ? strings.none : count === 1 ? strings.one : strings.many.replace('{n}', String(count));
+			list.replaceChildren(
+				...results.map((result) => {
+					const item = document.createElement('li');
+					const link = item.appendChild(document.createElement('a'));
+					link.className = 'docs-search__result';
+					link.href = result.url;
+					const title = link.appendChild(document.createElement('span'));
+					title.className = 'docs-search__title';
+					title.textContent = result.meta.title ?? result.url;
+					const excerpt = link.appendChild(document.createElement('span'));
+					excerpt.className = 'docs-search__excerpt';
+					// Pagefind escapes the page text and adds only <mark> around the matches.
+					excerpt.innerHTML = result.excerpt;
+					return item;
+				}),
+			);
+		});
+	}
+</script>
+
+<style>
+	.docs-search {
+		display: flex;
+		flex-direction: column;
+		gap: var(--space-2);
+	}
+	.docs-search[hidden] {
+		display: none;
+	}
+	.docs-search__status {
+		margin: 0;
+		font: 400 13px/18px var(--font-sans);
+		color: var(--ink-muted);
+	}
+	.docs-search__status:empty {
+		display: none;
+	}
+	.docs-search__results {
+		margin: 0;
+		padding: 0;
+		list-style: none;
+		display: flex;
+		flex-direction: column;
+		gap: 2px;
+	}
+	.docs-search__results:empty {
+		display: none;
+	}
+	.docs-search__results :global(.docs-search__result) {
+		display: flex;
+		flex-direction: column;
+		gap: 2px;
+		padding: var(--space-2) var(--space-3);
+		border-radius: var(--radius-m);
+		text-decoration: none;
+		color: var(--ink);
+	}
+	.docs-search__results :global(.docs-search__result:hover) {
+		background: var(--glaze);
+	}
+	.docs-search__results :global(.docs-search__result:focus-visible) {
+		outline: 2px solid var(--focus);
+		outline-offset: 2px;
+	}
+	.docs-search__results :global(.docs-search__title) {
+		font: 600 15px/20px var(--font-sans);
+		color: var(--cobalt);
+	}
+	.docs-search__results :global(.docs-search__excerpt) {
+		font: 400 13px/19px var(--font-sans);
+		color: var(--ink-muted);
+	}
+	.docs-search__results :global(mark) {
+		background: none;
+		color: var(--ink);
+		font-weight: 600;
+	}
+</style>
