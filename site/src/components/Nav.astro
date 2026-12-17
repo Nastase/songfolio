@@ -6,7 +6,7 @@ import LanguageSelect from './LanguageSelect.astro';
 import Mark from './Mark.astro';
 import ThemeToggle from './ThemeToggle.astro';
 
-export type Section = 'home' | 'features' | 'docs' | 'playground' | 'releases' | 'none';
+export type Section = 'home' | 'features' | 'docs' | 'playground' | 'releases' | 'install' | 'none';
 
 interface Props {
 	locale: Locale;
@@ -66,7 +66,11 @@ const links: { id: Section; path: string; label: UiKey }[] = [
 					></path></svg
 				>
 			</a>
-			<a class="sf-button sf-button--primary sf-button--small" href={localePath(locale, '/install/')}>
+			<a
+				class="sf-button sf-button--primary sf-button--small"
+				href={localePath(locale, '/install/')}
+				aria-current={current === 'install' ? 'page' : undefined}
+			>
 				{t(locale, 'nav.install')}
 			</a>
 		</div>

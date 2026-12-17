@@ -1,7 +1,7 @@
 ---
 /**
- * Dark theme toggle: a pressed/not-pressed button with a fixed label. Ships hidden, so it never
- * shows without JavaScript (the site then follows the system theme through CSS).
+ * Dark theme toggle: a pressed/not-pressed button with a fixed label. Marked data-needs-script,
+ * so it never shows without JavaScript (the site then follows the system theme through CSS).
  */
 import type { Locale } from '../i18n/config';
 import { storageKeys } from '../i18n/config';
@@ -21,7 +21,7 @@ const label = t(locale, 'nav.dark');
 	aria-label={label}
 	title={label}
 	data-theme-key={storageKeys.theme}
-	hidden
+	data-needs-script
 >
 	<svg
 		aria-hidden="true"
@@ -57,7 +57,6 @@ const label = t(locale, 'nav.dark');
 
 	for (const button of document.querySelectorAll<HTMLButtonElement>('.sf-theme')) {
 		const key = button.dataset.themeKey ?? 'songfolio-theme';
-		button.hidden = false;
 		button.setAttribute('aria-pressed', String(root.getAttribute('data-theme') === 'dark'));
 		button.addEventListener('click', () => {
 			const dark = root.getAttribute('data-theme') !== 'dark';

@@ -70,7 +70,7 @@ B|--9/11-11--------|
 %endascii
 ```
 
-Cada parte tem a sua página: [acordes e letra](../chords-and-lyrics/), [secções](../sections/), [padrões de rasgueado](../strumming-patterns/), [diagramas de acordes e posições](../chord-diagrams-and-shapes/), [tablatura](../tablature/) e [tablatura ASCII](../ascii-tab/).
+Cada parte tem a sua página: [acordes e letra](../chords-and-lyrics/), [secções](../sections/), [padrões rítmicos](../strumming-patterns/), [diagramas de acordes e posições](../chord-diagrams-and-shapes/), [tablatura](../tablature/) e [tablatura ASCII](../ascii-tab/).
 
 ## Ajuda enquanto escreve
 

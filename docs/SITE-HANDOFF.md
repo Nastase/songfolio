@@ -250,9 +250,10 @@ can be found with `git log`.
 **Writing Portuguese.** European Portuguese, current spelling (Acordo Ortográfico de 1990, as
 used in Portugal), sentence case, no emoji or exclamation marks, as in English. Address the
 reader without `tu` or `você` where possible (imperative or impersonal: "Instale o plugin",
-"Escreva os acordes sobre a letra"); **Decide** in S1 if that reads badly in practice. A glossary
-in `src/i18n/GLOSSARY.md` fixes the music and Obsidian terms (acorde, letra, secção, padrão de
-rasgueado, tablatura, cavaquinho, cofre/vault, plugin da comunidade, …) so every page uses the
+"Escreva os acordes sobre a letra"). Decided 2026-12-17: the native-speaker review covered
+every page and kept this form. A glossary
+in `src/i18n/GLOSSARY.md` fixes the music and Obsidian terms (acorde, letra, secção, padrão
+rítmico, tablatura, cavaquinho, cofre/vault, plugin da comunidade, …) so every page uses the
 same word; Obsidian's own Portuguese interface is the reference for its terms. A native
 European Portuguese speaker reviews each page before its phase is closed.
 
@@ -267,7 +268,8 @@ European Portuguese speaker reviews each page before its phase is closed.
   changes; only the pressed state does. A click switches and saves the choice. With nothing saved, a change of the system theme is
   followed live (`matchMedia` listener).
 - Without JavaScript the site follows `prefers-color-scheme` through CSS and the toggle stays
-  hidden: it ships with the `hidden` attribute and the head script removes it.
+  hidden: it is marked `data-needs-script`, which `site.css` hides unless the head script has set
+  `data-script` on `<html>` (S7; the same for the playground's controls and the docs search).
 - The design system keys dark on `data-theme="dark"`; check that `tokens.css` also covers
   `prefers-color-scheme: dark` for the no-script case, or add that rule in the site's styles.
 
@@ -331,12 +333,16 @@ From the design system's "Responsive" section; the mockups follow them.
   same link), and the language selector shows only the other language as one 44px square. Below
   380px the mark stands alone (the word "Songfolio" is still read out) and the links step down to
   14px; links that still do not fit wrap to a third line instead of scrolling out of sight.
-  Measured in headless Chrome: the first row fits from 320px in both languages; the Portuguese
-  links fit one row from 360px, and wrap "Novidades" to a second line at 320px.
-- **Portuguese nav labels (proposed, for review):** "Funções", "Documentação", "Playground",
-  "Novidades", and "Instalar". "Funcionalidades" and "Notas de versão" were too long for a phone's
-  link row (they overflow by 60 to 100px at 390px). Page titles can be longer than nav labels:
-  the release notes page itself can be titled "Notas de versão".
+  Measured in headless Chrome: the first row fits from 320px in both languages. The English
+  links fit one row from 320px. The Portuguese links (with "Funcionalidades", S7) need 381px, so
+  on phones up to 412px "Novidades" wraps to a line of its own (at 320px, two links per line);
+  they fit one row from tablet width. Smaller text does not help: even 13px wraps at 360 and
+  375px.
+- **Portuguese nav labels:** "Funcionalidades", "Documentação", "Playground", "Novidades", and
+  "Instalar". "Funções" was proposed to keep the phone's links on one row; the native-speaker
+  review (S7) chose "Funcionalidades" for the nav and the Features page title, accepting the
+  wrapped "Novidades" on phones. "Notas de versão" stays the page title only: as a nav label it
+  would wrap further. Page titles can be longer than nav labels.
 - **Portuguese runs longer:** nav links, buttons and card titles are checked in both languages at
   every width; nothing may rely on English word lengths.
 - **Home on phones:** the code chip moves under the screenshot instead of over it; instrument and
@@ -659,7 +665,9 @@ renderers: header with chord diagrams, strumming pattern, chords over lyrics, AS
       `astro.config.mjs`). Committed; run it again after changing Home's heading, the look or
       the address (custom domain). `Base.astro` adds `og:image` (with size and translated
       `alt`) and the `summary_large_image` Twitter card
-- [ ] Portuguese copy for Home and Features reviewed by a native speaker; glossary updated
+- [x] Portuguese copy for Home and Features reviewed by a native speaker; glossary updated.
+      Reviewed 2026-12-17 (with S7): "Funcionalidades" for Features, "padrões rítmicos" and
+      "ritmo" for strumming, "Procurar" for **Browse**
 
 ## Phase S4: docs
 
@@ -707,8 +715,8 @@ missing from the docs, and each docs example renders live.
       Printing a song. Every README section has a home: Editing help is in "Your first song";
       Privacy, Limits, Feedback and Credits are in "Installing". Development and Releasing stay in
       the README only (for contributors, not users)
-- [ ] The Portuguese version of every page above, reviewed by a native speaker; glossary updated.
-      Translated and glossary updated (2026-12-17); the native-speaker review is still to do
+- [x] The Portuguese version of every page above, reviewed by a native speaker; glossary updated.
+      Translated and glossary updated (2026-12-17); reviewed by a native speaker 2026-12-17
 - [x] "Edit this page on GitHub" points to the file in the page's own language
 - [x] **Decide:** search (Pagefind at build time, no network, one index per language) or none at
       first. 2026-12-17: Pagefind. `npm run build` runs `pagefind --site dist` after Astro; only
@@ -761,7 +769,7 @@ and instrument, transpose, see slot-count errors, copy the block; nothing leaves
       preview. The preview is a `.markdown-preview-view` box (at most 85vh, 80vh on phones), so
       the plugin's autoscroll button scrolls it. The textarea is 16px, so iOS does not zoom
 - [x] `/pt/playground`: toolbar, labels and messages in Portuguese; example songs and the plugin's
-      block errors in English. Glossary updated; native-speaker review still to do with S3/S4
+      block errors in English. Glossary updated; reviewed by a native speaker 2026-12-17
 - [x] No network requests from the page (check the browser's network panel). Scripted with
       Puppeteer against `astro preview` (2026-12-17), 40 checks passing: drawing, toolbar and
       in-block transpose, examples, instrument, a slot-count error, the fence, the shape chooser,
@@ -796,7 +804,7 @@ release, newest first, from GitHub, and rebuild when a release is published.
       link to the releases on GitHub; no `/releases/<tag>` pages)
 - [x] `/pt/releases`: Portuguese headings, buttons and dates ("9 de dezembro de 2026"), English
       bodies with `lang="en"` on their container, under a short note saying the notes are
-      published in English. Glossary updated; native-speaker review still to do with S3/S4
+      published in English. Glossary updated; reviewed by a native speaker 2026-12-17
 - [x] Feed link (GitHub's `releases.atom`, or a site RSS feed if decided). 2026-12-17: GitHub's
       `releases.atom`, as in the mockup; no feed of the site's own
 - Checked 2026-12-17 with Puppeteer against `astro preview`: no sideways scroll at 320, 360, 390,
@@ -811,31 +819,89 @@ release, newest first, from GitHub, and rebuild when a release is published.
 languages; the keyboard reaches everything with a visible focus ring; no horizontal scroll at
 320px.
 
-- [ ] `/install` and `/pt/install`: from Community plugins, from a release's files (`main.js`,
+- [x] `/install` and `/pt/install`: from Community plugins, from a release's files (`main.js`,
       `manifest.json`, `styles.css` into `.obsidian/plugins/songfolio/`); needs Obsidian 1.10+;
-      PDF export desktop only
-- [ ] 404 in the site's style, in both languages: one static `404.html` (GitHub Pages serves only
+      PDF export desktop only. `views/Install.astro`, copy in `i18n/pages/install.ts`; the
+      Obsidian version comes from the root `manifest.json` (`minAppVersion`), the badge from the
+      newest release. The nav's Install button is `aria-current="page"` there. The link checker's
+      `PENDING` list is gone: every route exists. Home's "Explorar" became "Procurar", as in the
+      docs (Obsidian's **Browse**; confirmed in the native-speaker review)
+- [x] 404 in the site's style, in both languages: one static `404.html` (GitHub Pages serves only
       one) that shows the Portuguese text when the path starts with `/pt/` or `songfolio-lang`
-      is `pt`
-- [ ] `sitemap` integration with its `i18n` option (both languages, `hreflang` alternates) and
-      `robots.txt`
-- [ ] SEO check: every page has `lang`, canonical and `hreflang` links pointing at pages that
-      exist; no page is reachable only through the redirect
-- [ ] Images: Astro `<Image>` with widths and `alt` text from the mockups
-- [ ] Accessibility: landmarks, one `h1` per page, `aria-current`, labels, 44px targets, contrast
-      in both themes
-- [ ] Performance: no layout shift from fonts or images, alphaTab only where needed
-- [ ] Responsive pass on real devices: an iPhone-size phone, an Android phone, a tablet in both
-      orientations (the Android tablet used for the plugin works); nothing scrolls sideways at 320px
-- [ ] Touch: every target 44px or more; the playground's textarea does not zoom the page on focus
-      on iOS (16px or more)
-- [ ] Copy pass: sentence case, British spelling, the "not affiliated with Obsidian" line in the
-      footer
-- [ ] Portuguese copy pass: European Portuguese throughout (no Brazilian forms such as "você
+      is `pt`. Built in English with the whole Portuguese page (nav, text, footer) in a
+      `<template>`; an inline script at the end of the body (`Base`'s new `end` slot) swaps it in
+      before the first paint and sets `lang` and the title. The nav's scripts are modules, so they
+      bind to the swapped-in page. Without JavaScript it stays English. Still `noindex`
+- [x] `sitemap` integration with its `i18n` option (both languages, `hreflang` alternates) and
+      `robots.txt`. `@astrojs/sitemap` leaves out the 404; `pages/robots.txt.ts` builds the
+      sitemap's address from `site` and `base`, so a custom domain needs no change there. Every
+      page's head has `<link rel="sitemap">`
+- [x] SEO check: every page has `lang`, canonical and `hreflang` links pointing at pages that
+      exist; no page is reachable only through the redirect. Scripted in
+      `scripts/check-links.mjs`, so every build checks it: `lang` matches the page's language,
+      one canonical that is the page's own address, `en`, `pt-PT` and `x-default` alternates
+      pointing at pages that exist, the page is in the sitemap, and another page links to it.
+      Checked that it fails on a wrong canonical, alternate, `lang` and sitemap entry
+- [x] Images: Astro `<Image>` with widths and `alt` text from the mockups. Every `<img>` has
+      `alt`, `width` and `height`; Home and Features use `<Image>` with `srcset`. The Printing
+      docs page's screenshot is a Markdown image: one 34 KB WebP sized for the prose column, no
+      `srcset` needed. Its Portuguese `alt` now matches Home's wording
+- [x] Accessibility: landmarks, one `h1` per page, `aria-current`, labels, 44px targets, contrast
+      in both themes. Scripted with axe-core (WCAG 2.2 AA and best practice) over all 60 pages,
+      light and dark, at 390 and 1440px: no violations, contrast included. Every page has one
+      `h1`, one `main`, the nav and the footer, and `aria-current` on its nav section and
+      language. Fixed on the way: song demos were `<section>`s with the same label (now labelled
+      groups, not landmarks); wide code blocks and tables could not be scrolled with the keyboard
+      (`scripts/scroll-boxes.ts` makes them focusable while they overflow); a release's own page
+      skipped from `h1` to `h3` (its title line is the card's `h2` there). Tab through one page
+      of each type, both languages and themes, 390 and 1440px: 1,902 stops, every one visible
+      with a focus ring of 3:1 or more; the footer's ring was 2.1:1 in the light theme and now
+      uses `code-chord`. Lighthouse accessibility, best practices and SEO are 100 on every page
+      type in both languages (mobile and desktop presets); the 404 scores 60 for SEO only because
+      it is `noindex` on purpose
+- [x] Performance: no layout shift from fonts or images, alphaTab only where needed. Fonts:
+      fallback faces sized to match (`fonts.css`, Capsize's formula against Arial, Times New Roman
+      and Courier New), and Fraunces and DM Sans preloaded in `Base.astro` (every page uses both;
+      DM Mono's fallback is within 0.02% in width, so it is not preloaded). The fallbacks alone
+      still let headings rewrap with Lighthouse's desktop preset (Features 0.2). Controls that need
+      JavaScript (playground toolbar and Edit / Preview switch, theme toggle, docs search) no
+      longer ship `hidden` and appear when their module runs: the head script sets `data-script`
+      on `<html>` before the first paint and `site.css` hides `[data-needs-script]` without it
+      (the playground's 0.23 shift). Lighthouse layout shift, mobile and desktop presets, is now
+      0.007 or less on every page type in both languages (the rest is the Tablature page's `%tab`
+      demo drawing). alphaTab is fetched only by pages drawing a `%tab` (Tablature, Your first
+      song, Features) and the playground when its song has one; images already had width and
+      height from `<Image>`
+- [x] Responsive pass on real devices: an iPhone-size phone, an Android phone, a tablet in both
+      orientations (the Android tablet used for the plugin works); nothing scrolls sideways at 320px.
+      Emulated so far: all 60 pages at 320, 360, 390, 834, 1024, 1025 and 1440px, nothing scrolls
+      sideways (the Installing page did at 320px: long inline code now wraps). Then checked on real
+      devices, with S3's open question: does Safari on iOS show its "cannot open the page" alert
+      for "Install in Obsidian" and "Open in Obsidian" when Obsidian is not installed. Confirmed on
+      real devices by the user (2026-12-17)
+- [x] Touch: every target 44px or more; the playground's textarea does not zoom the page on focus
+      on iOS (16px or more). At 1024px and below, and on any coarse pointer: buttons, chips, the
+      language option, the Edit / Preview switch, the skip link, footer links, release version
+      links and the plugin's icon buttons in demos are 44px; short nav links ("Docs") get a 44px
+      tap area from a centred `::before` without widening, so the English links still fit one
+      row at 320px. Text links inside sentences are exempt (WCAG 2.5.8). The textarea is 16px
+- [x] Copy pass: sentence case, British spelling, the "not affiliated with Obsidian" line in the
+      footer. Scanned the built text: headings, buttons, chips and titles are sentence case; no
+      American spellings ("dialog" is kept, as Obsidian names its dialogs); the line is in every
+      page's footer
+- [x] Portuguese copy pass: European Portuguese throughout (no Brazilian forms such as "você
       pode", "arquivo", "tela"), glossary terms used consistently, the footer's "not affiliated"
-      line translated
-- [ ] Theme toggle and language selector: keyboard, focus ring, `aria-pressed` and
-      `aria-current` announced by a screen reader (VoiceOver), and both work on the Android tablet
+      line translated. Scanned the built Portuguese text (English release notes left out) for
+      Brazilian words and the progressive gerund: none. Home said "Explorar" and the docs
+      "Procurar" for Obsidian's **Browse**; both say "Procurar" now, and the glossary lists it and
+      "Verificar atualizações". The native-speaker review of every page followed (2026-12-17),
+      ticked under S3 and S4
+- [x] Theme toggle and language selector: keyboard, focus ring, `aria-pressed` and
+      `aria-current` announced by a screen reader (VoiceOver), and both work on the Android tablet.
+      Keyboard checked in headless Chrome at 390 and 1440px: Tab reaches both with a ring; Enter
+      and Space flip the toggle's `aria-pressed` (label fixed) and save the theme; Enter on the
+      other language opens the same page there, saves it, and marks it `aria-current`. VoiceOver
+      and the Android tablet confirmed by the user (2026-12-17)
 
 ## Phase S8: deploy
 
@@ -866,9 +932,10 @@ touch its sources and when a release is published, and the README links to it.
 - **Astro telemetry:** Astro sends anonymous usage data from developer machines unless
   `npx astro telemetry disable` is run once per machine. Set `ASTRO_TELEMETRY_DISABLED: 1` in
   `site.yml` (S8).
-- **Portuguese copy:** the S1 strings (nav, footer, Home hero, 404, skip link) use the
-  imperative or impersonal form; they still need the native-speaker review, and the "Decide" on
-  the form of address in **Languages (i18n)** stays open until then.
+- **Portuguese copy:** reviewed by a native speaker on 2026-12-17, every page and the S1
+  strings (nav, footer, Home hero, 404, skip link) included. The imperative or impersonal form
+  of address stays (see **Languages (i18n)**). New Portuguese copy needs the same review before
+  its phase closes.
 
 - **ChordPro shipped in 1.3.0** (released 2026-12-16), so the Features page and the "New in"
   card can show it as available.
@@ -895,6 +962,10 @@ touch its sources and when a release is published, and the README links to it.
   a scrolling pane.
 - **Docs links from Home and Features** point at the S4 slugs, which exist since S4; the link
   check keeps them working. `/playground/`, `/releases/` and `/install/` 404 until S5, S6 and S7.
+- **Astro caches rendered Markdown** in `site/node_modules/.astro/data-store.json`, keyed on the
+  page's content, not on `src/docs/markdown.ts`. After changing that plugin (or code it imports),
+  delete the file before building, or the docs keep the old markup (found in S7). CI builds from
+  a clean checkout, so the published site is not affected.
 - **Docs and the plugin move together:** a change to a feature updates `README.md`, the English
   docs page, and the Portuguese page (or leaves it for translation: `translatedFrom` shows it is
   older). Docs examples are live, so a syntax change shows up on the page at once.

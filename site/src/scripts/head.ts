@@ -2,6 +2,9 @@
  * Runs inline in <head>, before the page paints. Base.astro inlines it with
  * `(${applyHead.toString()})(options)`, so it must not use anything from outside its own body.
  *
+ * - Sets data-script on <html>, so controls that need JavaScript (`data-needs-script`) show from
+ *   the first paint instead of appearing later and pushing the page down. site.css hides them
+ *   when it is missing.
  * - Sets data-theme on <html> from the saved choice, else from the system setting.
  * - On English pages only: on a first visit (no language saved) from a browser whose first
  *   language is Portuguese, saves 'pt' and replaces the location with the Portuguese page, so it
@@ -16,6 +19,7 @@ export interface HeadOptions {
 
 export function applyHead(options: HeadOptions): void {
 	const root = document.documentElement;
+	root.setAttribute('data-script', '');
 	let theme: string | null = null;
 	try {
 		theme = localStorage.getItem(options.themeKey);

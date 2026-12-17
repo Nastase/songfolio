@@ -1,0 +1,315 @@
+---
+/** Install, in either language, from the `ui/Install` mockups. No plugin code runs on this page. */
+import manifest from '../../../manifest.json';
+import Icon, { type IconName } from '../components/Icon.astro';
+import { githubReleases, latestRelease, pluginVersion } from '../data/releases';
+import { highlightNote } from '../demo/examples';
+import type { Locale } from '../i18n/config';
+import { inline } from '../i18n/inline';
+import { en, pt } from '../i18n/pages/install';
+import { fillIn, formatDate, localePath } from '../i18n/utils';
+import Base from '../layouts/Base.astro';
+
+interface Props {
+	locale: Locale;
+}
+const { locale } = Astro.props;
+const copy = locale === 'pt' ? pt : en;
+
+/** "1.10.0" → "1.10": the Obsidian version the plugin needs, from the root manifest. */
+const obsidian = manifest.minAppVersion.replace(/\.0$/, '');
+const values = {
+	version: pluginVersion,
+	obsidian,
+	date: latestRelease ? formatDate(locale, latestRelease.date) : '',
+};
+const fill = (text: string) => fillIn(text, values);
+
+const factIcons: IconName[] = ['check', 'devices', 'offline'];
+const files = ['main.js', 'manifest.json', 'styles.css'];
+const starter = highlightNote(copy.first.starter.join('\n'));
+const notes = [copy.notes.pdf, copy.notes.privacy];
+---
+
+<Base locale={locale} title={copy.title} description={fill(copy.description)} current="install">
+	<header class="sf-container inst-head">
+		<span class="sf-badge inst-badge">{fill(latestRelease ? copy.badge : copy.badgeNoDate)}</span>
+		<h1 class="display-l">{copy.heading}</h1>
+		<p class="lead inst-muted">{copy.lead}</p>
+		<ul class="inst-facts">
+			{
+				copy.facts.map((fact, i) => (
+					<li class="inst-fact">
+						<Icon name={factIcons[i]!} class="inst-fact__icon" />
+						{fill(fact)}
+					</li>
+				))
+			}
+		</ul>
+	</header>
+
+	<section class="sf-container inst-ways" aria-label={copy.waysLabel}>
+		<div class="sf-card inst-way inst-way--main">
+			<div class="inst-way__head">
+				<h2 class="display-s">{copy.community.heading}</h2>
+				<span class="sf-badge sf-badge--latest">{copy.community.badge}</span>
+			</div>
+			<p class="inst-muted">{copy.community.text}</p>
+			<ol class="inst-steps">
+				{
+					copy.community.steps.map((step, i) => (
+						<li>
+							<span class="inst-steps__number" aria-hidden="true">
+								{i + 1}
+							</span>
+							<div set:html={inline(step)} />
+						</li>
+					))
+				}
+			</ol>
+			<div class="sf-actions">
+				<a class="sf-button sf-button--primary" href="obsidian://show-plugin?id=songfolio">{copy.community.button}</a>
+			</div>
+			<p class="body-s inst-muted">{copy.community.note}</p>
+		</div>
+
+		<div class="sf-card inst-way">
+			<h2 class="display-s">{copy.manual.heading}</h2>
+			<p class="inst-muted">{copy.manual.text}</p>
+			<ol class="inst-steps">
+				{
+					copy.manual.steps.map((step, i) => (
+						<li>
+							<span class="inst-steps__number" aria-hidden="true">
+								{i + 1}
+							</span>
+							<div>
+								<Fragment set:html={inline(step)} />
+								{i === 0 && (
+									<ul class="inst-files">
+										{files.map((file) => (
+											<li>
+												<code class="sf-inline-code">{file}</code>
+											</li>
+										))}
+									</ul>
+								)}
+							</div>
+						</li>
+					))
+				}
+			</ol>
+			<div class="sf-actions">
+				<a class="sf-button sf-button--secondary" href={`${githubReleases}/latest`}>{copy.manual.button}</a>
+			</div>
+		</div>
+	</section>
+
+	<section class="sf-band--glaze" aria-labelledby="first-song">
+		<div class="sf-container sf-section--tight inst-next">
+			<div class="inst-next__text">
+				<h2 id="first-song" class="display-m">{copy.first.heading}</h2>
+				<p class="lead inst-muted" set:html={inline(copy.first.lead)} />
+				<div class="sf-actions">
+					<a class="sf-button sf-button--secondary" href={localePath(locale, '/docs/your-first-song/')}>
+						{copy.first.docs}
+					</a>
+					<a class="sf-button sf-button--quiet" href={localePath(locale, '/playground/')}>{copy.first.playground}</a>
+				</div>
+			</div>
+			<pre class="sf-code inst-next__code"><span class="sf-code__label">{copy.first.codeLabel}</span><Fragment set:html={starter} /></pre>
+		</div>
+	</section>
+
+	<section class="sf-container sf-section--tight inst-notes" aria-labelledby="good-to-know">
+		<h2 id="good-to-know" class="display-s">{copy.notes.heading}</h2>
+		<div class="inst-notes__cards">
+			{
+				notes.map((note) => (
+					<div class="sf-card">
+						<h3 class="sf-card__title">{note.title}</h3>
+						<p class="sf-card__text">{note.text}</p>
+					</div>
+				))
+			}
+			<div class="sf-card">
+				<h3 class="sf-card__title">{copy.notes.updating.title}</h3>
+				<p class="sf-card__text" set:html={inline(copy.notes.updating.text)} />
+				<a class="sf-link label inst-more" href={localePath(locale, '/releases/')}
+					>{copy.notes.updating.link}<span aria-hidden="true">&nbsp;→</span></a
+				>
+			</div>
+		</div>
+	</section>
+</Base>
+
+<style>
+	h1,
+	h2,
+	p {
+		margin: 0;
+	}
+	.inst-muted {
+		color: var(--ink-muted);
+	}
+
+	/* Heading */
+	.inst-head {
+		display: flex;
+		flex-direction: column;
+		gap: var(--space-4);
+		padding-top: var(--space-8);
+		padding-bottom: var(--space-7);
+	}
+	.inst-badge {
+		align-self: flex-start;
+	}
+	.inst-head .lead {
+		max-width: var(--prose-max);
+	}
+	.inst-facts {
+		margin: 0;
+		padding: 0;
+		list-style: none;
+		display: flex;
+		flex-wrap: wrap;
+		gap: var(--space-3);
+	}
+	.inst-fact {
+		display: flex;
+		align-items: center;
+		gap: var(--space-2);
+		padding: var(--space-2) var(--space-4) var(--space-2) var(--space-3);
+		border: 1px solid var(--line);
+		border-radius: var(--radius-pill);
+		background: var(--surface);
+		font: 500 14px/20px var(--font-sans);
+	}
+	.inst-fact :global(.inst-fact__icon) {
+		flex: 0 0 20px;
+		width: 20px;
+		height: 20px;
+		color: var(--cobalt);
+	}
+
+	/* Ways to install */
+	.inst-ways {
+		display: flex;
+		flex-wrap: wrap;
+		gap: var(--space-5);
+		align-items: stretch;
+		padding-bottom: var(--space-8);
+	}
+	.inst-way {
+		flex: 1 1 440px;
+		min-width: 0;
+		padding: var(--space-6);
+		gap: var(--space-5);
+	}
+	.inst-way--main {
+		border: 2px solid var(--cobalt);
+	}
+	.inst-way__head {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		justify-content: space-between;
+		gap: var(--space-3);
+	}
+	.inst-steps {
+		margin: 0;
+		padding: 0;
+		list-style: none;
+		display: flex;
+		flex-direction: column;
+		gap: var(--space-4);
+	}
+	.inst-steps > li {
+		display: flex;
+		gap: var(--space-4);
+	}
+	.inst-steps__number {
+		flex: 0 0 32px;
+		height: 32px;
+		border-radius: 50%;
+		background: var(--glaze);
+		color: var(--cobalt-strong);
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		font: 600 15px/20px var(--font-sans);
+	}
+	.inst-steps > li > div {
+		min-width: 0;
+		padding-top: 4px;
+	}
+	.inst-steps :global(code) {
+		overflow-wrap: anywhere;
+	}
+	.inst-files {
+		margin: var(--space-2) 0 0;
+		padding: 0;
+		list-style: none;
+		display: flex;
+		flex-wrap: wrap;
+		gap: var(--space-2);
+	}
+
+	/* Then write your first song */
+	.inst-next {
+		display: flex;
+		flex-wrap: wrap;
+		gap: var(--space-7) 56px;
+		align-items: flex-start;
+	}
+	.inst-next__text {
+		flex: 1 1 380px;
+		min-width: 0;
+		display: flex;
+		flex-direction: column;
+		gap: var(--space-4);
+	}
+	.inst-next__code {
+		flex: 1 1 440px;
+		min-width: 0;
+		overflow-x: auto;
+	}
+
+	/* Good to know */
+	.inst-notes {
+		display: flex;
+		flex-direction: column;
+		gap: var(--space-5);
+	}
+	.inst-notes__cards {
+		display: flex;
+		flex-wrap: wrap;
+		gap: var(--space-5);
+	}
+	.inst-notes__cards > .sf-card {
+		flex: 1 1 260px;
+	}
+	.inst-more {
+		align-self: flex-start;
+		display: inline-flex;
+		align-items: center;
+		min-height: 44px;
+		text-decoration: none;
+	}
+
+	@media (max-width: 640px) {
+		.inst-head {
+			padding-top: var(--space-6);
+			padding-bottom: var(--space-6);
+		}
+		.inst-way {
+			padding: var(--space-5) var(--space-4);
+		}
+		.inst-next {
+			gap: var(--space-5);
+		}
+		.inst-notes__cards {
+			gap: var(--space-3);
+		}
+	}
+</style>

@@ -1,5 +1,5 @@
 ---
-title: Padrões de rasgueado
+title: Padrões rítmicos
 description: 'Defina um padrão uma vez, normalmente no início do bloco, e dê-o às secções com `%strum`. Cada padrão é desenhado no cabeçalho da canção, verificado em relação ao compasso.'
 group: writing
 order: 3

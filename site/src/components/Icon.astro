@@ -12,7 +12,8 @@ export type IconName =
 	| 'warning'
 	| 'autocomplete'
 	| 'offline'
-	| 'devices';
+	| 'devices'
+	| 'check';
 
 interface Props {
 	name: IconName;
@@ -69,4 +70,5 @@ const { name, class: className = 'sf-card__icon' } = Astro.props;
 		)
 	}
 	{name === 'devices' && <path d="M3 5h12v10H3zM1 19h16M18 8h4v12h-4z" />}
+	{name === 'check' && <path d="M4 13l5 5L20 7" />}
 </svg>

@@ -1,49 +1,85 @@
 ---
 /**
- * The 404 page. GitHub Pages serves one 404.html for every address, so it speaks both languages:
- * English first, then Portuguese marked with its own lang.
+ * The 404 page. GitHub Pages serves one 404.html for every missing address, in either language.
+ * It is built in English, with the whole Portuguese page (nav, text, footer) in a template; a
+ * script at the end of the body swaps it in before the first paint when the address is under
+ * /pt/ or the reader chose Portuguese (`songfolio-lang`). Without JavaScript it stays English.
  */
-import Base from '../layouts/Base.astro';
-import { localeInfo } from '../i18n/config';
+import Footer from '../components/Footer.astro';
+import Nav from '../components/Nav.astro';
+import { localeInfo, storageKeys, type Locale } from '../i18n/config';
 import { localePath, t } from '../i18n/utils';
+import Base from '../layouts/Base.astro';
+
+const options = {
+	ptPrefix: localePath('pt', '/'),
+	langKey: storageKeys.lang,
+	lang: localeInfo.pt.htmlLang,
+	title: `${t('pt', 'notFound.title')} · Songfolio`,
+};
+
+/** Swaps the Portuguese page in. Stringified into an inline script, so it uses only its argument. */
+function showPortuguese(o: typeof options): void {
+	let saved: string | null = null;
+	try {
+		saved = localStorage.getItem(o.langKey);
+	} catch {
+		// No storage: go by the address alone.
+	}
+	const template = document.getElementById('not-found-pt') as HTMLTemplateElement | null;
+	if (!template || !(window.location.pathname.startsWith(o.ptPrefix) || saved === 'pt')) return;
+	document.body.replaceChildren(template.content.cloneNode(true));
+	document.documentElement.lang = o.lang;
+	document.title = o.title;
+}
+const script = `(${showPortuguese.toString()})(${JSON.stringify(options)});`;
+const body = (locale: Locale) => ({
+	heading: t(locale, 'notFound.heading'),
+	text: t(locale, 'notFound.body'),
+	home: t(locale, 'notFound.home'),
+	href: localePath(locale, '/'),
+});
+const en = body('en');
+const pt = body('pt');
 ---
 
 <Base locale="en" title={t('en', 'notFound.title')} translated={false}>
-	<section class="sf-section">
-		<div class="sf-container not-found">
-			{
-				(['en', 'pt'] as const).map((l) => (
-					<div lang={localeInfo[l].htmlLang}>
-						{l === 'en' ? (
-							<h1 class="display-l">{t(l, 'notFound.heading')}</h1>
-						) : (
-							<h2 class="display-m">{t(l, 'notFound.heading')}</h2>
-						)}
-						<p>{t(l, 'notFound.body')}</p>
-						<p>
-							<a class="sf-link" href={localePath(l, '/')}>
-								{t(l, 'notFound.home')}
-							</a>
-						</p>
-					</div>
-				))
-			}
-		</div>
+	<section class="sf-container sf-section not-found">
+		<h1 class="display-l">{en.heading}</h1>
+		<p class="lead">{en.text}</p>
+		<p><a class="sf-button sf-button--primary" href={en.href}>{en.home}</a></p>
 	</section>
+
+	<Fragment slot="end">
+		<template id="not-found-pt">
+			<a class="sf-skip" href="#main">{t('pt', 'skip.main')}</a>
+			<Nav locale="pt" current="none" pathname={pt.href} />
+			<main id="main" class="site-main" tabindex="-1">
+				<section class="sf-container sf-section not-found">
+					<h1 class="display-l">{pt.heading}</h1>
+					<p class="lead">{pt.text}</p>
+					<p><a class="sf-button sf-button--primary" href={pt.href}>{pt.home}</a></p>
+				</section>
+			</main>
+			<Footer locale="pt" />
+		</template>
+		<script is:inline set:html={script} />
+	</Fragment>
 </Base>
 
 <style>
 	.not-found {
 		display: flex;
 		flex-direction: column;
-		gap: var(--space-7);
+		align-items: flex-start;
+		gap: var(--space-4);
 	}
 	.not-found h1,
-	.not-found h2 {
-		margin: 0 0 var(--space-3);
-	}
 	.not-found p {
-		margin: 0 0 var(--space-2);
-		max-width: 760px;
+		margin: 0;
+	}
+	.not-found .lead {
+		max-width: var(--prose-max);
+		color: var(--ink-muted);
 	}
 </style>

@@ -34,13 +34,14 @@ const example: ExampleSong = note
 	: { sourcePath: 'Songs/Example.md', properties, source: source ?? '' };
 ---
 
-<section
+<div
 	class:list={['sf-demo', `sf-demo--${focus}`, { 'sf-demo--bare': bare }]}
+	role="group"
 	aria-label={label}
 	data-song={JSON.stringify(example)}
 >
 	<pre class="sf-code sf-demo__source"><code>{example.source}</code></pre>
-</section>
+</div>
 
 <script>
 	import '../demo/hydrate';

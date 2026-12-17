@@ -36,8 +36,6 @@ function start(root: HTMLElement): void {
 	const copyLabel = copy.querySelector('span') ?? copy;
 	const copyText = copyLabel.textContent ?? '';
 
-	for (const el of root.querySelectorAll<HTMLElement>('[data-needs-script]')) el.hidden = false;
-
 	let note = initialNote(examples);
 	let block: SongBlock | null = null;
 	let timer: number | undefined;

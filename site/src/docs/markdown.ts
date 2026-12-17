@@ -115,9 +115,9 @@ export function demoHtml(source: string, meta: string, locale: Locale): string {
 		`<pre class="sf-code docs-demo__source"><span class="sf-code__label">${escape(strings['docs.youWrite'])}</span>${highlightNote(source, yaml || undefined, false)}</pre>`,
 		'<div class="docs-demo__out" data-pagefind-ignore>',
 		`<p class="sf-eyebrow">${escape(strings['docs.draws'])}</p>`,
-		`<section class="sf-demo sf-demo--${focus} sf-demo--bare" aria-label="${escape(strings['docs.demo'])}" data-song="${escape(JSON.stringify(song))}">`,
+		`<div class="sf-demo sf-demo--${focus} sf-demo--bare" role="group" aria-label="${escape(strings['docs.demo'])}" data-song="${escape(JSON.stringify(song))}">`,
 		`<pre class="sf-code sf-demo__source"><code>${escape(source)}</code></pre>`,
-		'</section>',
+		'</div>',
 		'</div>',
 		'</div>',
 	].join('');

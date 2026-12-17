@@ -4,6 +4,8 @@ import Nav, { type Section } from '../components/Nav.astro';
 import { defaultLocale, localeInfo, locales, storageKeys, type Locale } from '../i18n/config';
 import { alternatePath, localePath, t } from '../i18n/utils';
 import { applyHead, type HeadOptions } from '../scripts/head';
+import frauncesFont from '../fonts/fraunces-latin-opsz-normal.woff2?url';
+import dmSansFont from '../fonts/dm-sans-latin-opsz-normal.woff2?url';
 import '../styles/fonts.css';
 import '../styles/tokens.css';
 import '../styles/bundle.css';
@@ -47,12 +49,18 @@ const headScript = `(${applyHead.toString()})(${JSON.stringify(headOptions)});`;
 		<meta name="viewport" content="width=device-width, initial-scale=1" />
 		<script is:inline set:html={headScript} />
 		<title>{fullTitle}</title>
+		{/* Every page sets headings in Fraunces and text in DM Sans: fetch them with the CSS, so they
+		    are usually there before the first paint and nothing swaps (fonts.css has sized fallbacks
+		    for when they are not). DM Mono is left to load when used. */}
+		<link rel="preload" href={frauncesFont} as="font" type="font/woff2" crossorigin />
+		<link rel="preload" href={dmSansFont} as="font" type="font/woff2" crossorigin />
 		<meta name="description" content={description} />
 		{canonical && <link rel="canonical" href={canonical} />}
 		{!translated && <meta name="robots" content="noindex" />}
 		{alternates.map((a) => <link rel="alternate" hreflang={a.hreflang} href={a.href} />)}
 		{xDefault && <link rel="alternate" hreflang="x-default" href={xDefault} />}
 		<link rel="icon" href={localePath(defaultLocale, '/favicon.svg')} type="image/svg+xml" />
+		<link rel="sitemap" href={localePath(defaultLocale, '/sitemap-index.xml')} />
 		<meta name="color-scheme" content="light dark" />
 		<meta property="og:type" content="website" />
 		<meta property="og:site_name" content="Songfolio" />
@@ -83,5 +91,9 @@ const headScript = `(${applyHead.toString()})(${JSON.stringify(headOptions)});`;
 			<slot />
 		</main>
 		<Footer locale={locale} />
+		<slot name="end" />
+		<script>
+			import '../scripts/scroll-boxes';
+		</script>
 	</body>
 </html>

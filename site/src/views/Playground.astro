@@ -34,7 +34,7 @@ const instrument = instrumentOf(first.note);
 			<p class="lead pg-muted">{say('playground.lead')}</p>
 		</header>
 
-		<div class="sf-card pg-toolbar" role="group" aria-label={say('playground.controls')} data-needs-script hidden>
+		<div class="sf-card pg-toolbar" role="group" aria-label={say('playground.controls')} data-needs-script>
 			<div class="pg-group" role="group" aria-label={say('playground.exampleGroup')}>
 				<span class="body-s pg-muted pg-group__label" aria-hidden="true">{say('playground.example')}</span>
 				{
@@ -74,7 +74,7 @@ const instrument = instrumentOf(first.note);
 			</button>
 		</div>
 
-		<div class="sf-segmented sf-phone-only" role="group" aria-label={say('playground.view')} data-needs-script hidden>
+		<div class="sf-segmented sf-phone-only" role="group" aria-label={say('playground.view')} data-needs-script>
 			<button type="button" aria-pressed="true" data-pane="edit">{say('playground.edit')}</button>
 			<button type="button" aria-pressed="false" data-pane="preview">{say('playground.preview')}</button>
 		</div>
@@ -153,10 +153,6 @@ const instrument = instrumentOf(first.note);
 		align-items: center;
 		gap: var(--space-3) var(--space-5);
 		padding: var(--space-3) var(--space-4);
-	}
-	.pg-toolbar[hidden],
-	.sf-segmented[hidden] {
-		display: none;
 	}
 	.pg-group {
 		display: flex;

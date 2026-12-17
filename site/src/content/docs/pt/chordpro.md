@@ -95,4 +95,4 @@ Os dois comandos exportam a canção onde está o cursor em pré-visualização 
 
 ### Uma ida e volta mantém a canção
 
-As diretivas que começam por `x_` são só para o Songfolio, e os outros programas ignoram-nas. O Songfolio escreve-as para que importar uma exportação devolva a mesma canção, com os padrões de rasgueado e as observações das secções. A única perda é o ritmo dos blocos `%tab`, que voltam como caixas `%ascii`.
+As diretivas que começam por `x_` são só para o Songfolio, e os outros programas ignoram-nas. O Songfolio escreve-as para que importar uma exportação devolva a mesma canção, com os padrões rítmicos e as observações das secções. A única perda é o ritmo dos blocos `%tab`, que voltam como caixas `%ascii`.

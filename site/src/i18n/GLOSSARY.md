@@ -11,7 +11,7 @@ Add terms as each phase brings new ones; change a term here first, then on every
 
 | English | Português | Notes |
 | ------- | --------- | ----- |
-| Features (nav) | Funções | Short for the phone nav; "Funcionalidades" is too long there |
+| Features (nav, page title) | Funcionalidades | Chosen in the native-speaker review over the shorter "Funções"; on phones "Novidades" then wraps to its own line |
 | Docs | Documentação | |
 | Playground | Playground | Kept in English, as a name |
 | Release notes (nav) | Novidades | The page itself may be titled "Notas de versão" |
@@ -77,7 +77,8 @@ Add terms as each phase brings new ones; change a term here first, then on every
 | chord | acorde | |
 | chord diagram | diagrama de acorde | |
 | section | secção | With the c, as in Portugal |
-| strumming pattern | padrão de rasgueado | |
+| strumming pattern | padrão rítmico | Chosen in the native-speaker review (S7), replacing "padrão de rasgueado" |
+| strumming (on its own) | ritmo | "Letra, ritmo, transposição…"; where "ritmo" could mean a tab's note rhythm, say "padrões rítmicos" |
 | tablature, tab | tablatura | |
 | guitar | guitarra | Not "violão" |
 | ukulele | ukulele | |
@@ -147,10 +148,15 @@ Add terms as each phase brings new ones; change a term here first, then on every
 | command names | kept in English | "New song", "Import ChordPro files": the plugin is not translated |
 | setting names, dialog text | kept in English | **Default instrument**, "Read as ChordPro": what the plugin shows |
 | directive (ChordPro, `%…`) | diretiva | |
-| command palette | paleta de comandos | Check against Obsidian's interface |
-| reading view, live preview, source mode | modo de leitura, pré-visualização ao vivo, modo de código-fonte | Check against Obsidian's interface |
-| Settings → Community plugins | Definições → Plugins da comunidade | Check against Obsidian's interface |
-| Settings → Files and links | Definições → Ficheiros e ligações | Check against Obsidian's interface |
+| command palette | paleta de comandos | Reviewed by a native speaker (2026-12-17) |
+| reading view, live preview, source mode | modo de leitura, pré-visualização ao vivo, modo de código-fonte | Reviewed by a native speaker (2026-12-17) |
+| Settings → Community plugins | Definições → Plugins da comunidade | Reviewed by a native speaker (2026-12-17) |
+| Settings → Files and links | Definições → Ficheiros e ligações | Reviewed by a native speaker (2026-12-17) |
+| Browse (Community plugins) | Procurar | Reviewed by a native speaker (2026-12-17) |
+| Check for updates | Verificar atualizações | Reviewed by a native speaker (2026-12-17) |
+| plugin browser | explorador de plugins | |
+| Recommended (badge) | Recomendado | |
+| Good to know | A ter em conta | |
 | mobile toolbar | barra de ferramentas móvel | |
 | Properties view | vista de propriedades | |
 | tags | etiquetas | |
