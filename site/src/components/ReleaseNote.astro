@@ -27,6 +27,9 @@ const { tag, date, lead, requires, sectioned } = release.data;
 const { Content } = await render(release);
 const hasBody = Boolean(release.body);
 const lang = locale === 'en' ? undefined : 'en';
+// On the release's own page the card has no heading, so when the notes have sections their
+// opening line (the release's title) is the card's heading, keeping heading levels in order.
+const LeadTag = sectioned && !linked ? 'h2' : 'p';
 const needs = requires ? fillIn(t(locale, 'releases.needs'), { version: requires }) : null;
 ---
 
@@ -48,7 +51,7 @@ const needs = requires ? fillIn(t(locale, 'releases.needs'), { version: requires
 		</a>
 	</header>
 	<div class="sf-prose rel-notes" lang={lang}>
-		{lead && <p class={sectioned ? 'lead rel-lead' : 'body'} set:html={inline(lead)} />}
+		{lead && <LeadTag class={sectioned ? 'lead rel-lead' : 'body'} set:html={inline(lead)} />}
 		{hasBody && <Content />}
 	</div>
 </article>
