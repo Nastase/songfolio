@@ -6,7 +6,7 @@ import { parseSong } from '../../parser';
 import { readMeta } from '../../parser/properties';
 import { importEntries } from '../import';
 import { ImportModal } from '../import/importModal';
-import { hasActiveNote } from '../note';
+import { ensureFolder, hasActiveNote, isUnset } from '../note';
 import { blockAt, findSongBlocks, splitLines } from '../songBlocks';
 import { songFileName } from '../songNote';
 
@@ -109,11 +109,16 @@ function songs(count: number): string {
 }
 
 /**
- * Writes `Artist - Title.cho` next to the note, through the vault so it works on Android; an
- * earlier export of the same song is replaced. Returns the file and whether it was replaced.
+ * Writes `Artist - Title.cho` in the ChordPro export folder, created if missing, or next to the
+ * note when that setting is empty. It goes through the vault so it works on Android; an earlier
+ * export of the same song is replaced. Returns the file and whether it was replaced.
  */
-async function writeFile(app: App, exported: Export): Promise<{ path: string; replaced: boolean }> {
-	const folder = exported.file.parent;
+async function writeFile(
+	app: App,
+	exported: Export,
+	exportFolder: string,
+): Promise<{ path: string; replaced: boolean }> {
+	const folder = isUnset(exportFolder) ? exported.file.parent : await ensureFolder(app, exportFolder);
 	const base = folder && !folder.isRoot() ? `${folder.path}/` : '';
 	const path = normalizePath(`${base}${exported.name}.cho`);
 	const existing = app.vault.getAbstractFileByPath(path);
@@ -159,7 +164,7 @@ export function registerChordProExportCommands(plugin: SongfolioPlugin): void {
 			if (checking) return true;
 			const exported = exportActiveNote(app, plugin.settings);
 			if (!exported) return true;
-			writeFile(app, exported)
+			writeFile(app, exported, plugin.settings.exportFolder)
 				.then(({ path, replaced }) => new Notice(`${replaced ? 'Replaced' : 'Saved'} ${path}.`))
 				.catch((error: unknown) => failed('export the song', error));
 			return true;

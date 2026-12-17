@@ -22,6 +22,8 @@ export interface SongfolioSettings {
 	markerValue: string;
 	/** Note whose properties are merged into new and imported songs; empty for none. */
 	templatePath: string;
+	/** Folder for exported ChordPro files; empty means next to the exported note. */
+	exportFolder: string;
 }
 
 export type SettingKey = keyof SongfolioSettings;
@@ -36,6 +38,7 @@ export const DEFAULT_SETTINGS: SongfolioSettings = {
 	markerProperty: 'type',
 	markerValue: 'song',
 	templatePath: '',
+	exportFolder: '',
 };
 
 /** Settings that change how songs on screen look: open songs are restyled when they change. */
@@ -78,6 +81,10 @@ export const LABELS = {
 		name: 'Song template',
 		desc: 'Optional note whose properties are added to new and imported songs. Its values replace the defaults; {{title}}, {{date}} and {{time}} are filled in.',
 	},
+	exportFolder: {
+		name: 'ChordPro export folder',
+		desc: 'Where "Export song as ChordPro file" saves its files. Leave empty to save each file next to its note.',
+	},
 } as const;
 
 export const LYRICS_FONTS: Record<LyricsFont, string> = {
@@ -92,6 +99,8 @@ export const INSTRUMENT_NAMES: Record<string, string> = Object.fromEntries(
 
 export const NEW_SONGS_HEADING = 'New songs';
 
+export const CHORDPRO_HEADING = 'ChordPro';
+
 /** The settings with one value changed, cleaned as typed: trimmed, and the default when empty. */
 export function withSetting(settings: SongfolioSettings, key: SettingKey, value: unknown): SongfolioSettings {
 	const text = typeof value === 'string' ? value.trim() : '';
@@ -102,6 +111,7 @@ export function withSetting(settings: SongfolioSettings, key: SettingKey, value:
 			return { ...settings, [key]: text || DEFAULT_SETTINGS[key] };
 		case 'songFolder':
 		case 'templatePath':
+		case 'exportFolder':
 			return { ...settings, [key]: text };
 		case 'defaultInstrument':
 			return { ...settings, defaultInstrument: instrumentById(text).id };

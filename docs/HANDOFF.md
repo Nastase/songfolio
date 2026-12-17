@@ -1502,6 +1502,13 @@ export; importing an export gives back the same song model, except the rhythm of
       the local build, 1,875,893 bytes; version 1.3.0, minAppVersion 1.10.0, the three licence
       notices in `main.js`. Published the same day, and announced in the forum thread)
 
+### After 1.3.0
+
+- [x] ➕ Setting "ChordPro export folder": a vault folder for "Export song as ChordPro file",
+      created if missing; empty keeps the file next to the note (2026-12-17: vault folders only,
+      so it works on Android; flat, no subfolders from the note's path; its own "ChordPro"
+      settings group)
+
 ---
 
 ## Play mode (1.4.0)

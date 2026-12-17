@@ -8,6 +8,7 @@ import {
 } from 'obsidian';
 import type SongfolioPlugin from '../main';
 import {
+	CHORDPRO_HEADING,
 	DEFAULT_SETTINGS,
 	INSTRUMENT_NAMES,
 	LABELS,
@@ -20,6 +21,9 @@ import {
 } from './values';
 
 export { DEFAULT_SETTINGS, type LyricsFont, type SongfolioSettings } from './values';
+
+/** Shown while the ChordPro export folder is empty: files are saved next to their note. */
+const EXPORT_FOLDER_PLACEHOLDER = 'Next to the note';
 
 /**
  * Obsidian 1.13 and later draw the settings from `getSettingDefinitions()`, which also puts them
@@ -81,6 +85,16 @@ export class SongfolioSettingTab extends PluginSettingTab {
 							placeholder: 'Templates/Song.md',
 							filter: (file) => file.extension === 'md',
 						},
+					},
+				],
+			},
+			{
+				type: 'group',
+				heading: CHORDPRO_HEADING,
+				items: [
+					{
+						...LABELS.exportFolder,
+						control: { type: 'folder', key: 'exportFolder', placeholder: EXPORT_FOLDER_PLACEHOLDER },
 					},
 				],
 			},
@@ -184,6 +198,15 @@ export class SongfolioSettingTab extends PluginSettingTab {
 				.setValue(settings.templatePath)
 				.onChange((value) => this.store('templatePath', value));
 		});
+
+		new Setting(containerEl).setName(CHORDPRO_HEADING).setHeading();
+
+		row(LABELS.exportFolder).addText((text) =>
+			text
+				.setPlaceholder(EXPORT_FOLDER_PLACEHOLDER)
+				.setValue(settings.exportFolder)
+				.onChange((value) => this.store('exportFolder', value)),
+		);
 	}
 }
 

@@ -9,10 +9,21 @@ import { codeBlock, songFileName, songProperties, type SongValues } from './song
  * location for new notes when the setting is empty.
  */
 export async function songFolder(app: App, settings: SongfolioSettings): Promise<TFolder> {
-	const path = normalizePath(settings.songFolder.trim());
-	if (path === '' || path === '/') {
+	if (isUnset(settings.songFolder)) {
 		return app.fileManager.getNewFileParent(app.workspace.getActiveFile()?.path ?? '');
 	}
+	return ensureFolder(app, settings.songFolder);
+}
+
+/** Whether a folder setting is empty, which means the default location. */
+export function isUnset(folder: string): boolean {
+	const path = normalizePath(folder.trim());
+	return path === '' || path === '/';
+}
+
+/** The vault folder at the path, created if missing. Throws when a file has that path. */
+export async function ensureFolder(app: App, folder: string): Promise<TFolder> {
+	const path = normalizePath(folder.trim());
 	const existing = app.vault.getAbstractFileByPath(path);
 	if (existing instanceof TFolder) return existing;
 	if (existing) throw new Error(`${path} is a file, not a folder.`);

@@ -17,6 +17,7 @@ order: 3
 | Song folder | `Songs` | Where new and imported songs and the starter base go |
 | Song property | `type: song` | Given to every new and imported song; the base lists the notes that have it |
 | Song template | none | A note whose properties are added to new and imported songs |
+| ChordPro export folder | none | Where **Export song as ChordPro file** saves; next to the note when empty |
 
 ## Code block name
 

@@ -14,6 +14,8 @@ describe('withSetting', () => {
 	it('keeps an empty folder or template, which mean none', () => {
 		expect(withSetting(settings, 'songFolder', '  ').songFolder).toBe('');
 		expect(withSetting(settings, 'templatePath', ' Templates/Song.md ').templatePath).toBe('Templates/Song.md');
+		expect(withSetting(settings, 'exportFolder', '  ').exportFolder).toBe('');
+		expect(withSetting(settings, 'exportFolder', ' Exports/ChordPro ').exportFolder).toBe('Exports/ChordPro');
 	});
 
 	it('reads the autoscroll speed from a number or typed text', () => {

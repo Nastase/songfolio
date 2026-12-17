@@ -18,6 +18,7 @@ translatedFrom: 2026-12-17
 | Song folder | `Songs` | Onde ficam as canções novas e importadas e a base inicial |
 | Song property | `type: song` | Dada a todas as canções novas e importadas; a base lista as notas que a têm |
 | Song template | nenhuma | Uma nota cujas propriedades são acrescentadas às canções novas e importadas |
+| ChordPro export folder | nenhuma | Onde o **Export song as ChordPro file** guarda os ficheiros; ao lado da nota quando está vazia |
 
 ## Nome do bloco de código
 
