@@ -42,6 +42,22 @@ Add terms as each phase brings new ones; change a term here first, then on every
 | binder | dossiê | |
 | release notes (page, link) | notas de versão | The nav keeps "Novidades" |
 | New in 1.3.0 | Novidades da 1.3.0 | |
+| Docs menu | Menu da documentação | |
+| Search the docs | Pesquisar na documentação | |
+| Previous, Next | Anterior, Seguinte | |
+| Edit this page on GitHub | Editar esta página no GitHub | |
+| Getting started | Primeiros passos | Docs group |
+| Library and playing | Biblioteca e tocar | Docs group |
+| GitHub issue | problema no GitHub | "comunique um problema no GitHub"; as the footer's "Comunicar um problema" |
+| Feedback (heading) | Sugestões e problemas | |
+| download | descarregar | |
+| release (a version), latest release | versão, versão mais recente | |
+| by default, default (value) | por omissão, predefinido | |
+| font | tipo de letra | |
+| dialog | janela | |
+| clipboard | área de transferência | |
+| file picker | seletor de ficheiros | |
+| square brackets | parênteses retos | |
 
 ## Music
 
@@ -76,6 +92,37 @@ Add terms as each phase brings new ones; change a term here first, then on every
 | slash chord | acorde com baixo | "acordes com baixo, como C/G" |
 | staff (tab) | pauta | |
 | tab row (system) | sistema | "as tablaturas só quebram entre sistemas" |
+| chord sheet | folha de acordes | Not "cifra", except the Brazilian "cifra" notation and Cifra Club |
+| chord line, lyric line | linha de acordes, linha de letra | |
+| inline chord | acorde na letra | |
+| section note (text beside a section title) | observação | Not "nota", which is an Obsidian note |
+| (song) header | cabeçalho | |
+| slot (strumming pattern) | divisão | |
+| grid (8 or 16) | grelha | |
+| beat (of a bar) | tempo | |
+| beat (alphaTex `fret.string`) | nota | |
+| down stroke, up stroke | toque para baixo, toque para cima | |
+| placeholder (diagram) | diagrama em branco | |
+| root (chord) | fundamental | |
+| string names | letters, as tunings are written | "da corda E grave à corda E aguda", not Mi grave |
+| open string | corda solta | |
+| barre shape | posição com pestana | |
+| neck | braço | |
+| semitone | meio-tom | |
+| sharps, flats | sustenidos, bemóis | |
+| sounding key | tom em que soa | |
+| rest | pausa | |
+| quarter note | semínima | |
+| hammer-on, pull-off | ligado | "ligado (hammer-on ou pull-off)" |
+| time signature (in prose, `\ts`) | fórmula de compasso | The `time` property stays "compasso" |
+| track, score (alphaTab) | faixa, partitura | |
+| tempo (property) | andamento | |
+| difficulty | dificuldade | |
+| fretted instruments | instrumentos com trastes | |
+| music stand | estante de música | |
+| songbook | cancioneiro | |
+| page break | quebra de página | |
+| bar line | barra de compasso | |
 
 ## Obsidian
 
@@ -89,3 +136,12 @@ Add terms as each phase brings new ones; change a term here first, then on every
 | base (Bases) | base | |
 | Export to PDF | exportação para PDF | Obsidian's own command, described rather than named |
 | command names | kept in English | "New song", "Import ChordPro files": the plugin is not translated |
+| setting names, dialog text | kept in English | **Default instrument**, "Read as ChordPro": what the plugin shows |
+| directive (ChordPro, `%…`) | diretiva | |
+| command palette | paleta de comandos | Check against Obsidian's interface |
+| reading view, live preview, source mode | modo de leitura, pré-visualização ao vivo, modo de código-fonte | Check against Obsidian's interface |
+| Settings → Community plugins | Definições → Plugins da comunidade | Check against Obsidian's interface |
+| Settings → Files and links | Definições → Ficheiros e ligações | Check against Obsidian's interface |
+| mobile toolbar | barra de ferramentas móvel | |
+| Properties view | vista de propriedades | |
+| tags | etiquetas | |
