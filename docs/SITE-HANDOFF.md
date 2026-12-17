@@ -828,8 +828,12 @@ languages; the keyboard reaches everything with a visible focus ring; no horizon
       `robots.txt`. `@astrojs/sitemap` leaves out the 404; `pages/robots.txt.ts` builds the
       sitemap's address from `site` and `base`, so a custom domain needs no change there. Every
       page's head has `<link rel="sitemap">`
-- [ ] SEO check: every page has `lang`, canonical and `hreflang` links pointing at pages that
-      exist; no page is reachable only through the redirect
+- [x] SEO check: every page has `lang`, canonical and `hreflang` links pointing at pages that
+      exist; no page is reachable only through the redirect. Scripted in
+      `scripts/check-links.mjs`, so every build checks it: `lang` matches the page's language,
+      one canonical that is the page's own address, `en`, `pt-PT` and `x-default` alternates
+      pointing at pages that exist, the page is in the sitemap, and another page links to it.
+      Checked that it fails on a wrong canonical, alternate, `lang` and sitemap entry
 - [ ] Images: Astro `<Image>` with widths and `alt` text from the mockups
 - [ ] Accessibility: landmarks, one `h1` per page, `aria-current`, labels, 44px targets, contrast
       in both themes
