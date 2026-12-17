@@ -6,7 +6,7 @@ order: 6
 translatedFrom: 2026-12-17
 ---
 
-![A primeira página de Amazing Grace exportada para PDF em A4, no estilo claro de impressão](../../../../../docs/images/print.png)
+![A primeira página de Amazing Grace exportada para PDF em A4, no estilo de impressão claro](../../../../../docs/images/print.png)
 
 ## Exportar para PDF
 
