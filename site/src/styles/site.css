@@ -49,6 +49,44 @@ html:not([data-script]) [data-needs-script] {
 	display: none;
 }
 
+/* Touch: every target at least 44px on phones, tablets and any touch screen. The design system
+   draws some controls at 40 or 42px for the desktop. */
+@media (max-width: 1024px), (pointer: coarse) {
+	.sf-skip,
+	.sf-button,
+	.sf-chip,
+	.sf-lang__option,
+	.sf-segmented > button {
+		min-height: 44px;
+	}
+	.sf-skip {
+		display: inline-flex;
+		align-items: center;
+	}
+	.sf-footer__col:not(.footer-about) {
+		gap: 0;
+	}
+	.sf-footer a {
+		display: inline-flex;
+		align-items: center;
+		min-height: 44px;
+	}
+	/* A short nav link ("Docs") is narrower than 44px: widen what a tap reaches, centred, without
+	   widening the link, so the row of links still fits at 320px. */
+	.sf-nav__link {
+		position: relative;
+	}
+	.sf-nav__link::before {
+		content: '';
+		position: absolute;
+		top: 0;
+		bottom: 0;
+		left: 50%;
+		width: max(100%, 44px);
+		transform: translateX(-50%);
+	}
+}
+
 /* Skip link: hidden until focused. */
 .sf-skip {
 	position: absolute;

@@ -201,3 +201,11 @@
 		padding: var(--space-4);
 	}
 }
+
+/* Touch: the plugin's icon buttons at 44px, as every target on the site (see site.css). */
+@media (max-width: 1024px), (pointer: coarse) {
+	.sf-demo .clickable-icon {
+		width: 44px;
+		height: 44px;
+	}
+}

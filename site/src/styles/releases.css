@@ -296,3 +296,13 @@
 		order: 2;
 	}
 }
+
+/* Touch: the card's version link at 44px high, as every target on the site (see site.css). */
+@media (max-width: 1024px), (pointer: coarse) {
+	.rel-card .rel-version a {
+		display: inline-flex;
+		align-items: center;
+		min-width: 44px;
+		min-height: 44px;
+	}
+}
