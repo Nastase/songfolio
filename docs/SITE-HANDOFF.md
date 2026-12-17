@@ -818,9 +818,12 @@ languages; the keyboard reaches everything with a visible focus ring; no horizon
       newest release. The nav's Install button is `aria-current="page"` there. The link checker's
       `PENDING` list is gone: every route exists. Home's "Explorar" became "Procurar", as in the
       docs (Obsidian's **Browse**; to check against its Portuguese interface)
-- [ ] 404 in the site's style, in both languages: one static `404.html` (GitHub Pages serves only
+- [x] 404 in the site's style, in both languages: one static `404.html` (GitHub Pages serves only
       one) that shows the Portuguese text when the path starts with `/pt/` or `songfolio-lang`
-      is `pt`
+      is `pt`. Built in English with the whole Portuguese page (nav, text, footer) in a
+      `<template>`; an inline script at the end of the body (`Base`'s new `end` slot) swaps it in
+      before the first paint and sets `lang` and the title. The nav's scripts are modules, so they
+      bind to the swapped-in page. Without JavaScript it stays English. Still `noindex`
 - [ ] `sitemap` integration with its `i18n` option (both languages, `hreflang` alternates) and
       `robots.txt`
 - [ ] SEO check: every page has `lang`, canonical and `hreflang` links pointing at pages that

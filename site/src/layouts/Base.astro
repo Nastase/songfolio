@@ -83,5 +83,6 @@ const headScript = `(${applyHead.toString()})(${JSON.stringify(headOptions)});`;
 			<slot />
 		</main>
 		<Footer locale={locale} />
+		<slot name="end" />
 	</body>
 </html>
