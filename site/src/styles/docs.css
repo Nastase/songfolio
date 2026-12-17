@@ -212,9 +212,15 @@
 .docs-meta {
 	display: flex;
 	flex-wrap: wrap;
+	align-items: center;
 	gap: 0 var(--space-2);
 	font: 400 14px/22px var(--font-sans);
 	color: var(--ink-muted);
+}
+.docs-meta a {
+	display: inline-flex;
+	align-items: center;
+	min-height: 44px;
 }
 
 /* On this page */
