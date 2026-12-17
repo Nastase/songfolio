@@ -85,5 +85,8 @@ const headScript = `(${applyHead.toString()})(${JSON.stringify(headOptions)});`;
 		</main>
 		<Footer locale={locale} />
 		<slot name="end" />
+		<script>
+			import '../scripts/scroll-boxes';
+		</script>
 	</body>
 </html>

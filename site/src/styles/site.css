@@ -49,6 +49,13 @@ html:not([data-script]) [data-needs-script] {
 	display: none;
 }
 
+/* A code block or table that scrolls sideways can take focus (scripts/scroll-boxes.ts), so the
+   keyboard can scroll it; show where focus is. */
+[data-scroll-box]:focus-visible {
+	outline: 2px solid var(--focus);
+	outline-offset: 2px;
+}
+
 /* Touch: every target at least 44px on phones, tablets and any touch screen. The design system
    draws some controls at 40 or 42px for the desktop. */
 @media (max-width: 1024px), (pointer: coarse) {
