@@ -1,0 +1,43 @@
+---
+/**
+ * The docs frame, from the `ui/Docs` mockups: on desktops the sidebar with search on the left, the
+ * article, and "On this page" on the right (the `toc` slot); on tablets and phones a "Docs menu" at
+ * the top naming the current page, and no "On this page".
+ */
+import DocsNav from '../components/docs/DocsNav.astro';
+import DocsSearch from '../components/docs/DocsSearch.astro';
+import type { Locale } from '../i18n/config';
+import { t } from '../i18n/utils';
+import Base from './Base.astro';
+import '../styles/docs.css';
+
+interface Props {
+	locale: Locale;
+	title: string;
+	description: string;
+	/** The current page's slug and title; none on the docs index. */
+	current?: { slug: string; title: string };
+}
+const { locale, title, description, current } = Astro.props;
+---
+
+<Base locale={locale} title={title} description={description} current="docs">
+	<div class="sf-container docs-layout">
+		<details class="sf-menu sf-compact-only docs-menu">
+			<summary>
+				{t(locale, 'docs.menu')}
+				{current && <span class="sf-menu__current">· {current.title}</span>}
+			</summary>
+			<div class="sf-menu__body">
+				<DocsSearch locale={locale} id="docs-search-menu" />
+				<DocsNav locale={locale} current={current?.slug} variant="menu" />
+			</div>
+		</details>
+		<div class="docs-side sf-desktop-only">
+			<DocsSearch locale={locale} id="docs-search-side" />
+			<DocsNav locale={locale} current={current?.slug} />
+		</div>
+		<slot />
+		<slot name="toc" />
+	</div>
+</Base>

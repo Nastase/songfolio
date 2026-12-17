@@ -8,14 +8,16 @@
 	},
 	"scripts": {
 		"dev": "astro dev",
-		"build": "astro check && astro build",
+		"build": "astro check && astro build && pagefind --site dist && node scripts/check-links.mjs",
 		"preview": "astro preview",
 		"check": "astro check",
 		"releases": "mkdir -p src/data && gh api 'repos/Nastase/songfolio/releases?per_page=100' --jq '[.[] | select(.draft | not) | {tag: .tag_name, date: .published_at, body}]' > src/data/releases.json",
 		"fonts": "node scripts/copy-fonts.mjs",
-		"social": "node scripts/social-images.mjs"
+		"social": "node scripts/social-images.mjs",
+		"links": "node scripts/check-links.mjs"
 	},
 	"dependencies": {
+		"@astrojs/markdown-satteri": "^0.5.0",
 		"astro": "^7.5.2",
 		"yaml": "^2.9.1"
 	},
@@ -24,6 +26,7 @@
 		"@fontsource-variable/dm-sans": "^5.3.1",
 		"@fontsource-variable/fraunces": "^5.3.2",
 		"@fontsource/dm-mono": "^5.3.1",
+		"pagefind": "^1.6.0",
 		"puppeteer-core": "^24.43.1",
 		"typescript": "^5.9.3"
 	}
