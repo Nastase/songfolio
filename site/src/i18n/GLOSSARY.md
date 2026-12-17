@@ -25,6 +25,23 @@ Add terms as each phase brings new ones; change a term here first, then on every
 | Third-party notices | Avisos de terceiros | |
 | home page | página inicial | |
 | link | ligação | Not "link" |
+| Live example | Exemplo ao vivo | Badge on the Features examples |
+| What you type / You write | O que escreve | Label over song source |
+| Read the docs | Ler a documentação | |
+| Try the playground | Experimentar o playground | |
+| Install in Obsidian | Instalar no Obsidian | |
+| On this page | Nesta página | |
+| network requests | pedidos à rede | |
+| screen | ecrã | Not "tela" |
+| phone | telemóvel | Not "celular" |
+| desktop (app) | computador, aplicação para computador | |
+| file | ficheiro | Not "arquivo" |
+| app | aplicação | Not "aplicativo" |
+| settings | definições | As in Obsidian's Portuguese interface |
+| template | modelo | |
+| binder | dossiê | |
+| release notes (page, link) | notas de versão | The nav keeps "Novidades" |
+| New in 1.3.0 | Novidades da 1.3.0 | |
 
 ## Music
 
@@ -41,6 +58,24 @@ Add terms as each phase brings new ones; change a term here first, then on every
 | ukulele | ukulele | |
 | baritone ukulele | ukulele barítono | |
 | cavaquinho | cavaquinho | |
+| verse | estrofe | In prose; section names in examples such as `[Verse]` stay as written |
+| key | tom | "Tom **G** → **A**" |
+| tuning, standard tuning | afinação, afinação padrão | |
+| string | corda | |
+| fret | casa | |
+| fingering, chord shape | posição | |
+| capo | capotraste | |
+| transpose, transposition | transpor, transposição | |
+| autoscroll | deslocamento automático | |
+| accent | acento | |
+| muted stroke | toque abafado | |
+| stroke (strum) | toque | |
+| time signature, bar | compasso | |
+| eighth note, sixteenth note | colcheia, semicolcheia | |
+| fingerpicked | dedilhado | |
+| slash chord | acorde com baixo | "acordes com baixo, como C/G" |
+| staff (tab) | pauta | |
+| tab row (system) | sistema | "as tablaturas só quebram entre sistemas" |
 
 ## Obsidian
 
@@ -50,3 +85,7 @@ Add terms as each phase brings new ones; change a term here first, then on every
 | vault | cofre | As in Obsidian's Portuguese interface |
 | code block | bloco de código | |
 | note | nota | |
+| properties | propriedades | |
+| base (Bases) | base | |
+| Export to PDF | exportação para PDF | Obsidian's own command, described rather than named |
+| command names | kept in English | "New song", "Import ChordPro files": the plugin is not translated |

@@ -1,0 +1,433 @@
+---
+/**
+ * Features, in either language, from the `ui/Features` mockups. Every example that can run on the
+ * web is drawn live by the plugin's own code (SongDemo); the transpose, song library and ChordPro
+ * examples are worked out at build time by the plugin's pure code (demo/examples.ts).
+ */
+import { Image } from 'astro:assets';
+import type { Locale } from '../i18n/config';
+import Base from '../layouts/Base.astro';
+import FeatureRow from '../components/FeatureRow.astro';
+import Icon, { type IconName } from '../components/Icon.astro';
+import InstallButton from '../components/InstallButton.astro';
+import SongDemo from '../components/SongDemo.astro';
+import { highlightNote, highlightProperties, highlightSource, importChordPro, newSongProperties, transposed } from '../demo/examples';
+import { inline } from '../i18n/inline';
+import { en, pt } from '../i18n/pages/features';
+import { localePath } from '../i18n/utils';
+import printShot from '../../../docs/images/print.png';
+
+interface Props {
+	locale: Locale;
+}
+const { locale } = Astro.props;
+const copy = locale === 'pt' ? pt : en;
+const docs = (slug: string) => localePath(locale, `/docs/${slug}/`);
+const live = copy.live;
+
+const lines = (...rows: string[]) => rows.join('\n');
+
+const words = lines(
+	'[Verse 1]',
+	'G             G7      C        G',
+	'Amazing grace! How sweet the sound',
+	'That saved a [Em]wretch like [D]me',
+);
+const diagrams = lines('%shape F 1 3 3 2 1 1', '', '[Verse]', 'C       G       Am      F');
+const strumming = lines(
+	'%pattern Waltz 8: D.du du',
+	'',
+	'[Verse 1]',
+	'%strum Waltz',
+	'G             G7      C        G',
+	'Amazing grace! How sweet the sound',
+);
+const tab = lines('[Solo]', '%tab', ':8 8.3{h} 10.3{v} 10.3 8.3 6.3 8.3 10.3 r', '%endtab');
+const ascii = lines('[Outro]', '%ascii', 'e|-----------------|', 'B|--9/11-11--------|', '%endascii');
+
+const susanna = lines('G                     D', "Oh, Susanna, oh don't you cry for me");
+const up = transposed(susanna, 'G', 2);
+
+const newSong = newSongProperties('Amazing Grace', 'John Newton');
+
+const chordPro = lines(
+	'{title: Amazing Grace}',
+	'{artist: John Newton}',
+	'{key: G}',
+	'{start_of_verse: Verse 1}',
+	'A[G]mazing [G7]grace! How [C]sweet the [G]sound',
+	'{end_of_verse}',
+);
+const imported = importChordPro(chordPro);
+
+const jumps = (['words', 'diagrams', 'strumming', 'tab', 'instruments', 'transpose', 'autoscroll', 'pdf', 'library', 'chordpro'] as const).map(
+	(id) => ({ id, label: copy[id].jump }),
+);
+
+const instruments = [
+	{ property: 'guitar', strings: 6, tuning: 'E A D G B E' },
+	{ property: 'ukulele', strings: 4, tuning: 'G C E A' },
+	{ property: 'baritone ukulele', strings: 4, tuning: 'D G B E' },
+	{ property: 'cavaquinho', strings: 4, tuning: 'D G B D' },
+];
+
+const smallIcons: IconName[] = ['warning', 'autocomplete', 'offline', 'devices'];
+---
+
+<Base locale={locale} title={copy.title} description={copy.description} current="features">
+	<header class="sf-container feat-head">
+		<h1 class="display-l">{copy.heading}</h1>
+		<p class="lead feat-muted" set:html={inline(copy.lead)} />
+		<nav class="feat-jump" aria-label={copy.jumpLabel}>
+			{jumps.map((jump) => <a class="sf-chip" href={`#${jump.id}`}>{jump.label}</a>)}
+		</nav>
+	</header>
+
+	<FeatureRow id="words" tinted docsHref={docs('chords-and-lyrics')} docsLabel={copy.docs} {...copy.words}>
+		<div class="sf-card feat-demo">
+			<pre class="sf-code"><span class="sf-code__label">{copy.youWrite}</span><Fragment set:html={highlightSource(words)} /></pre>
+			<div class="feat-out">
+				<span class="sf-badge feat-badge">{live}</span>
+				<SongDemo source={words} label={copy.words.demo} focus="body" bare />
+			</div>
+		</div>
+	</FeatureRow>
+
+	<FeatureRow id="diagrams" flip docsHref={docs('chord-diagrams-and-shapes')} docsLabel={copy.docs} {...copy.diagrams}>
+		<div class="sf-card feat-card">
+			<span class="sf-badge feat-badge">{live}</span>
+			<SongDemo source={diagrams} label={copy.diagrams.demo} focus="diagrams" bare />
+			<p class="body-s feat-muted" set:html={inline(copy.diagrams.caption)} />
+		</div>
+	</FeatureRow>
+
+	<FeatureRow id="strumming" tinted docsHref={docs('strumming-patterns')} docsLabel={copy.docs} {...copy.strumming}>
+		<div class="sf-card feat-demo">
+			<pre class="sf-code"><span class="sf-code__label">{copy.youWrite}</span><Fragment
+					set:html={highlightNote(strumming, 'time: 3/4', false)}
+				/></pre>
+			<div class="feat-out">
+				<span class="sf-badge feat-badge">{live}</span>
+				<SongDemo source={strumming} properties={{ time: '3/4' }} label={copy.strumming.demo} focus="strumming" bare />
+			</div>
+		</div>
+	</FeatureRow>
+
+	<FeatureRow id="tab" flip docsHref={docs('tablature')} docsLabel={copy.docs} {...copy.tab}>
+		<div class="feat-stack">
+			<div class="sf-card feat-demo">
+				<pre class="sf-code"><span class="sf-code__label">{copy.youWrite}</span>{tab}</pre>
+				<div class="feat-out">
+					<span class="sf-badge feat-badge">{live}</span>
+					<SongDemo source={tab} label={copy.tab.demoTab} focus="body" bare />
+					<p class="body-s feat-muted">{copy.tab.tabNote}</p>
+				</div>
+			</div>
+			<div class="sf-card feat-demo">
+				<pre class="sf-code"><span class="sf-code__label">{copy.youWrite}</span>{ascii}</pre>
+				<div class="feat-out">
+					<span class="sf-badge feat-badge">{live}</span>
+					<SongDemo source={ascii} label={copy.tab.demoAscii} focus="body" bare />
+				</div>
+			</div>
+		</div>
+	</FeatureRow>
+
+	<FeatureRow id="instruments" tinted docsHref={docs('instruments')} docsLabel={copy.docs} {...copy.instruments}>
+		<div class="feat-table">
+			<table class="sf-table">
+				<thead>
+					<tr>{copy.instruments.columns.map((column) => <th scope="col">{column}</th>)}</tr>
+				</thead>
+				<tbody>
+					{
+						instruments.map((instrument, i) => (
+							<tr>
+								<th scope="row">{copy.instruments.rows[i]!.name}</th>
+								<td>
+									<code class="sf-inline-code">{instrument.property}</code>
+								</td>
+								<td>{instrument.strings}</td>
+								<td class="feat-nowrap">{instrument.tuning}</td>
+								<td>{copy.instruments.rows[i]!.other}</td>
+							</tr>
+						))
+					}
+				</tbody>
+			</table>
+		</div>
+	</FeatureRow>
+
+	<FeatureRow id="transpose" flip docsHref={docs('transposing')} docsLabel={copy.docs} {...copy.transpose}>
+		<div class="sf-card feat-card">
+			<span class="sf-badge feat-badge">{live}</span>
+			<p class="sf-song__meta">
+				<span set:html={inline(copy.transpose.keyChange.replace('{from}', 'G').replace('{to}', up.key ?? ''))} />
+				<span>{copy.transpose.taps}</span>
+			</p>
+			<div class="feat-before-after">
+				<div>
+					<p class="sf-eyebrow feat-label">{copy.transpose.before}</p>
+					<SongDemo source={susanna} properties={{ key: 'G' }} label={copy.transpose.demoBefore} focus="body" bare />
+				</div>
+				<div>
+					<p class="sf-eyebrow feat-label">{copy.transpose.after}</p>
+					<SongDemo source={up.source} properties={{ key: up.key }} label={copy.transpose.demoAfter} focus="body" bare />
+				</div>
+			</div>
+		</div>
+	</FeatureRow>
+
+	<FeatureRow id="autoscroll" tinted docsHref={docs('playing-a-song')} docsLabel={copy.docs} {...copy.autoscroll}>
+		<div class="feat-stack">
+			<div class="markdown-preview-view feat-scroll">
+				<SongDemo song="Traditional - Scarborough Fair" properties={{ duration: '1:00' }} label={copy.autoscroll.demo} />
+			</div>
+			<p class="body-s feat-muted" set:html={inline(copy.autoscroll.caption)} />
+		</div>
+	</FeatureRow>
+
+	<FeatureRow id="pdf" flip docsHref={docs('printing-a-song')} docsLabel={copy.docs} {...copy.pdf}>
+		<div class="feat-print">
+			<Image src={printShot} alt={copy.pdf.alt} widths={[420, 840]} sizes="(max-width: 640px) calc(100vw - 32px), 420px" />
+		</div>
+	</FeatureRow>
+
+	<FeatureRow id="library" tinted docsHref={docs('song-library')} docsLabel={copy.docs} {...copy.library}>
+		<div class="feat-stack">
+			<pre class="sf-code"><span class="sf-code__label">{copy.library.codeLabel}</span><Fragment
+					set:html={highlightProperties(newSong)}
+				/></pre>
+			<p class="body-s feat-muted">{copy.library.caption}</p>
+		</div>
+	</FeatureRow>
+
+	<FeatureRow id="chordpro" flip docsHref={docs('chordpro')} docsLabel={copy.docs} {...copy.chordpro}>
+		<div class="feat-chordpro">
+			<pre class="sf-code"><span class="sf-code__label">{copy.chordpro.from}</span>{chordPro}</pre>
+			<svg
+				class="feat-chordpro__arrows"
+				viewBox="0 0 24 48"
+				aria-hidden="true"
+				fill="none"
+				stroke="currentColor"
+				stroke-width="2"
+				stroke-linecap="round"
+				stroke-linejoin="round"><path d="M4 14h15M15 10l4 4-4 4M20 34H5M9 30l-4 4 4 4"></path></svg
+			>
+			<pre class="sf-code"><span class="sf-code__label">{copy.chordpro.to}</span><Fragment
+					set:html={highlightNote(imported.source, imported.properties)}
+				/></pre>
+		</div>
+	</FeatureRow>
+
+	<section class="sf-container sf-section feat-more-section" aria-labelledby="more-h">
+		<h2 id="more-h" class="display-s">{copy.more.heading}</h2>
+		<div class="feat-small">
+			{
+				copy.more.items.map((item, i) => (
+					<div class="sf-card">
+						<Icon name={smallIcons[i]!} />
+						<h3 class="sf-card__title">{item.title}</h3>
+						<p class="sf-card__text" set:html={inline(item.text)} />
+					</div>
+				))
+			}
+		</div>
+	</section>
+
+	<section class="sf-band--cobalt">
+		<div class="sf-container sf-section--tight feat-cta">
+			<div class="feat-cta__text">
+				<h2 class="display-m">{copy.cta.heading}</h2>
+				<p class="lead">{copy.cta.lead}</p>
+			</div>
+			<div class="sf-actions">
+				<a class="sf-button sf-button--inverse" href={localePath(locale, '/playground/')}>{copy.cta.playground}</a>
+				<InstallButton locale={locale}>{copy.cta.install}</InstallButton>
+			</div>
+		</div>
+	</section>
+</Base>
+
+<style>
+	h1,
+	h2,
+	h3,
+	p {
+		margin: 0;
+	}
+	.feat-muted {
+		color: var(--ink-muted);
+	}
+	.feat-head {
+		padding-top: var(--space-8);
+		padding-bottom: var(--space-7);
+		display: flex;
+		flex-direction: column;
+		gap: var(--space-5);
+	}
+	.feat-head h1 {
+		max-width: 900px;
+	}
+	.feat-head .lead {
+		max-width: var(--prose-max);
+	}
+	.feat-jump {
+		display: flex;
+		flex-wrap: wrap;
+		gap: var(--space-2);
+	}
+
+	/* Examples */
+	.feat-badge {
+		align-self: flex-start;
+	}
+	.feat-demo {
+		padding: 0;
+		gap: 0;
+		overflow: hidden;
+	}
+	.feat-demo > .sf-code {
+		min-width: 0;
+		border-radius: 0;
+		overflow-x: auto;
+	}
+	.feat-out {
+		min-width: 0;
+		padding: var(--space-4) var(--space-5);
+		display: flex;
+		flex-direction: column;
+		gap: var(--space-3);
+	}
+	.feat-card {
+		gap: var(--space-4);
+	}
+	.feat-stack {
+		display: flex;
+		flex-direction: column;
+		gap: var(--space-4);
+	}
+	.feat-table {
+		overflow-x: auto;
+	}
+	.feat-nowrap {
+		white-space: nowrap;
+	}
+	.feat-before-after {
+		display: flex;
+		flex-direction: column;
+		gap: var(--space-4);
+	}
+	.feat-before-after > div {
+		min-width: 0;
+	}
+	.feat-label {
+		margin-bottom: var(--space-2);
+	}
+	/* Autoscroll scrolls this box: the plugin scrolls the nearest .markdown-preview-view. */
+	.feat-scroll {
+		height: 520px;
+		overflow-y: auto;
+		border-radius: var(--radius-l);
+		background: var(--surface);
+		box-shadow: var(--shadow-float);
+	}
+	.feat-scroll :global(.sf-demo) {
+		min-height: 100%;
+		box-sizing: border-box;
+	}
+	.feat-print {
+		display: flex;
+		justify-content: center;
+	}
+	.feat-print :global(img) {
+		display: block;
+		width: 100%;
+		max-width: 420px;
+		height: auto;
+		border-radius: var(--radius-s);
+		box-shadow: 0 30px 70px rgba(10, 16, 32, 0.4);
+	}
+	.feat-chordpro {
+		display: flex;
+		flex-direction: column;
+		align-items: stretch;
+		gap: var(--space-3);
+	}
+	.feat-chordpro > .sf-code {
+		min-width: 0;
+		overflow-x: auto;
+	}
+	.feat-chordpro__arrows {
+		flex: none;
+		width: 24px;
+		height: 48px;
+		color: var(--cobalt);
+		transform: rotate(90deg);
+		margin: -8px auto;
+	}
+
+	/* The small things and the closing band */
+	.feat-more-section {
+		display: flex;
+		flex-direction: column;
+		gap: var(--space-6);
+	}
+	.feat-small {
+		display: flex;
+		flex-wrap: wrap;
+		gap: var(--space-5);
+	}
+	.feat-small > .sf-card {
+		flex: 1 1 240px;
+	}
+	.feat-cta {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		justify-content: space-between;
+		gap: var(--space-5);
+	}
+	.feat-cta__text {
+		display: flex;
+		flex-direction: column;
+		gap: var(--space-3);
+		flex: 1 1 420px;
+		min-width: 0;
+	}
+
+	@media (max-width: 1024px) {
+		.feat-small > .sf-card {
+			flex: 1 1 calc(50% - 12px);
+		}
+	}
+	@media (max-width: 640px) {
+		.feat-head {
+			padding-top: var(--space-6);
+			padding-bottom: var(--space-6);
+		}
+		.feat-jump {
+			flex-wrap: nowrap;
+			overflow-x: auto;
+			scrollbar-width: none;
+			margin-inline: calc(-1 * var(--gutter));
+			padding: 2px var(--gutter);
+		}
+		.feat-jump > a {
+			flex: none;
+		}
+		.feat-out {
+			padding: var(--space-4);
+		}
+		.feat-scroll {
+			height: 440px;
+		}
+		.feat-small {
+			gap: var(--space-3);
+		}
+		.feat-small > .sf-card {
+			flex: 1 1 100%;
+		}
+	}
+</style>

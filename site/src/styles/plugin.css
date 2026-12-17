@@ -67,6 +67,34 @@
 	line-height: 1.5;
 }
 
+/* A demo inside another card: no card of its own. */
+.sf-demo.sf-demo--bare {
+	padding: 0;
+	border: 0;
+	border-radius: 0;
+	background: transparent;
+}
+
+/* A snippet that shows one feature: only that part of what the plugin draws. Block errors stay. */
+.sf-demo--body .songfolio-controls,
+.sf-demo--body .songfolio-header,
+.sf-demo--diagrams .songfolio-controls,
+.sf-demo--diagrams .songfolio-body,
+.sf-demo--strumming .songfolio-controls,
+.sf-demo--strumming .songfolio-diagrams {
+	display: none;
+}
+
+.sf-demo--diagrams .songfolio-title,
+.sf-demo--diagrams .songfolio-artist,
+.sf-demo--diagrams .songfolio-meta,
+.sf-demo--diagrams .songfolio-patterns,
+.sf-demo--strumming .songfolio-title,
+.sf-demo--strumming .songfolio-artist,
+.sf-demo--strumming .songfolio-meta {
+	display: none;
+}
+
 /* The song title in the site's display face, as in the mockups. */
 .sf-demo .songfolio-title {
 	font-family: var(--font-display);

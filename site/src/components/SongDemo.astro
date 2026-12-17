@@ -2,21 +2,43 @@
 /**
  * A song drawn on the page by the plugin's own code (see src/demo/mount.ts). Without JavaScript,
  * and until the plugin code has loaded, the song's source shows instead.
+ *
+ * Give either `song`, a note in dev-vault/Songs, or `source` (and `properties`) for a snippet.
+ * `focus` shows only part of what the plugin draws, for a snippet that illustrates one feature;
+ * the plugin still draws the whole block.
  */
-import { exampleSong } from '../demo/songs';
+import { exampleSong, type ExampleSong } from '../demo/songs';
 import '../styles/plugin.css';
+
+export type DemoFocus = 'song' | 'body' | 'diagrams' | 'strumming';
 
 interface Props {
 	/** The note's name in dev-vault/Songs, without `.md`. */
-	song: string;
+	song?: string;
+	/** A songsheet block's source, without fences, when `song` is not given. */
+	source?: string;
+	/** The snippet's note properties; with `song`, added to the note's. */
+	properties?: Record<string, unknown>;
 	/** Accessible name of the demo region, in the page's language. */
 	label: string;
+	focus?: DemoFocus;
+	/** Without its own card: for a demo inside another card. */
+	bare?: boolean;
 }
-const { song, label } = Astro.props;
-const example = exampleSong(song);
+const { song, source, properties = {}, label, focus = 'song', bare = false } = Astro.props;
+if (!song && source === undefined) throw new Error('SongDemo needs a song or a source');
+const note = song ? exampleSong(song) : null;
+// Properties given here are added to the note's, or replace them.
+const example: ExampleSong = note
+	? { ...note, properties: { ...note.properties, ...properties } }
+	: { sourcePath: 'Songs/Example.md', properties, source: source ?? '' };
 ---
 
-<section class="sf-demo" aria-label={label} data-song={JSON.stringify(example)}>
+<section
+	class:list={['sf-demo', `sf-demo--${focus}`, { 'sf-demo--bare': bare }]}
+	aria-label={label}
+	data-song={JSON.stringify(example)}
+>
 	<pre class="sf-code sf-demo__source"><code>{example.source}</code></pre>
 </section>
 

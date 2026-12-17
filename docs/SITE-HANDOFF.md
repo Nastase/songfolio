@@ -23,7 +23,10 @@ Applies to every phase; not repeated below.
    - site: `npm run build --prefix site` passes, and the page matches its mockups at 390px
      (phone), 834px (tablet) and 1440px (desktop), in light and dark, in English and Portuguese,
      with nothing scrolling sideways at 320px (see **Responsive rules**). New interface strings
-     are in `src/i18n/ui.ts` in both languages, never written into a page.
+     are in `src/i18n/ui.ts` in both languages, never written into a page. A page's own copy
+     (Home, Features, Install) is in `src/i18n/pages/<page>.ts`: an English object and a
+     Portuguese one typed to the same shape, with inline Markdown (`code`, **bold**) drawn by
+     `src/i18n/inline.ts`.
 4. Conventional Commits with the `site` scope (`feat(site): add release notes page`), one logical
    change per commit. Workflow changes use `ci(site): …`.
 5. Tick the boxes here in the same commit as the work.
@@ -623,11 +626,24 @@ renderers: header with chord diagrams, strumming pattern, chords over lyrics, AS
 - [ ] PDF band (cobalt) with the print screenshot
 - [ ] "Start in a minute" with the starter block, and the "New in <latest>" card from the newest
       release
-- [ ] `/features`: chords over lyrics, chord diagrams, strumming, `%tab`, ASCII tab, transpose,
+- [x] `/features`: chords over lyrics, chord diagrams, strumming, `%tab`, ASCII tab, transpose,
       autoscroll, PDF, song library and importer, ChordPro; each with a live `SongDemo` where it
-      can render on the web, and a screenshot otherwise (autoscroll, PDF, commands)
-- [ ] Install button target: `obsidian://show-plugin?id=songfolio`, with `/install` (or
-      `/pt/install`) as the fallback
+      can render on the web, and a screenshot otherwise (autoscroll, PDF, commands). 2026-12-17:
+      `SongDemo` also takes a snippet (`source`, `properties`) and a `focus` (`body`, `diagrams`,
+      `strumming`) that hides the rest of what the plugin draws. Live: chords over lyrics,
+      diagrams (the chooser opens), strumming, `%tab` and `%ascii`, and **autoscroll**: the demo
+      sits in a scrolling `.markdown-preview-view` box, which is what the plugin scrolls, so the
+      play button works and no screenshot is needed. Worked out at build time by the plugin's
+      pure code (`demo/examples.ts`): transpose (before and after from `transposeSong`), what
+      "New song" writes (`songProperties`), and the ChordPro import (`readChordPro`), so none
+      can drift from the plugin. Only PDF is a screenshot. The songs base screenshot slot became
+      the "New song" properties card
+- [x] Install button target: `obsidian://show-plugin?id=songfolio`, with `/install` (or
+      `/pt/install`) as the fallback. `InstallButton`: a real link to the install page; with
+      JavaScript a plain click tries `obsidian://` first and opens the install page when the
+      page is still in front 1.5 s later (no blur or hide). Modified clicks go straight to the
+      install page. Safari may show its "cannot open the page" alert first when Obsidian is
+      not installed; check in S7
 - [ ] Social image (1200×630) per language, and Open Graph and Twitter meta with `og:locale` and
       `og:locale:alternate`
 - [ ] Portuguese copy for Home and Features reviewed by a native speaker; glossary updated
@@ -779,5 +795,18 @@ touch its sources and when a release is published, and the README links to it.
   real site should use the design system's classes and tokens, not copy those inline styles.
   Page-level layout classes in the mockups (`home-hero`, `rel-layout`, `docs-layout`, `pg-panes`…)
   show which media-query changes each page needs.
+- **alphaTab scrolls the page on the site** (found in S3). alphaTab's scroll handler calls
+  `scrollTo` on its `player.scrollElement` (default `html,body`) even with the player
+  disabled, so a `%tab` inside the scrolling autoscroll demo pulled the whole page down. In
+  Obsidian the body never scrolls, so nothing shows there. The autoscroll demo uses Scarborough
+  Fair, which has no `%tab`. The fix belongs in the plugin (`settings.player.scrollMode =
+  ScrollMode.Off` in `src/render/tab`): it changes `main.js`, so it is a plugin change with its
+  own `fix(tab)` commit and release, not part of a site phase. Needed before the playground
+  (S5) shows a `%tab` in a scrolling pane.
+- **Docs links from Home and Features** point at the S4 slugs (`/docs/chords-and-lyrics/`,
+  `/docs/chord-diagrams-and-shapes/`, `/docs/strumming-patterns/`, `/docs/tablature/`,
+  `/docs/instruments/`, `/docs/transposing/`, `/docs/playing-a-song/`,
+  `/docs/printing-a-song/`, `/docs/song-library/`, `/docs/chordpro/`) and 404 until S4 writes
+  them; `/install/` 404s until S7. Keep those slugs in S4.
 - **Design system changes** go in the design system artifact first, then are copied to
   `site/src/styles/`, so the two do not drift.

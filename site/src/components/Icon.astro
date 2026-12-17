@@ -1,0 +1,72 @@
+---
+/** The site's line icons (24 × 24, drawn with the current colour), from the page mockups. */
+export type IconName =
+	| 'lyrics'
+	| 'strum'
+	| 'diagram'
+	| 'tab'
+	| 'library'
+	| 'chordpro'
+	| 'transpose'
+	| 'pdf'
+	| 'warning'
+	| 'autocomplete'
+	| 'offline'
+	| 'devices';
+
+interface Props {
+	name: IconName;
+	class?: string;
+}
+const { name, class: className = 'sf-card__icon' } = Astro.props;
+---
+
+<svg
+	class={className}
+	viewBox="0 0 24 24"
+	fill="none"
+	stroke="currentColor"
+	stroke-width="1.8"
+	stroke-linecap="round"
+	stroke-linejoin="round"
+	aria-hidden="true"
+>
+	{name === 'lyrics' && <path d="M4 6h3M11 6h3M18 6h2M4 11h16M4 16h3M12 16h3M4 21h16" />}
+	{name === 'strum' && <path d="M7 3v17M4 17l3 3 3-3M17 21V4M14 7l3-3 3 3" />}
+	{
+		name === 'diagram' && (
+			<>
+				<path d="M5 4h14M5 4v16M9.7 4v16M14.3 4v16M19 4v16M5 9h14M5 14h14M5 20h14" />
+				<circle cx="14.3" cy="11.5" r="1.6" fill="currentColor" />
+			</>
+		)
+	}
+	{
+		name === 'tab' && (
+			<>
+				<path d="M3 6h18M3 10h18M3 14h18M3 18h18" />
+				<circle cx="8" cy="10" r="2" style="fill: var(--surface)" />
+				<circle cx="15" cy="14" r="2" style="fill: var(--surface)" />
+			</>
+		)
+	}
+	{name === 'library' && <path d="M4 4h4v16H4zM10 4h4v16h-4zM16 5l3.5-1 2.5 15.5-3.5 1z" />}
+	{name === 'chordpro' && <path d="M4 8h15M15 4l4 4-4 4M20 16H5M9 12l-4 4 4 4" />}
+	{name === 'transpose' && <path d="M12 3v18M7 8l5-5 5 5M7 16l5 5 5-5" />}
+	{name === 'pdf' && <path d="M6 3h9l4 4v14H6zM15 3v4h4M9 12h7M9 16h7" />}
+	{
+		name === 'warning' && (
+			<path d="M12 9v4M12 17h.01M10.3 3.9 2 18a2 2 0 0 0 1.7 3h16.6a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z" />
+		)
+	}
+	{name === 'autocomplete' && <path d="M4 7h16M4 12h10M4 17h6M17 14l3 3-3 3" />}
+	{
+		name === 'offline' && (
+			<>
+				<path d="M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM3 12h18" />
+				<path d="M5 5l14 14" />
+			</>
+		)
+	}
+	{name === 'devices' && <path d="M3 5h12v10H3zM1 19h16M18 8h4v12h-4z" />}
+</svg>
