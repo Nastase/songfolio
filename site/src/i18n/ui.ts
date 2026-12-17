@@ -7,6 +7,7 @@ export const en = {
 	'site.description':
 		'Songfolio is a community plugin for Obsidian that draws a whole song for guitar, ukulele, baritone ukulele or cavaquinho from one code block.',
 	'skip.main': 'Skip to content',
+	'social.imageAlt': 'Songfolio: write a song once, play it from Obsidian. Beside it, a song drawn by the plugin.',
 
 	'nav.main': 'Main',
 	'nav.home': 'Songfolio home',
@@ -45,6 +46,7 @@ export const pt: Record<UiKey, string> = {
 	'site.description':
 		'O Songfolio é um plugin da comunidade para o Obsidian que desenha uma canção completa para guitarra, ukulele, ukulele barítono ou cavaquinho a partir de um único bloco de código.',
 	'skip.main': 'Saltar para o conteúdo',
+	'social.imageAlt': 'Songfolio: escreva a canção uma vez, toque-a no Obsidian. Ao lado, uma canção desenhada pelo plugin.',
 
 	'nav.main': 'Principal',
 	'nav.home': 'Página inicial do Songfolio',

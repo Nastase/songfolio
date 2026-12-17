@@ -652,8 +652,13 @@ renderers: header with chord diagrams, strumming pattern, chords over lyrics, AS
       page is still in front 1.5 s later (no blur or hide). Modified clicks go straight to the
       install page. Safari may show its "cannot open the page" alert first when Obsidian is
       not installed; check in S7
-- [ ] Social image (1200×630) per language, and Open Graph and Twitter meta with `og:locale` and
-      `og:locale:alternate`
+- [x] Social image (1200×630) per language, and Open Graph and Twitter meta with `og:locale` and
+      `og:locale:alternate`. `public/og/en.png` and `pt.png`, drawn by `npm run social`
+      (`scripts/social-images.mjs`: headless Chrome through `puppeteer-core`, a dev dependency,
+      with the site's tokens, fonts and Home heading, the song screenshot and the address from
+      `astro.config.mjs`). Committed; run it again after changing Home's heading, the look or
+      the address (custom domain). `Base.astro` adds `og:image` (with size and translated
+      `alt`) and the `summary_large_image` Twitter card
 - [ ] Portuguese copy for Home and Features reviewed by a native speaker; glossary updated
 
 ## Phase S4: docs

@@ -32,6 +32,8 @@ Website (`site/`, Astro; needs Node 22.23.4 or later, CI uses 24):
 - `npm run build --prefix site`: `astro check` + static build into `site/dist`.
 - `npm run releases --prefix site`: fetch release notes with `gh` for local builds.
 - `npm run fonts --prefix site`: copy the self-hosted fonts from Fontsource into `site/src/fonts`.
+- `npm run social --prefix site`: redraw the social images (`site/public/og/*.png`) in headless
+  Chrome after changing Home's heading or the look.
 
 The website's plan and checklist are in `docs/SITE-HANDOFF.md`; read it before site work.
 
