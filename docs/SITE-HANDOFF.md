@@ -910,8 +910,8 @@ languages; the keyboard reaches everything with a visible focus ring; no horizon
 **Exit:** the site is live at https://nastase.github.io/songfolio, deploys when a release is
 published (pushes to `main` only build it), and the README links to it.
 
-**Status (2026-12-17):** live at https://nastase.github.io/songfolio/. Open: the deploy on release
-(needs the next release) and the custom domain (needs a registered domain).
+**Status (2026-12-17):** live at https://nastase.github.io/songfolio/, and deploys on release
+(checked with 1.3.1). Open: the custom domain (needs a registered domain).
 
 - [x] `.github/workflows/site.yml` as planned above (check action versions). Versions as of
       2026-12-17: checkout v7, setup-node v7, configure-pages v6, upload-pages-artifact v5,
@@ -940,8 +940,11 @@ published (pushes to `main` only build it), and the README links to it.
       and fails `npm ci` when `site/package-lock.json` lacks an entry the older npm accepts
       missing (`@types/node`, on `main` before #17); #17's lockfile already had it. If CI's `npm ci` fails
       with "Missing: … from lock file", run `npm install --prefix site` and commit the lock
-- [ ] Publish a release (the next one after 1.3.0) and check the notes page rebuilds by itself,
-      in both languages
+- [x] Publish a release (the next one after 1.3.0) and check the notes page rebuilds by itself,
+      in both languages (2026-12-17, 1.3.1: publishing ran the `release` job, which started a
+      `workflow_dispatch` run on `main` that built and deployed. Live, both languages: the
+      releases list and `/releases/1.3.1/` show the new notes, and the settings and ChordPro docs
+      pages show the ChordPro export folder, merged in #19 and held back until the release)
 - [x] README: link to the site at the top; `manifest.json` keeps `authorUrl` as it is unless decided.
       A "Website" line under the opening paragraph; `authorUrl` unchanged
 - [x] `THIRD_PARTY_NOTICES.md`: note the site's fonts if they are committed to the repo. A
