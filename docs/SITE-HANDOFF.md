@@ -824,8 +824,10 @@ languages; the keyboard reaches everything with a visible focus ring; no horizon
       `<template>`; an inline script at the end of the body (`Base`'s new `end` slot) swaps it in
       before the first paint and sets `lang` and the title. The nav's scripts are modules, so they
       bind to the swapped-in page. Without JavaScript it stays English. Still `noindex`
-- [ ] `sitemap` integration with its `i18n` option (both languages, `hreflang` alternates) and
-      `robots.txt`
+- [x] `sitemap` integration with its `i18n` option (both languages, `hreflang` alternates) and
+      `robots.txt`. `@astrojs/sitemap` leaves out the 404; `pages/robots.txt.ts` builds the
+      sitemap's address from `site` and `base`, so a custom domain needs no change there. Every
+      page's head has `<link rel="sitemap">`
 - [ ] SEO check: every page has `lang`, canonical and `hreflang` links pointing at pages that
       exist; no page is reachable only through the redirect
 - [ ] Images: Astro `<Image>` with widths and `alt` text from the mockups

@@ -1,4 +1,5 @@
 import { satteri } from '@astrojs/markdown-satteri';
+import sitemap from '@astrojs/sitemap';
 import { defineConfig } from 'astro/config';
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
@@ -32,6 +33,13 @@ export default defineConfig({
 		locales: ['en', 'pt'],
 		routing: { prefixDefaultLocale: false },
 	},
+	integrations: [
+		// Both languages, each page with its hreflang alternates. The 404 is left out (noindex).
+		sitemap({
+			i18n: { defaultLocale: 'en', locales: { en: 'en', pt: 'pt-PT' } },
+			filter: (page) => !/\/404\/?$/.test(page),
+		}),
+	],
 	markdown: {
 		// The docs draw code in the design system's style, and songsheet fences as live songs
 		// (src/docs/markdown.ts), so no syntax highlighter.
