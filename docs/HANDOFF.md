@@ -1508,6 +1508,8 @@ export; importing an export gives back the same song model, except the rhythm of
       created if missing; empty keeps the file next to the note (2026-12-17: vault folders only,
       so it works on Android; flat, no subfolders from the note's path; its own "ChordPro"
       settings group)
+- [ ] Release `1.3.1` with the export folder setting: notes on the draft release, no forum post
+      (a small setting); publishing it also deploys the site (see `docs/SITE-HANDOFF.md`, S8)
 
 ---
 
