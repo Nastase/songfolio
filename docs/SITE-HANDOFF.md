@@ -776,18 +776,34 @@ and instrument, transpose, see slot-count errors, copy the block; nothing leaves
 **Exit:** `/releases` and `/releases/<tag>`, and their `/pt/` versions, list every published
 release, newest first, from GitHub, and rebuild when a release is published.
 
-- [ ] `releases` script in `site/package.json` (same `gh api` call as the workflow)
-- [ ] Content collection or loader over `releases.json`: tag, date, Markdown body
-- [ ] `/releases` from `ui/Releases`: versions sidebar, a card per release, "Latest" badge,
-      "On GitHub" link; dates as "9 December 2026"
-- [ ] Tablet and phone: the versions as a scrolling row of chips (`sf-chip`) instead of the sidebar
-- [ ] `/releases/<tag>`: one release per page
-- [ ] Release bodies render as Markdown in the site's style (`###` headings → `sf-eyebrow`, code)
-- [ ] An empty or missing `releases.json` still builds (a short "No releases yet" state)
-- [ ] `/pt/releases`: Portuguese headings, buttons and dates ("9 de dezembro de 2026"), English
+- [x] `releases` script in `site/package.json` (same `gh api` call as the workflow). Added in S3
+      for the "New in" card
+- [x] Content collection or loader over `releases.json`: tag, date, Markdown body. The `releases`
+      collection in `content.config.ts` has its own loader: `splitNotes` (`data/releases.ts`) cuts
+      the opening paragraph off as the lead, takes its "Needs Obsidian 1.10 or later" sentence
+      for the date line, and renders the rest with the site's Markdown processor
+- [x] `/releases` from `ui/Releases`: versions sidebar, a card per release, "Latest" badge,
+      "On GitHub" link; dates as "9 December 2026". `views/Releases.astro` and
+      `components/ReleaseNote.astro`; the version being read is marked in the sidebar and chips
+      as the page scrolls (`releases/spy.ts`), and each card's version links to its own page
+- [x] Tablet and phone: the versions as a scrolling row of chips (`sf-chip`) instead of the sidebar
+- [x] `/releases/<tag>`: one release per page, with "All release notes" and newer and older links
+- [x] Release bodies render as Markdown in the site's style (`###` headings → `sf-eyebrow`, code).
+      GitHub's notes use bold lines (`**Fixes**`) as headings; those and headings of any level
+      become eyebrow `h3`s without ids (the same ones recur on one page). The lead is the
+      release's title (bold, `lead` size) when the notes have sections, plain text otherwise
+- [x] An empty or missing `releases.json` still builds (a short "No releases yet" state, with a
+      link to the releases on GitHub; no `/releases/<tag>` pages)
+- [x] `/pt/releases`: Portuguese headings, buttons and dates ("9 de dezembro de 2026"), English
       bodies with `lang="en"` on their container, under a short note saying the notes are
-      published in English
-- [ ] Feed link (GitHub's `releases.atom`, or a site RSS feed if decided)
+      published in English. Glossary updated; native-speaker review still to do with S3/S4
+- [x] Feed link (GitHub's `releases.atom`, or a site RSS feed if decided). 2026-12-17: GitHub's
+      `releases.atom`, as in the mockup; no feed of the site's own
+- Checked 2026-12-17 with Puppeteer against `astro preview`: no sideways scroll at 320, 360, 390,
+  834, 1024, 1025 and 1440px in light and dark, both languages, list and single pages; no
+  request outside the site, no console errors; the sidebar and chips follow the scroll.
+  Rebuilding when a release is published is the `release: published` trigger of `site.yml` (S8).
+  `/releases/` left the link checker's `PENDING`
 
 ## Phase S7: install page, polish and checks
 

@@ -1,0 +1,60 @@
+---
+/**
+ * One release on its own page, in either language: a link back to all the notes, the release's
+ * card, and links to the next newer and older releases.
+ */
+import ReleaseNote from '../components/ReleaseNote.astro';
+import type { Locale } from '../i18n/config';
+import { fillIn, formatDate, localePath, t } from '../i18n/utils';
+import Base from '../layouts/Base.astro';
+import { releaseEntries, type ReleaseEntry } from '../releases/entries';
+import '../styles/releases.css';
+
+interface Props {
+	locale: Locale;
+	release: ReleaseEntry;
+}
+const { locale, release } = Astro.props;
+const releases = await releaseEntries();
+const index = releases.findIndex((r) => r.id === release.id);
+const newer = releases[index - 1];
+const older = releases[index + 1];
+const { tag, date } = release.data;
+const href = (r: ReleaseEntry) => localePath(locale, `/releases/${r.data.tag}/`);
+---
+
+<Base
+	locale={locale}
+	title={fillIn(t(locale, 'releases.oneHeadTitle'), { version: tag })}
+	description={fillIn(t(locale, 'releases.oneDescription'), { version: tag, date: formatDate(locale, date) })}
+	current="releases"
+>
+	<div class="sf-container rel-main rel-main--one">
+		<header class="rel-head">
+			<a class="sf-link label rel-back" href={localePath(locale, '/releases/')}>
+				<span aria-hidden="true">←&nbsp;</span>{t(locale, 'releases.all')}
+			</a>
+			<h1 class="display-l">{fillIn(t(locale, 'releases.oneTitle'), { version: tag })}</h1>
+			{t(locale, 'releases.languageNote') && <p class="body rel-muted">{t(locale, 'releases.languageNote')}</p>}
+		</header>
+		<ReleaseNote locale={locale} release={release} latest={index === 0} linked={false} />
+		{
+			(newer || older) && (
+				<nav class="rel-pager" aria-label={t(locale, 'releases.pager')}>
+					{newer && (
+						<a class="sf-card rel-pager__link" href={href(newer)}>
+							<span class="rel-pager__label">{t(locale, 'releases.newer')}</span>
+							<span class="rel-pager__title">← {newer.data.tag}</span>
+						</a>
+					)}
+					{older && (
+						<a class="sf-card rel-pager__link rel-pager__link--older" href={href(older)}>
+							<span class="rel-pager__label">{t(locale, 'releases.older')}</span>
+							<span class="rel-pager__title">{older.data.tag} →</span>
+						</a>
+					)}
+				</nav>
+			)
+		}
+	</div>
+</Base>

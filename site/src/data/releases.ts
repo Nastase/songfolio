@@ -25,6 +25,58 @@ export const latestRelease: Release | null = releases[0] ?? null;
 /** The plugin's current version: the newest release, else the version in manifest.json. */
 export const pluginVersion: string = latestRelease?.tag ?? manifest.version;
 
+/** The repository's releases on GitHub, and their Atom feed. */
+export const githubReleases = 'https://github.com/Nastase/songfolio/releases';
+export const releasesFeed = `${githubReleases}.atom`;
+
+/** The release's page on GitHub. */
+export function githubRelease(tag: string): string {
+	return `${githubReleases}/tag/${encodeURIComponent(tag)}`;
+}
+
+/** The release's anchor on the release notes page: `1.2.0` → `v1-2-0`. */
+export function releaseAnchor(tag: string): string {
+	return 'v' + tag.replace(/^v/i, '').replace(/[^\w-]+/g, '-');
+}
+
+/** A release's notes, split the way the release notes page draws them. */
+export interface ReleaseNotes {
+	/** The opening paragraph without its "Needs Obsidian" sentence; inline Markdown. Empty if none. */
+	lead: string;
+	/** The Obsidian version the opening paragraph says the release needs, such as "1.10". */
+	requires: string | null;
+	/** The rest, as Markdown: bold lines and headings of any level are `###` headings. */
+	body: string;
+	/** True when the body has headings: the lead is then drawn as the release's title. */
+	sectioned: boolean;
+}
+
+/**
+ * Splits a release's notes. They start with a line such as "Ukulele, baritone ukulele and
+ * cavaquinho. Needs Obsidian 1.10 or later.", then paragraphs, and lists under bold lines such as
+ * `**Fixes**`, which GitHub draws as headings would be. Those become `###` headings, as do real
+ * headings of any level, so the page's own heading levels stay in order.
+ */
+export function splitNotes(markdown: string): ReleaseNotes {
+	const text = markdown.replace(/\r\n?/g, '\n').trim();
+	const end = text.search(/\n\s*\n/);
+	const first = end === -1 ? text : text.slice(0, end);
+	const hasLead = first !== '' && !/^(?:[-*+] |\d+[.)] |#|\*\*[^*]+\*\*\s*(?:\n|$)|>|```|\|)/.test(first);
+	let lead = hasLead ? first : '';
+	let requires: string | null = null;
+	lead = lead
+		.replace(/\s*Needs Obsidian (\d+(?:\.\d+)*) or later\.?/, (_, version: string) => {
+			requires = version;
+			return '';
+		})
+		.trim();
+	const rest = (hasLead ? (end === -1 ? '' : text.slice(end)) : text)
+		.replace(/^\*\*([^*\n]+?)\*\*[ \t]*$/gm, '\n### $1\n')
+		.replace(/^#{1,6}[ \t]+/gm, '### ')
+		.trim();
+	return { lead, requires, body: rest, sectioned: /^### /m.test(rest) };
+}
+
 /** What the "New in" card shows of a release. */
 export interface ReleaseSummary {
 	/** The first sentence of the notes, such as "ChordPro import and export". */
