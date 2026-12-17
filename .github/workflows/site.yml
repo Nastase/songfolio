@@ -26,7 +26,8 @@ on:
             - 'package.json'
             - 'package-lock.json'
             - '.github/workflows/site.yml'
-    # release.yml makes draft releases; publishing one by hand rebuilds the release notes pages.
+    # release.yml makes draft releases; publishing one by hand rebuilds the release notes pages
+    # (through the release job below).
     release:
         types: [published]
     workflow_dispatch:
@@ -39,7 +40,24 @@ env:
     ASTRO_TELEMETRY_DISABLED: 1
 
 jobs:
+    # A release event runs on the release's tag, which the github-pages environment does not
+    # accept (it deploys from main only), and the tag's tree may be older than main's site. So a
+    # published release starts this workflow on main instead, which fetches the new notes and
+    # deploys main's site. Runs started with the workflow's own token are allowed for
+    # workflow_dispatch.
+    release:
+        if: github.event_name == 'release'
+        runs-on: ubuntu-latest
+        permissions:
+            actions: write
+        steps:
+            - name: Deploy the site from main with the new release notes
+              env:
+                  GH_TOKEN: ${{ github.token }}
+              run: gh workflow run site.yml --repo "$GITHUB_REPOSITORY" --ref main
+
     build:
+        if: github.event_name != 'release'
         runs-on: ubuntu-latest
         concurrency:
             group: site-build-${{ github.ref }}

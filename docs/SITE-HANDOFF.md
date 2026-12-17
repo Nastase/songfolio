@@ -917,7 +917,11 @@ touch its sources and when a release is published, and the README links to it.
       requests touching those paths get a build (with the link and SEO checks) and no deploy;
       the `pages: write` and `id-token: write` permissions and the `pages` concurrency group
       are on the deploy job only. Its steps ran in a clean clone (Node 25): releases fetched,
-      59 pages built, checks passed
+      59 pages built, checks passed. **Release events:** the `github-pages` environment only
+      deploys from `main` (its branch policy), and a `release` run is on the tag, whose tree may
+      be older than `main`'s site; so on `release: published` a small job runs
+      `gh workflow run site.yml --ref main` (the workflow's own token may start
+      `workflow_dispatch` runs), and that run fetches the new notes and deploys `main`
 - [x] Repo Settings › Pages › Source: GitHub Actions. Set by the user on 2026-12-17; the API
       reports `build_type: workflow` and https://nastase.github.io/songfolio/
 - [ ] First deploy from `main` with `workflow_dispatch`; check every page and asset under
