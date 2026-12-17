@@ -332,12 +332,16 @@ From the design system's "Responsive" section; the mockups follow them.
   same link), and the language selector shows only the other language as one 44px square. Below
   380px the mark stands alone (the word "Songfolio" is still read out) and the links step down to
   14px; links that still do not fit wrap to a third line instead of scrolling out of sight.
-  Measured in headless Chrome: the first row fits from 320px in both languages; the Portuguese
-  links fit one row from 360px, and wrap "Novidades" to a second line at 320px.
-- **Portuguese nav labels (proposed, for review):** "Funções", "Documentação", "Playground",
-  "Novidades", and "Instalar". "Funcionalidades" and "Notas de versão" were too long for a phone's
-  link row (they overflow by 60 to 100px at 390px). Page titles can be longer than nav labels:
-  the release notes page itself can be titled "Notas de versão".
+  Measured in headless Chrome: the first row fits from 320px in both languages. The English
+  links fit one row from 320px. The Portuguese links (with "Funcionalidades", S7) need 381px, so
+  on phones up to 412px "Novidades" wraps to a line of its own (at 320px, two links per line);
+  they fit one row from tablet width. Smaller text does not help: even 13px wraps at 360 and
+  375px.
+- **Portuguese nav labels:** "Funcionalidades", "Documentação", "Playground", "Novidades", and
+  "Instalar". "Funções" was proposed to keep the phone's links on one row; the native-speaker
+  review (S7) chose "Funcionalidades" for the nav and the Features page title, accepting the
+  wrapped "Novidades" on phones. "Notas de versão" stays the page title only: as a nav label it
+  would wrap further. Page titles can be longer than nav labels.
 - **Portuguese runs longer:** nav links, buttons and card titles are checked in both languages at
   every width; nothing may rely on English word lengths.
 - **Home on phones:** the code chip moves under the screenshot instead of over it; instrument and

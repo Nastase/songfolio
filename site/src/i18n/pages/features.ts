@@ -166,7 +166,7 @@ export const en = {
 export type FeaturesCopy = typeof en;
 
 export const pt: FeaturesCopy = {
-	title: 'Funções',
+	title: 'Funcionalidades',
 	description:
 		'Tudo o que o Songfolio desenha a partir de um bloco songsheet: acordes sobre a letra, diagramas de acordes, padrões de rasgueado, tablatura, quatro instrumentos, transposição, deslocamento automático, PDF, uma biblioteca de canções e ChordPro.',
 	heading: 'Tudo o que o Songfolio desenha a partir de um bloco',

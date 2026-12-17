@@ -132,7 +132,7 @@ export const pt: Record<UiKey, string> = {
 
 	'nav.main': 'Principal',
 	'nav.home': 'Página inicial do Songfolio',
-	'nav.features': 'Funções',
+	'nav.features': 'Funcionalidades',
 	'nav.docs': 'Documentação',
 	'nav.playground': 'Playground',
 	'nav.releases': 'Novidades',

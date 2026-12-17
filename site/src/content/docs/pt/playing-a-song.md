@@ -19,7 +19,7 @@ Inicie-o com o botão de reprodução no canto superior direito da canção, ou 
 
 Os botões de reprodução e de transposição ficam no topo do ecrã enquanto se percorre a canção, para que se possa começar a partir da letra. Num telemóvel ou tablet, os comandos também podem ir para a barra de ferramentas móvel.
 
-Veja-o a funcionar na [página de funções](../../features/#autoscroll).
+Veja-o a funcionar na [página de funcionalidades](../../features/#autoscroll).
 
 ## Antes de tocar
 

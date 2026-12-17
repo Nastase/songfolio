@@ -11,7 +11,7 @@ Add terms as each phase brings new ones; change a term here first, then on every
 
 | English | Português | Notes |
 | ------- | --------- | ----- |
-| Features (nav) | Funções | Short for the phone nav; "Funcionalidades" is too long there |
+| Features (nav, page title) | Funcionalidades | Chosen in the native-speaker review over the shorter "Funções"; on phones "Novidades" then wraps to its own line |
 | Docs | Documentação | |
 | Playground | Playground | Kept in English, as a name |
 | Release notes (nav) | Novidades | The page itself may be titled "Notas de versão" |
