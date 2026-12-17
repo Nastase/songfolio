@@ -22,7 +22,7 @@ const strings = {
 };
 ---
 
-<form class="docs-search" role="search" hidden data-docs-search data-strings={JSON.stringify(strings)}>
+<form class="docs-search" role="search" data-needs-script data-docs-search data-strings={JSON.stringify(strings)}>
 	<label class="sf-field" for={id}>
 		{t(locale, 'docs.search')}
 		<input
@@ -69,7 +69,6 @@ const strings = {
 		const status = form.querySelector('.docs-search__status')!;
 		const list = form.querySelector('.docs-search__results')!;
 		const strings = JSON.parse(form.dataset.strings ?? '{}') as Record<'one' | 'many' | 'none' | 'unavailable', string>;
-		form.hidden = false;
 		form.addEventListener('submit', (event) => event.preventDefault());
 		input.addEventListener('focus', () => void load(), { once: true });
 		input.addEventListener('keydown', (event) => {
@@ -122,9 +121,6 @@ const strings = {
 		display: flex;
 		flex-direction: column;
 		gap: var(--space-2);
-	}
-	.docs-search[hidden] {
-		display: none;
 	}
 	.docs-search__status {
 		margin: 0;

@@ -43,6 +43,12 @@
 	--font-mono: 'DM Mono', 'DM Mono fallback', ui-monospace, monospace;
 }
 
+/* Controls that work only with JavaScript. The head script sets data-script before the first
+   paint, so they take their place at once and nothing below them moves. */
+html:not([data-script]) [data-needs-script] {
+	display: none;
+}
+
 /* Skip link: hidden until focused. */
 .sf-skip {
 	position: absolute;

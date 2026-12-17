@@ -267,7 +267,8 @@ European Portuguese speaker reviews each page before its phase is closed.
   changes; only the pressed state does. A click switches and saves the choice. With nothing saved, a change of the system theme is
   followed live (`matchMedia` listener).
 - Without JavaScript the site follows `prefers-color-scheme` through CSS and the toggle stays
-  hidden: it ships with the `hidden` attribute and the head script removes it.
+  hidden: it is marked `data-needs-script`, which `site.css` hides unless the head script has set
+  `data-script` on `<html>` (S7; the same for the playground's controls and the docs search).
 - The design system keys dark on `data-theme="dark"`; check that `tokens.css` also covers
   `prefers-color-scheme: dark` for the no-script case, or add that rule in the site's styles.
 
@@ -837,7 +838,15 @@ languages; the keyboard reaches everything with a visible focus ring; no horizon
 - [ ] Images: Astro `<Image>` with widths and `alt` text from the mockups
 - [ ] Accessibility: landmarks, one `h1` per page, `aria-current`, labels, 44px targets, contrast
       in both themes
-- [ ] Performance: no layout shift from fonts or images, alphaTab only where needed
+- [x] Performance: no layout shift from fonts or images, alphaTab only where needed. Fonts:
+      fallback faces sized to match (`fonts.css`, Capsize's formula against Arial, Times New Roman
+      and Courier New). Controls that need JavaScript (playground toolbar and Edit / Preview
+      switch, theme toggle, docs search) no longer ship `hidden` and appear when their module
+      runs: the head script sets `data-script` on `<html>` before the first paint and `site.css`
+      hides `[data-needs-script]` without it. The playground's shift (0.23) is gone. Lighthouse
+      (mobile) layout shift is 0.01 or less on every page. alphaTab is fetched only by pages
+      drawing a `%tab` (Tablature, Your first song, Features) and the playground when its song
+      has one; images already had width and height from `<Image>`
 - [ ] Responsive pass on real devices: an iPhone-size phone, an Android phone, a tablet in both
       orientations (the Android tablet used for the plugin works); nothing scrolls sideways at 320px
 - [ ] Touch: every target 44px or more; the playground's textarea does not zoom the page on focus
