@@ -73,7 +73,7 @@ Left out and listed in the dialog: font, size and colour directives, page layout
 ## Exporting ChordPro
 
 - **Copy song as ChordPro** puts the song on the clipboard, to paste into another app.
-- **Export song as ChordPro file** writes "Artist - Title.cho" next to the note; exporting again replaces it. Obsidian lists `.cho` files only with **Detect all file extensions** on (**Settings → Files and links**), so the notice gives the file's path.
+- **Export song as ChordPro file** writes "Artist - Title.cho" next to the note, or in the **ChordPro export folder** of the [settings](../settings/); exporting again replaces it. Obsidian lists `.cho` files only with **Detect all file extensions** on (**Settings → Files and links**), so the notice gives the file's path.
 
 Both commands export the song under the cursor in live preview or source mode, otherwise every song in the note, separated by `{new_song}`. Each song takes the note's properties.
 

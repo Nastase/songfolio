@@ -365,7 +365,7 @@ touch, the lyric gets spaces.
 | ID | Area | Requirement | Priority |
 | --- | --- | --- | --- |
 | R24 | Importer | Import ChordPro from the clipboard (recognised by "Import song from clipboard") and from `.cho`, `.chordpro`, `.chopro`, `.crd` and `.pro` files. Every song in a file (`{new_song}`) becomes its own note. What is left out is listed before importing. | Must |
-| R25 | Export | Export a song as ChordPro, to the clipboard or to a `.cho` file in the vault. | Must |
+| R25 | Export | Export a song as ChordPro, to the clipboard or to a `.cho` file in the vault, next to the note or in a chosen folder. | Must |
 | R26 | Export | Exporting a song and importing the result gives back the same song, except the rhythm of `%tab` blocks. | Should |
 
 **Mapping** (the starting point; the phases settle the details):

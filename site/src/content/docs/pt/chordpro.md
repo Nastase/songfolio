@@ -74,7 +74,7 @@ Ficam de fora, e são listadas na janela: diretivas de tipo de letra, tamanho e 
 ## Exportar ChordPro
 
 - **Copy song as ChordPro** põe a canção na área de transferência, para colar noutra aplicação.
-- **Export song as ChordPro file** escreve "Artista - Título.cho" ao lado da nota; exportar outra vez substitui o ficheiro. O Obsidian só lista ficheiros `.cho` com **Detetar todas as extensões de ficheiros** ativo (**Definições → Ficheiros e ligações**), por isso o aviso indica o caminho do ficheiro.
+- **Export song as ChordPro file** escreve "Artista - Título.cho" ao lado da nota, ou na **ChordPro export folder** das [definições](../settings/); exportar outra vez substitui o ficheiro. O Obsidian só lista ficheiros `.cho` com **Detetar todas as extensões de ficheiros** ativo (**Definições → Ficheiros e ligações**), por isso o aviso indica o caminho do ficheiro.
 
 Os dois comandos exportam a canção onde está o cursor em pré-visualização ao vivo ou no modo de código-fonte; caso contrário, todas as canções da nota, separadas por `{new_song}`. Cada canção leva as propriedades da nota.
 
