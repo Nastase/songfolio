@@ -908,15 +908,32 @@ languages; the keyboard reaches everything with a visible focus ring; no horizon
 **Exit:** the site is live at https://nastase.github.io/songfolio, deploys on pushes to `main` that
 touch its sources and when a release is published, and the README links to it.
 
-- [ ] `.github/workflows/site.yml` as planned above (check action versions)
-- [ ] Repo Settings › Pages › Source: GitHub Actions (not enabled yet as of 2026-12-16)
+- [x] `.github/workflows/site.yml` as planned above (check action versions). Versions as of
+      2026-12-17: checkout v7, setup-node v7, configure-pages v6, upload-pages-artifact v5,
+      deploy-pages v5 (their major releases move to Node 24; upload-pages-artifact leaves out
+      dot-files by default, and `dist/` has none). Changed from the plan: `ASTRO_TELEMETRY_DISABLED`
+      set; the paths are `src/**` (the site also imports `src/commands` and `src/chordpro`),
+      `manifest.json`, `package.json` and `package-lock.json` besides the planned ones; pull
+      requests touching those paths get a build (with the link and SEO checks) and no deploy;
+      the `pages: write` and `id-token: write` permissions and the `pages` concurrency group
+      are on the deploy job only. Its steps ran in a clean clone (Node 25): releases fetched,
+      59 pages built, checks passed
+- [x] Repo Settings › Pages › Source: GitHub Actions. Set by the user on 2026-12-17; the API
+      reports `build_type: workflow` and https://nastase.github.io/songfolio/
 - [ ] First deploy from `main` with `workflow_dispatch`; check every page and asset under
       `/songfolio/` and `/songfolio/pt/`
 - [ ] Publish a release (the next one after 1.3.0) and check the notes page rebuilds by itself,
       in both languages
-- [ ] README: link to the site at the top; `manifest.json` keeps `authorUrl` as it is unless decided
-- [ ] `THIRD_PARTY_NOTICES.md`: note the site's fonts if they are committed to the repo
-- [ ] Bundle check one last time, and confirm `release.yml` never builds the site
+- [x] README: link to the site at the top; `manifest.json` keeps `authorUrl` as it is unless decided.
+      A "Website" line under the opening paragraph; `authorUrl` unchanged
+- [x] `THIRD_PARTY_NOTICES.md`: note the site's fonts if they are committed to the repo. A
+      separate "The website" section: Fraunces, DM Sans and DM Mono (SIL OFL 1.1), and Pagefind
+      (MIT), whose search code is published with the site. The plugin's notices in `main.js`
+      come from `@license` comments, not from this file, so the bundle is unchanged
+- [x] Bundle check one last time, and confirm `release.yml` never builds the site. `main.js`
+      and `styles.css` identical to `main` (2026-12-17). `release.yml` and `lint.yml` run only
+      the root install, build, tests and lint; the root `tsconfig.json` covers `src/` and
+      `test/`, and the root ESLint config ignores `site/`
 - [ ] Custom domain, once registered (not yet as of 2026-12-16): DNS records for GitHub Pages,
       `site/public/CNAME`, Settings › Pages › Custom domain and "Enforce HTTPS"; in
       `astro.config.mjs` set `site` to the domain and `base` to `/`; check no link still contains
