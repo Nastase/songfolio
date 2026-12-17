@@ -194,7 +194,7 @@ export const pt: HomeCopy = {
 
 	startHeading: 'Comece num minuto',
 	startSteps: [
-		'**Instalar.** Definições › Plugins da comunidade › Explorar, procure “Songfolio” e depois Instalar e Ativar.',
+		'**Instalar.** Definições › Plugins da comunidade › Procurar, pesquise “Songfolio” e depois Instalar e Ativar.',
 		'**Escrever.** Execute “New song”, ou ponha qualquer folha de acordes num bloco `songsheet`.',
 		'**Tocar.** Transponha a partir do cabeçalho, ligue o deslocamento automático ou exporte um PDF.',
 	],

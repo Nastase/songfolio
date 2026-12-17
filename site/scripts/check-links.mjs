@@ -1,8 +1,6 @@
 // Checks every internal link of the built site (dist/): the page or file it points to exists, and
 // so does its #anchor. Run after `astro build` (npm run build does). Relative links, such as the
 // docs' `../instruments/#tunings`, are resolved against their page, as a browser would.
-//
-// Pages of later phases are listed in PENDING until they are built; remove each as it lands.
 import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
 import { join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -10,9 +8,6 @@ import { fileURLToPath } from 'node:url';
 const dist = fileURLToPath(new URL('../dist/', import.meta.url));
 const config = readFileSync(fileURLToPath(new URL('../astro.config.mjs', import.meta.url)), 'utf8');
 const base = (/base:\s*'([^']*)'/.exec(config)?.[1] ?? '/').replace(/\/?$/, '/');
-
-/** Routes not built yet (without the base or /pt): S7 install. */
-const PENDING = ['/install/'];
 
 function htmlFiles(dir) {
 	return readdirSync(dir).flatMap((name) => {
@@ -47,11 +42,6 @@ function idsOf(file) {
 	return ids.get(file);
 }
 
-const pending = (pathname) => {
-	const rest = pathname.slice(base.length - 1).replace(/^\/pt\//, '/');
-	return PENDING.some((route) => rest.startsWith(route));
-};
-
 const problems = [];
 const pages = htmlFiles(dist);
 for (const file of pages) {
@@ -63,7 +53,7 @@ for (const file of pages) {
 		const url = new URL(href, `https://site.invalid${page}`);
 		const target = url.pathname === page && href.startsWith('#') ? file : fileOf(url.pathname);
 		if (!target) {
-			if (!pending(url.pathname)) problems.push(`${page}: ${href} → no page at ${url.pathname}`);
+			problems.push(`${page}: ${href} → no page at ${url.pathname}`);
 			continue;
 		}
 		const anchor = decodeURIComponent(url.hash.slice(1));

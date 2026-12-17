@@ -811,9 +811,13 @@ release, newest first, from GitHub, and rebuild when a release is published.
 languages; the keyboard reaches everything with a visible focus ring; no horizontal scroll at
 320px.
 
-- [ ] `/install` and `/pt/install`: from Community plugins, from a release's files (`main.js`,
+- [x] `/install` and `/pt/install`: from Community plugins, from a release's files (`main.js`,
       `manifest.json`, `styles.css` into `.obsidian/plugins/songfolio/`); needs Obsidian 1.10+;
-      PDF export desktop only
+      PDF export desktop only. `views/Install.astro`, copy in `i18n/pages/install.ts`; the
+      Obsidian version comes from the root `manifest.json` (`minAppVersion`), the badge from the
+      newest release. The nav's Install button is `aria-current="page"` there. The link checker's
+      `PENDING` list is gone: every route exists. Home's "Explorar" became "Procurar", as in the
+      docs (Obsidian's **Browse**; to check against its Portuguese interface)
 - [ ] 404 in the site's style, in both languages: one static `404.html` (GitHub Pages serves only
       one) that shows the Portuguese text when the path starts with `/pt/` or `songfolio-lang`
       is `pt`

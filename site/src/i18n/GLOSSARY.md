@@ -151,6 +151,11 @@ Add terms as each phase brings new ones; change a term here first, then on every
 | reading view, live preview, source mode | modo de leitura, pré-visualização ao vivo, modo de código-fonte | Check against Obsidian's interface |
 | Settings → Community plugins | Definições → Plugins da comunidade | Check against Obsidian's interface |
 | Settings → Files and links | Definições → Ficheiros e ligações | Check against Obsidian's interface |
+| Browse (Community plugins) | Procurar | Check against Obsidian's interface |
+| Check for updates | Verificar atualizações | Check against Obsidian's interface |
+| plugin browser | explorador de plugins | |
+| Recommended (badge) | Recomendado | |
+| Good to know | A ter em conta | |
 | mobile toolbar | barra de ferramentas móvel | |
 | Properties view | vista de propriedades | |
 | tags | etiquetas | |
