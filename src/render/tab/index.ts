@@ -206,6 +206,9 @@ export class TabView extends MarkdownRenderChild {
 		settings.core.logLevel = at.LogLevel.Warning;
 		settings.core.smuflFontSources = new Map([[at.FontFileFormat.Woff2, musicFontUrl()]]);
 		settings.player.playerMode = at.PlayerMode.Disabled;
+		// Even with the player off, alphaTab's scroll handler would scroll `html,body` to its
+		// cursor, pulling a page down when a tab sits inside a scrolling pane (as on the website).
+		settings.player.scrollMode = at.ScrollMode.Off;
 		settings.display.layoutMode = at.LayoutMode.Page;
 		if (this.options.print) {
 			// alphaTab's lazy loading draws only the rows inside the export window's viewport.
