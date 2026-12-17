@@ -907,10 +907,10 @@ languages; the keyboard reaches everything with a visible focus ring; no horizon
 
 ## Phase S8: deploy
 
-**Exit:** the site is live at https://nastase.github.io/songfolio, deploys on pushes to `main` that
-touch its sources and when a release is published, and the README links to it.
+**Exit:** the site is live at https://nastase.github.io/songfolio, deploys when a release is
+published (pushes to `main` only build it), and the README links to it.
 
-**Status (2026-12-17):** live at https://nastase.github.io/songfolio/. Open: the release rebuild
+**Status (2026-12-17):** live at https://nastase.github.io/songfolio/. Open: the deploy on release
 (needs the next release) and the custom domain (needs a registered domain).
 
 - [x] `.github/workflows/site.yml` as planned above (check action versions). Versions as of
@@ -960,8 +960,9 @@ touch its sources and when a release is published, and the README links to it.
       export folder) would have put them on the site while the store still had 1.3.0, and the
       playground runs `main`'s code. `site.yml` now builds on pushes to `main` and pull requests
       (checks only) and deploys only `workflow_dispatch` runs: the one the release job starts
-      when a release is published, or one run by hand. This replaces "deploys on pushes to
-      `main`" in the exit above; the release check above now also confirms the deploy
+      when a release is published, or one run by hand. The exit above was "deploys on pushes
+      to `main` that touch its sources and when a release is published"; the release check
+      above now also confirms the deploy
 
 ---
 
