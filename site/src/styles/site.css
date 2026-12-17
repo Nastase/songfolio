@@ -35,6 +35,14 @@
 	:root:not([data-theme]) { color-scheme: dark; }
 }
 
+/* The design system's font stacks, with fallbacks sized to match (fonts.css), so text does not
+   move when the fonts arrive. */
+:root {
+	--font-display: 'Fraunces', 'Fraunces fallback', Georgia, serif;
+	--font-sans: 'DM Sans', 'DM Sans fallback', system-ui, sans-serif;
+	--font-mono: 'DM Mono', 'DM Mono fallback', ui-monospace, monospace;
+}
+
 /* Skip link: hidden until focused. */
 .sf-skip {
 	position: absolute;
