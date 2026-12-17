@@ -251,8 +251,8 @@ can be found with `git log`.
 used in Portugal), sentence case, no emoji or exclamation marks, as in English. Address the
 reader without `tu` or `você` where possible (imperative or impersonal: "Instale o plugin",
 "Escreva os acordes sobre a letra"); **Decide** in S1 if that reads badly in practice. A glossary
-in `src/i18n/GLOSSARY.md` fixes the music and Obsidian terms (acorde, letra, secção, padrão de
-rasgueado, tablatura, cavaquinho, cofre/vault, plugin da comunidade, …) so every page uses the
+in `src/i18n/GLOSSARY.md` fixes the music and Obsidian terms (acorde, letra, secção, padrão
+rítmico, tablatura, cavaquinho, cofre/vault, plugin da comunidade, …) so every page uses the
 same word; Obsidian's own Portuguese interface is the reference for its terms. A native
 European Portuguese speaker reviews each page before its phase is closed.
 

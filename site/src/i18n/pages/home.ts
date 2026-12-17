@@ -109,18 +109,18 @@ export const pt: HomeCopy = {
 	title: 'Songfolio: canções no Obsidian',
 	badge: 'Plugin da comunidade do Obsidian · {version}',
 	heading: 'Escreva a canção uma vez, toque-a no Obsidian.',
-	lead: 'Acordes sobre a letra, padrões de rasgueado, diagramas de acordes e tablatura para guitarra, ukulele, ukulele barítono e cavaquinho, tudo a partir de um único bloco de código `songsheet`. Com um PDF limpo para o dossiê.',
+	lead: 'Acordes sobre a letra, padrões rítmicos, diagramas de acordes e tablatura para guitarra, ukulele, ukulele barítono e cavaquinho, tudo a partir de um único bloco de código `songsheet`. Com um PDF limpo para o dossiê.',
 	install: 'Instalar no Obsidian',
 	playground: 'Experimentar o playground',
 	facts: 'Gratuito e de código aberto · Computador e telemóvel · Funciona offline, sem pedidos à rede',
 	shotPath: 'Songs / Amazing Grace.md',
 	shotAlt:
-		'Amazing Grace no Songfolio: o cabeçalho com diagramas de acordes e um padrão de rasgueado em valsa, uma introdução em tablatura ASCII e uma estrofe com acordes sobre a letra',
+		'Amazing Grace no Songfolio: o cabeçalho com diagramas de acordes e um padrão rítmico em valsa, uma introdução em tablatura ASCII e uma estrofe com acordes sobre a letra',
 	chipLabel: 'O que escreve',
 
 	instrumentsHeading: 'Quatro instrumentos, uma só sintaxe',
 	instrumentsLead:
-		'Defina `instrument` nas propriedades da nota. Cada um tem a sua biblioteca de acordes, afinações e pauta de tablatura; letra, rasgueado, transposição, deslocamento automático e PDF funcionam da mesma forma.',
+		'Defina `instrument` nas propriedades da nota. Cada um tem a sua biblioteca de acordes, afinações e pauta de tablatura; letra, ritmo, transposição, deslocamento automático e PDF funcionam da mesma forma.',
 	instruments: [
 		{
 			name: 'Guitarra',
@@ -152,7 +152,7 @@ export const pt: HomeCopy = {
 			text: 'Cada acorde fica sobre a sua palavra, a partir de folhas de acordes simples ou de acordes `[Am]` no meio do texto.',
 		},
 		strum: {
-			title: 'Padrões de rasgueado',
+			title: 'Padrões rítmicos',
 			text: 'Desenhados como setas, com acentos e abafados, e verificados contra o compasso.',
 		},
 		diagram: {

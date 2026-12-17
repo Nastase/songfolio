@@ -37,7 +37,7 @@ Só altera o que lhe pedir: o bloco e as propriedades de uma canção (transpor,
 ## Limites
 
 - Quatro instrumentos com trastes: guitarra (seis cordas), ukulele, ukulele barítono e cavaquinho. Um instrumento por canção.
-- Os padrões de rasgueado só são verificados em compassos n/4; os outros são desenhados sem verificação.
+- Os padrões rítmicos só são verificados em compassos n/4; os outros são desenhados sem verificação.
 - A exportação para PDF precisa da aplicação para computador.
 - O realce no modo de código-fonte depende de uma funcionalidade não documentada do Obsidian (os modos do CodeMirror 5). Se uma versão futura do Obsidian a retirar, as canções aparecem como texto simples no modo de código-fonte, e nada mais muda.
 

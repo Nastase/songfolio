@@ -20,7 +20,7 @@ Use a exportação para PDF do próprio Obsidian (no computador) numa nota com u
 ## Quebras de página
 
 - Uma tablatura fica numa só página quando cabe; caso contrário, só quebra entre sistemas.
-- Os padrões de rasgueado, as linhas de acordes e as tablaturas ASCII nunca são divididos, e os títulos das secções ficam com o que se lhes segue.
+- Os padrões rítmicos, as linhas de acordes e as tablaturas ASCII nunca são divididos, e os títulos das secções ficam com o que se lhes segue.
 - Uma tablatura ASCII mais larga do que a página é reduzida para caber.
 
 > [!NOTE]

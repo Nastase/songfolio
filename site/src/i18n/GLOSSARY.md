@@ -77,7 +77,8 @@ Add terms as each phase brings new ones; change a term here first, then on every
 | chord | acorde | |
 | chord diagram | diagrama de acorde | |
 | section | secção | With the c, as in Portugal |
-| strumming pattern | padrão de rasgueado | |
+| strumming pattern | padrão rítmico | Chosen in the native-speaker review (S7), replacing "padrão de rasgueado" |
+| strumming (on its own) | ritmo | "Letra, ritmo, transposição…"; where "ritmo" could mean a tab's note rhythm, say "padrões rítmicos" |
 | tablature, tab | tablatura | |
 | guitar | guitarra | Not "violão" |
 | ukulele | ukulele | |

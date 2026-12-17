@@ -8,7 +8,7 @@ translatedFrom: 2026-12-17
 
 ## Os quatro instrumentos
 
-Quando a propriedade `instrument` está vazia, usa-se o **Default instrument** das [definições](../settings/), que é a guitarra até o mudar, por isso as canções escritas antes do Songfolio 1.2 continuam a ser para guitarra. O instrumento define a biblioteca de acordes e os diagramas, o número de cordas de `%shape`, a `tuning` padrão e a pauta de `%tab`. A letra, o rasgueado, a transposição, o deslocamento automático e a exportação para PDF funcionam da mesma forma para todos os instrumentos.
+Quando a propriedade `instrument` está vazia, usa-se o **Default instrument** das [definições](../settings/), que é a guitarra até o mudar, por isso as canções escritas antes do Songfolio 1.2 continuam a ser para guitarra. O instrumento define a biblioteca de acordes e os diagramas, o número de cordas de `%shape`, a `tuning` padrão e a pauta de `%tab`. A letra, o ritmo, a transposição, o deslocamento automático e a exportação para PDF funcionam da mesma forma para todos os instrumentos.
 
 | Instrumento | `instrument` | Cordas, como em `%shape` | Afinação padrão | Nomes de afinação | Casas |
 | --- | --- | --- | --- | --- | --- |

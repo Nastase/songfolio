@@ -168,7 +168,7 @@ export type FeaturesCopy = typeof en;
 export const pt: FeaturesCopy = {
 	title: 'Funcionalidades',
 	description:
-		'Tudo o que o Songfolio desenha a partir de um bloco songsheet: acordes sobre a letra, diagramas de acordes, padrões de rasgueado, tablatura, quatro instrumentos, transposição, deslocamento automático, PDF, uma biblioteca de canções e ChordPro.',
+		'Tudo o que o Songfolio desenha a partir de um bloco songsheet: acordes sobre a letra, diagramas de acordes, padrões rítmicos, tablatura, quatro instrumentos, transposição, deslocamento automático, PDF, uma biblioteca de canções e ChordPro.',
 	heading: 'Tudo o que o Songfolio desenha a partir de um bloco',
 	lead: 'Uma canção é um bloco de código `songsheet`: linhas de acordes sobre linhas de letra, e uma linha começada por `%` para tudo o resto. Os exemplos abaixo correm o próprio código do plugin no navegador.',
 	jumpLabel: 'Nesta página',
@@ -202,15 +202,15 @@ export const pt: FeaturesCopy = {
 			'Clique num diagrama para ver outras posições. No Obsidian, o Songfolio escreve a que escolher no início do bloco: `%shape F 1 3 3 2 1 1`',
 	},
 	strumming: {
-		jump: 'Rasgueado',
-		heading: 'Padrões de rasgueado',
+		jump: 'Ritmo',
+		heading: 'Padrões rítmicos',
 		lead: 'Escreva um padrão como uma linha de toques. O Songfolio desenha-o com setas, acentos e toques abafados, e verifica se cabe no compasso.',
 		points: [
 			'`d` e `u` para baixo e para cima, `x` para um toque abafado, `.` para nenhum toque, maiúsculas para acentos.',
 			'Grelhas de colcheias ou semicolcheias, verificadas contra a propriedade `time` em qualquer compasso n/4.',
 			'`%strum Waltz` indica o padrão de uma secção ao lado do título; acrescente `+draw` para o desenhar também aí.',
 		],
-		demo: 'Exemplo: um padrão de rasgueado em valsa',
+		demo: 'Exemplo: um padrão rítmico em valsa',
 	},
 	tab: {
 		jump: 'Tablatura',
@@ -228,7 +228,7 @@ export const pt: FeaturesCopy = {
 	instruments: {
 		jump: 'Instrumentos',
 		heading: 'Quatro instrumentos, uma só sintaxe',
-		lead: 'Defina o instrumento nas propriedades da nota. Letra, rasgueado, transposição, deslocamento automático e PDF funcionam da mesma forma em todos.',
+		lead: 'Defina o instrumento nas propriedades da nota. Letra, ritmo, transposição, deslocamento automático e PDF funcionam da mesma forma em todos.',
 		points: [
 			'Cada instrumento tem a sua biblioteca de acordes, afinações e pauta de tablatura.',
 			'Uma afinação que muda todas as cordas mantém as posições e mostra o tom real, como faz o capotraste.',
@@ -299,7 +299,7 @@ export const pt: FeaturesCopy = {
 		lead: 'Traga canções de aplicações e ficheiros ChordPro e envie-as de volta para aplicações como SongbookPro ou OnSong.',
 		points: [
 			'`Import ChordPro files` cria uma nota por canção; a janela indica tudo o que fica de fora.',
-			'`Copy song as ChordPro` e `Export song as ChordPro file` voltam a escrevê-la, com o rasgueado incluído.',
+			'`Copy song as ChordPro` e `Export song as ChordPro file` voltam a escrevê-la, com os padrões rítmicos incluídos.',
 			'Importar uma exportação devolve a mesma canção; só se perde o ritmo de uma tablatura.',
 		],
 		from: 'ChordPro',

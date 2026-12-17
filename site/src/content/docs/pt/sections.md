@@ -1,6 +1,6 @@
 ---
 title: Secções
-description: 'Divida uma canção em estrofes, refrões e o resto com `[Nome]` numa linha própria. Uma secção pode ter uma observação e um padrão de rasgueado.'
+description: 'Divida uma canção em estrofes, refrões e o resto com `[Nome]` numa linha própria. Uma secção pode ter uma observação e um padrão rítmico.'
 group: writing
 order: 2
 translatedFrom: 2026-12-17
@@ -32,8 +32,8 @@ Um cabeçalho de secção é o nome entre parênteses retos sozinho, ou seguido 
 - `[Intro] C G D` continua a ser uma linha de acordes.
 - `[Am] words` é uma linha de letra com um [acorde na letra](../chords-and-lyrics/#acordes-na-letra).
 
-## Secções e rasgueado
+## Secções e ritmo
 
-`%strum <name>` na linha a seguir a um cabeçalho de secção dá à secção o seu padrão de rasgueado, indicado ao lado do título. Consulte [padrões de rasgueado](../strumming-patterns/#dar-um-padrão-a-uma-secção).
+`%strum <name>` na linha a seguir a um cabeçalho de secção dá à secção o seu padrão rítmico, indicado ao lado do título. Consulte [padrões rítmicos](../strumming-patterns/#dar-um-padrão-a-uma-secção).
 
 Quando uma canção é exportada para [ChordPro](../chordpro/), as estrofes, os refrões e as pontes tornam-se os ambientes próprios do ChordPro, em inglês ou em português (`[Refrão]`, `[Ponte]`); as outras secções tornam-se comentários.

@@ -27,7 +27,7 @@ Are you going to Scarborough Fair?
 | `tuning` | `E A D G B E` | Sim | Uma nota por corda, pela ordem das cordas do instrumento, também `EADGBE`, ou um nome: consulte [instrumentos](../instruments/). A afinação padrão do instrumento, quando vazia. As tablaturas também a usam |
 | `tempo` | 100 | Sim | Em bpm |
 | `duration` | `3:45` | Sim | Para o [deslocamento automático](../playing-a-song/) |
-| `time` | 3/4 | | Compasso dos [padrões de rasgueado](../strumming-patterns/); 4/4 quando vazia |
+| `time` | 3/4 | | Compasso dos [padrões rítmicos](../strumming-patterns/); 4/4 quando vazia |
 | `difficulty` | intermediate | Sim | |
 | `status` | learning | | `to_start`, `learning`, `polishing` ou `learned`, para a [biblioteca de canções](../song-library/) |
 | `started`, `learned` | 2026-11-10 | | Datas, para a biblioteca de canções |
