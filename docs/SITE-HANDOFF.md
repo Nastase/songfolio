@@ -812,10 +812,10 @@ touch its sources and when a release is published, and the README links to it.
   `scrollTo` on its `player.scrollElement` (default `html,body`) even with the player
   disabled, so a `%tab` inside the scrolling autoscroll demo pulled the whole page down. In
   Obsidian the body never scrolls, so nothing shows there. The autoscroll demo uses Scarborough
-  Fair, which has no `%tab`. The fix belongs in the plugin (`settings.player.scrollMode =
-  ScrollMode.Off` in `src/render/tab`): it changes `main.js`, so it is a plugin change with its
-  own `fix(tab)` commit and release, not part of a site phase. Needed before the playground
-  (S5) shows a `%tab` in a scrolling pane.
+  Fair, which has no `%tab`. Fixed in the plugin (`settings.player.scrollMode =
+  ScrollMode.Off` in `src/render/tab`, its own `fix(tab)` commit); it changes `main.js`, so it
+  reaches Obsidian users with the next plugin release. The playground (S5) can show a `%tab` in
+  a scrolling pane.
 - **Docs links from Home and Features** point at the S4 slugs (`/docs/chords-and-lyrics/`,
   `/docs/chord-diagrams-and-shapes/`, `/docs/strumming-patterns/`, `/docs/tablature/`,
   `/docs/instruments/`, `/docs/transposing/`, `/docs/playing-a-song/`,
