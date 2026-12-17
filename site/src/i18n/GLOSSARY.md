@@ -31,6 +31,10 @@ Add terms as each phase brings new ones; change a term here first, then on every
 | Try the playground | Experimentar o playground | |
 | Install in Obsidian | Instalar no Obsidian | |
 | On this page | Nesta página | |
+| Copy block | Copiar bloco | Playground button |
+| Edit / Preview | Editar / Pré-visualizar | Playground's phone switch |
+| Source | Código | Label over the playground's block |
+| semitone | meio tom | "Transpor meio tom acima" |
 | network requests | pedidos à rede | |
 | screen | ecrã | Not "tela" |
 | phone | telemóvel | Not "celular" |

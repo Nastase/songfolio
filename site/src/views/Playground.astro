@@ -1,0 +1,304 @@
+---
+/**
+ * The playground, in either language, from the `ui/Playground` mockups: a note's properties and
+ * its songsheet block, drawn live by the plugin's own code as it is edited. The page holds the
+ * first example as it would draw it without JavaScript; `playground/island.ts` does the rest, in
+ * the browser only (no network requests).
+ */
+import type { Locale } from '../i18n/config';
+import Base from '../layouts/Base.astro';
+import { localePath, t } from '../i18n/utils';
+import type { UiKey } from '../i18n/ui';
+import { INSTRUMENTS } from '../../../src/model/instrument';
+import { playgroundExamples } from '../playground/examples';
+import { instrumentOf, noteParts } from '../playground/note';
+import '../styles/plugin.css';
+
+interface Props {
+	locale: Locale;
+}
+const { locale } = Astro.props;
+const say = (key: UiKey) => t(locale, key);
+
+const examples = playgroundExamples();
+const first = examples[0];
+const parts = first ? noteParts(first.note) : null;
+if (!first || !parts) throw new Error('The playground needs an example song with a songsheet block');
+const instrument = instrumentOf(first.note);
+---
+
+<Base locale={locale} title={say('playground.title')} description={say('playground.description')} current="playground">
+	<div class="sf-container pg" data-playground data-keep-hash data-examples={JSON.stringify(examples)}>
+		<header class="pg-head">
+			<h1 class="display-l">{say('playground.title')}</h1>
+			<p class="lead pg-muted">{say('playground.lead')}</p>
+		</header>
+
+		<div class="sf-card pg-toolbar" role="group" aria-label={say('playground.controls')} data-needs-script hidden>
+			<div class="pg-group" role="group" aria-label={say('playground.exampleGroup')}>
+				<span class="body-s pg-muted pg-group__label" aria-hidden="true">{say('playground.example')}</span>
+				{
+					examples.map((example, index) => (
+						<button class="sf-toggle" type="button" aria-pressed={index === 0 ? 'true' : 'false'} data-example={example.id}>
+							{example.name}
+						</button>
+					))
+				}
+			</div>
+			<label class="sf-field sf-field--inline pg-instrument">
+				{say('playground.instrument')}
+				<select class="sf-field__input" data-instrument>
+					{
+						INSTRUMENTS.map((item) => (
+							<option value={item.id} selected={item.id === instrument}>
+								{say(`instrument.${item.id}` as UiKey)}
+							</option>
+						))
+					}
+				</select>
+			</label>
+			<div class="pg-group" role="group" aria-label={say('playground.transpose')}>
+				<span class="body-s pg-muted pg-group__label" aria-hidden="true">{say('playground.transpose')}</span>
+				<button class="sf-button sf-button--icon" type="button" aria-label={say('playground.down')} data-transpose="-1">−</button>
+				<span class="body pg-key" aria-live="polite">{say('playground.key')} <b data-key>{parts.properties.key ?? '–'}</b></span>
+				<button class="sf-button sf-button--icon" type="button" aria-label={say('playground.up')} data-transpose="1">+</button>
+			</div>
+			<button
+				class="sf-button sf-button--primary sf-button--small pg-copy"
+				type="button"
+				data-copy
+				data-copied={say('playground.copied')}
+				data-failed={say('playground.copyFailed')}
+			>
+				<span aria-live="polite">{say('playground.copy')}</span>
+			</button>
+		</div>
+
+		<div class="sf-segmented sf-phone-only" role="group" aria-label={say('playground.view')} data-needs-script hidden>
+			<button type="button" aria-pressed="true" data-pane="edit">{say('playground.edit')}</button>
+			<button type="button" aria-pressed="false" data-pane="preview">{say('playground.preview')}</button>
+		</div>
+
+		<div class="pg-panes" data-panes="edit">
+			<div class="pg-source">
+				<div class="body-s pg-source__bar">
+					<span data-file>Songs / {parts.properties.title ?? first.name}.md</span>
+					<span>{say('playground.source')}</span>
+				</div>
+				<pre class="pg-source__fixed" aria-label={say('playground.properties')} data-head>{[parts.before, parts.open].join('\n')}</pre>
+				<label class="sf-visually-hidden" for="pg-source">{say('playground.block')}</label>
+				<textarea
+					id="pg-source"
+					class="pg-source__text"
+					rows="18"
+					wrap="off"
+					spellcheck="false"
+					autocapitalize="off"
+					autocomplete="off"
+					autocorrect="off"
+					data-source>{parts.body}</textarea
+				>
+				<pre class="pg-source__fixed pg-source__end" aria-hidden="true" data-close>{parts.close}</pre>
+			</div>
+
+			<section class="sf-card pg-preview markdown-preview-view" aria-label={say('playground.song')} data-pagefind-ignore>
+				<div class="sf-demo sf-demo--bare pg-song">
+					<div role="status" aria-label={say('playground.errors')} data-errors></div>
+					<div data-song></div>
+					<noscript>
+						<p class="sf-callout sf-callout--info">{say('playground.noScript')}</p>
+					</noscript>
+				</div>
+			</section>
+		</div>
+
+		<p class="body-s pg-muted pg-hint">
+			{say('playground.hint')}{' '}
+			<a class="sf-link" href={localePath(locale, '/docs/')}>{say('playground.docs')}</a>
+		</p>
+	</div>
+</Base>
+
+<script>
+	import '../playground/island';
+</script>
+
+<style>
+	.pg {
+		max-width: 1240px;
+		padding-top: var(--space-7);
+		padding-bottom: 80px;
+		display: flex;
+		flex-direction: column;
+		gap: var(--space-5);
+	}
+	.pg-head {
+		display: flex;
+		flex-direction: column;
+		gap: var(--space-2);
+		max-width: var(--prose-max);
+	}
+	.pg-head h1,
+	.pg-head p {
+		margin: 0;
+	}
+	.pg-muted {
+		color: var(--ink-muted);
+	}
+
+	.pg-toolbar {
+		display: flex;
+		flex-direction: row;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: var(--space-3) var(--space-5);
+		padding: var(--space-3) var(--space-4);
+	}
+	.pg-toolbar[hidden],
+	.sf-segmented[hidden] {
+		display: none;
+	}
+	.pg-group {
+		display: flex;
+		align-items: center;
+		gap: 6px;
+	}
+	.pg-group__label {
+		margin-right: var(--space-1);
+	}
+	.pg-key {
+		min-width: 72px;
+		text-align: center;
+		white-space: nowrap;
+	}
+	.pg-key b {
+		color: var(--cobalt);
+	}
+	.pg-copy {
+		margin-left: auto;
+	}
+
+	.pg-panes {
+		display: flex;
+		flex-wrap: wrap;
+		gap: var(--space-5);
+		align-items: stretch;
+	}
+	.pg-source {
+		flex: 1 1 460px;
+		min-width: 0;
+		display: flex;
+		flex-direction: column;
+		overflow: hidden;
+		border-radius: var(--radius-l);
+		background: var(--code-surface);
+	}
+	.pg-source__bar {
+		display: flex;
+		justify-content: space-between;
+		gap: var(--space-3);
+		padding: var(--space-3) 18px;
+		border-bottom: 1px solid rgba(154, 166, 191, 0.25);
+		color: var(--code-muted);
+	}
+	.pg-source__fixed {
+		margin: 0;
+		padding: 14px 18px 0;
+		overflow-x: auto;
+		font: 400 13px/20px var(--font-mono);
+		color: var(--code-muted);
+	}
+	.pg-source__end {
+		padding: 0 18px var(--space-4);
+	}
+	/* 16px, so iOS does not zoom the page when the field gets focus. */
+	.pg-source__text {
+		flex: 1 1 auto;
+		min-height: 320px;
+		margin: 0;
+		padding: 4px 18px;
+		border: 0;
+		border-radius: 0;
+		resize: vertical;
+		background: transparent;
+		color: var(--code-ink);
+		font: 400 16px/24px var(--font-mono);
+		white-space: pre;
+		overflow-x: auto;
+		tab-size: 4;
+	}
+	.pg-source__text:focus-visible {
+		outline: 2px solid var(--code-chord);
+		outline-offset: -2px;
+	}
+
+	/* The plugin's autoscroll scrolls the nearest .markdown-preview-view: this box. */
+	.pg-preview {
+		flex: 1 1 520px;
+		min-width: 0;
+		max-height: min(85vh, 1100px);
+		overflow-y: auto;
+		padding: 28px var(--space-6);
+		box-sizing: border-box;
+	}
+	.pg-song {
+		display: flex;
+		flex-direction: column;
+		gap: var(--space-4);
+	}
+	.pg-song [data-errors]:empty {
+		display: none;
+	}
+	/* The plugin's own list of block errors, moved into the site's callout. */
+	.pg-song :global(.pg-errors .songfolio-errors) {
+		margin: 0;
+		padding: 0;
+		border: 0;
+		background: none;
+		color: inherit;
+		font: inherit;
+		list-style: none;
+	}
+	.pg-song :global(.pg-errors .songfolio-errors li + li) {
+		margin-top: var(--space-1);
+	}
+	.pg-hint {
+		margin: 0;
+		max-width: var(--prose-max);
+	}
+
+	@media (max-width: 640px) {
+		.pg {
+			padding-top: var(--space-6);
+			padding-bottom: var(--space-8);
+			gap: var(--space-4);
+		}
+		.pg-toolbar {
+			gap: var(--space-3);
+			padding: var(--space-3);
+		}
+		.pg-toolbar > * {
+			flex: 1 1 100%;
+		}
+		.pg-instrument .sf-field__input {
+			flex: 1 1 auto;
+		}
+		.pg-copy {
+			margin-left: 0;
+		}
+		.pg-panes {
+			gap: var(--space-4);
+		}
+		.pg-source__text {
+			min-height: 300px;
+		}
+		.pg-preview {
+			max-height: 80vh;
+			padding: var(--space-5) var(--space-4);
+		}
+		.pg-panes[data-panes='edit'] .pg-preview,
+		.pg-panes[data-panes='preview'] .pg-source {
+			display: none;
+		}
+	}
+</style>
