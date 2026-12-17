@@ -49,6 +49,12 @@ html:not([data-script]) [data-needs-script] {
 	display: none;
 }
 
+/* The footer is drawn on the dark code surface in both themes, where the light theme's cobalt
+   focus ring is too faint (2.1:1); use the code surface's own light blue there. */
+.sf-footer {
+	--focus: var(--code-chord);
+}
+
 /* A code block or table that scrolls sideways can take focus (scripts/scroll-boxes.ts), so the
    keyboard can scroll it; show where focus is. */
 [data-scroll-box]:focus-visible {
