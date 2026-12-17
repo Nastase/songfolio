@@ -835,9 +835,23 @@ languages; the keyboard reaches everything with a visible focus ring; no horizon
       one canonical that is the page's own address, `en`, `pt-PT` and `x-default` alternates
       pointing at pages that exist, the page is in the sitemap, and another page links to it.
       Checked that it fails on a wrong canonical, alternate, `lang` and sitemap entry
-- [ ] Images: Astro `<Image>` with widths and `alt` text from the mockups
-- [ ] Accessibility: landmarks, one `h1` per page, `aria-current`, labels, 44px targets, contrast
-      in both themes
+- [x] Images: Astro `<Image>` with widths and `alt` text from the mockups. Every `<img>` has
+      `alt`, `width` and `height`; Home and Features use `<Image>` with `srcset`. The Printing
+      docs page's screenshot is a Markdown image: one 34 KB WebP sized for the prose column, no
+      `srcset` needed. Its Portuguese `alt` now matches Home's wording
+- [x] Accessibility: landmarks, one `h1` per page, `aria-current`, labels, 44px targets, contrast
+      in both themes. Scripted with axe-core (WCAG 2.2 AA and best practice) over all 60 pages,
+      light and dark, at 390 and 1440px: no violations, contrast included. Every page has one
+      `h1`, one `main`, the nav and the footer, and `aria-current` on its nav section and
+      language. Fixed on the way: song demos were `<section>`s with the same label (now labelled
+      groups, not landmarks); wide code blocks and tables could not be scrolled with the keyboard
+      (`scripts/scroll-boxes.ts` makes them focusable while they overflow); a release's own page
+      skipped from `h1` to `h3` (its title line is the card's `h2` there). Tab through one page
+      of each type, both languages and themes, 390 and 1440px: 1,902 stops, every one visible
+      with a focus ring of 3:1 or more; the footer's ring was 2.1:1 in the light theme and now
+      uses `code-chord`. Lighthouse accessibility, best practices and SEO are 100 on every page
+      type in both languages (mobile and desktop presets); the 404 scores 60 for SEO only because
+      it is `noindex` on purpose
 - [x] Performance: no layout shift from fonts or images, alphaTab only where needed. Fonts:
       fallback faces sized to match (`fonts.css`, Capsize's formula against Arial, Times New Roman
       and Courier New), and Fraunces and DM Sans preloaded in `Base.astro` (every page uses both;
@@ -852,16 +866,34 @@ languages; the keyboard reaches everything with a visible focus ring; no horizon
       song, Features) and the playground when its song has one; images already had width and
       height from `<Image>`
 - [ ] Responsive pass on real devices: an iPhone-size phone, an Android phone, a tablet in both
-      orientations (the Android tablet used for the plugin works); nothing scrolls sideways at 320px
-- [ ] Touch: every target 44px or more; the playground's textarea does not zoom the page on focus
-      on iOS (16px or more)
-- [ ] Copy pass: sentence case, British spelling, the "not affiliated with Obsidian" line in the
-      footer
-- [ ] Portuguese copy pass: European Portuguese throughout (no Brazilian forms such as "você
+      orientations (the Android tablet used for the plugin works); nothing scrolls sideways at 320px.
+      Emulated so far: all 60 pages at 320, 360, 390, 834, 1024, 1025 and 1440px, nothing scrolls
+      sideways (the Installing page did at 320px: long inline code now wraps). Still to do on real
+      devices, with S3's open question: does Safari on iOS show its "cannot open the page" alert
+      for "Install in Obsidian" and "Open in Obsidian" when Obsidian is not installed
+- [x] Touch: every target 44px or more; the playground's textarea does not zoom the page on focus
+      on iOS (16px or more). At 1024px and below, and on any coarse pointer: buttons, chips, the
+      language option, the Edit / Preview switch, the skip link, footer links, release version
+      links and the plugin's icon buttons in demos are 44px; short nav links ("Docs") get a 44px
+      tap area from a centred `::before` without widening, so the English links still fit one
+      row at 320px. Text links inside sentences are exempt (WCAG 2.5.8). The textarea is 16px
+- [x] Copy pass: sentence case, British spelling, the "not affiliated with Obsidian" line in the
+      footer. Scanned the built text: headings, buttons, chips and titles are sentence case; no
+      American spellings ("dialog" is kept, as Obsidian names its dialogs); the line is in every
+      page's footer
+- [x] Portuguese copy pass: European Portuguese throughout (no Brazilian forms such as "você
       pode", "arquivo", "tela"), glossary terms used consistently, the footer's "not affiliated"
-      line translated
+      line translated. Scanned the built Portuguese text (English release notes left out) for
+      Brazilian words and the progressive gerund: none. Home said "Explorar" and the docs
+      "Procurar" for Obsidian's **Browse**; both say "Procurar" now, and the glossary lists it and
+      "Verificar atualizações" as to check against Obsidian's interface. The native-speaker review
+      stays open under S3 and S4
 - [ ] Theme toggle and language selector: keyboard, focus ring, `aria-pressed` and
-      `aria-current` announced by a screen reader (VoiceOver), and both work on the Android tablet
+      `aria-current` announced by a screen reader (VoiceOver), and both work on the Android tablet.
+      Keyboard checked in headless Chrome at 390 and 1440px: Tab reaches both with a ring; Enter
+      and Space flip the toggle's `aria-pressed` (label fixed) and save the theme; Enter on the
+      other language opens the same page there, saves it, and marks it `aria-current`. Still to
+      do: VoiceOver and the Android tablet
 
 ## Phase S8: deploy
 
@@ -921,6 +953,10 @@ touch its sources and when a release is published, and the README links to it.
   a scrolling pane.
 - **Docs links from Home and Features** point at the S4 slugs, which exist since S4; the link
   check keeps them working. `/playground/`, `/releases/` and `/install/` 404 until S5, S6 and S7.
+- **Astro caches rendered Markdown** in `site/node_modules/.astro/data-store.json`, keyed on the
+  page's content, not on `src/docs/markdown.ts`. After changing that plugin (or code it imports),
+  delete the file before building, or the docs keep the old markup (found in S7). CI builds from
+  a clean checkout, so the published site is not affected.
 - **Docs and the plugin move together:** a change to a feature updates `README.md`, the English
   docs page, and the Portuguese page (or leaves it for translation: `translatedFrom` shows it is
   older). Docs examples are live, so a syntax change shows up on the page at once.
