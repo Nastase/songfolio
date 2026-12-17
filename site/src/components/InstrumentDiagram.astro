@@ -1,0 +1,37 @@
+---
+/**
+ * A small chord diagram for the instrument cards on Home: strings named under the grid, three
+ * frets, and the dots of one chord. Drawn at build time; the live diagrams on Features come
+ * from the plugin.
+ */
+interface Props {
+	/** String names, lowest first. */
+	strings: string[];
+	/** Fret of each string's dot, lowest string first; 0 for none. */
+	frets: number[];
+	/** What the diagram shows, in the page's language. */
+	label: string;
+}
+const { strings, frets, label } = Astro.props;
+
+const width = 132;
+const span = strings.length === 6 ? 100 : 90;
+const left = (width - span) / 2;
+const gap = span / (strings.length - 1);
+const xs = strings.map((_, i) => left + i * gap);
+const right = left + span;
+---
+
+<svg viewBox="0 0 132 96" role="img" aria-label={label}>
+	<g style="stroke: var(--line-strong)" stroke-width="1.5">
+		{[30, 50, 70].map((y) => <line x1={left} y1={y} x2={right} y2={y} />)}
+		{xs.map((x) => <line x1={x} y1="10" x2={x} y2="76" />)}
+	</g>
+	<line x1={left - 1} y1="10" x2={right + 1} y2="10" style="stroke: var(--ink)" stroke-width="3"></line>
+	<g style="fill: var(--cobalt)">
+		{frets.map((fret, i) => fret > 0 && <circle cx={xs[i]} cy={fret * 20} r="6" />)}
+	</g>
+	<g font-family="DM Mono, monospace" font-size="12" style="fill: var(--ink-muted)" text-anchor="middle">
+		{strings.map((name, i) => <text x={xs[i]} y="92">{name}</text>)}
+	</g>
+</svg>

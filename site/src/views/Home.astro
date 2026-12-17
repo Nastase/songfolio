@@ -1,60 +1,535 @@
 ---
-/** Home, in either language. Phase S1 shows the hero text only; S3 builds the page. */
+/** Home, in either language, from the `ui/Home` mockups. No plugin code runs on this page. */
+import { Image } from 'astro:assets';
 import type { Locale } from '../i18n/config';
 import Base from '../layouts/Base.astro';
-import SongDemo from '../components/SongDemo.astro';
-import { t } from '../i18n/utils';
+import Icon, { type IconName } from '../components/Icon.astro';
+import InstallButton from '../components/InstallButton.astro';
+import InstrumentDiagram from '../components/InstrumentDiagram.astro';
+import TilePattern from '../components/TilePattern.astro';
+import { highlightNote } from '../demo/examples';
+import { latestRelease, pluginVersion, summarise } from '../data/releases';
+import { inline } from '../i18n/inline';
+import { en, pt } from '../i18n/pages/home';
+import { formatDate, localePath } from '../i18n/utils';
+import songShot from '../../../docs/images/song.png';
+import printShot from '../../../docs/images/print.png';
 
 interface Props {
 	locale: Locale;
 }
 const { locale } = Astro.props;
+const copy = locale === 'pt' ? pt : en;
+
+const chip = highlightNote(
+	['%pattern Waltz 8: D.du du', '', '[Verse 1]', '%strum Waltz', 'G             G7      C        G', 'Amazing grace! How sweet the sound'].join(
+		'\n',
+	),
+);
+const starter = highlightNote(copy.starter.join('\n'));
+
+const diagrams = [
+	{ strings: ['E', 'A', 'D', 'G', 'B', 'E'], frets: [0, 3, 2, 0, 1, 0] },
+	{ strings: ['G', 'C', 'E', 'A'], frets: [0, 0, 0, 3] },
+	{ strings: ['D', 'G', 'B', 'E'], frets: [2, 0, 1, 0] },
+	{ strings: ['D', 'G', 'B', 'D'], frets: [2, 0, 1, 2] },
+];
+
+/** Feature cards, each linking to its section on Features. */
+const features: { id: keyof typeof copy.features; icon: IconName; anchor: string }[] = [
+	{ id: 'lyrics', icon: 'lyrics', anchor: 'words' },
+	{ id: 'strum', icon: 'strum', anchor: 'strumming' },
+	{ id: 'diagram', icon: 'diagram', anchor: 'diagrams' },
+	{ id: 'tab', icon: 'tab', anchor: 'tab' },
+	{ id: 'library', icon: 'library', anchor: 'library' },
+	{ id: 'chordpro', icon: 'chordpro', anchor: 'chordpro' },
+	{ id: 'transpose', icon: 'transpose', anchor: 'transpose' },
+	{ id: 'pdf', icon: 'pdf', anchor: 'pdf' },
+];
+
+const news = latestRelease ? { release: latestRelease, ...summarise(latestRelease.body) } : null;
+const fill = (text: string, date?: string) =>
+	text.replace('{version}', pluginVersion).replace('{date}', date ? formatDate(locale, date) : '');
 ---
 
-<Base locale={locale} title={t(locale, 'home.title')} current="home">
-	<section class="sf-section">
-		<div class="sf-container home-hero">
-			<h1 class="display-xl">{t(locale, 'home.heading')}</h1>
-			<p class="lead">
-				{t(locale, 'home.leadBefore')} <code class="sf-inline-code">songsheet</code>{t(locale, 'home.leadAfter')}
-			</p>
+<Base locale={locale} title={copy.title} current="home">
+	<section class="sf-container home-hero">
+		<div class="home-hero__text">
+			<span class="sf-badge home-badge">{fill(copy.badge)}</span>
+			<h1 class="display-xl">{copy.heading}</h1>
+			<p class="lead home-muted" set:html={inline(copy.lead)} />
+			<div class="sf-actions">
+				<InstallButton locale={locale}>{copy.install}</InstallButton>
+				<a class="sf-button sf-button--secondary" href={localePath(locale, '/playground/')}>{copy.playground}</a>
+			</div>
+			<p class="body-s home-muted">{copy.facts}</p>
+		</div>
+		<div class="home-hero__media">
+			<TilePattern id="home-tile" class="home-hero__tile" />
+			<div class="home-hero__shot">
+				<div class="body-s home-hero__bar">
+					<span aria-hidden="true"></span><span aria-hidden="true"></span><span aria-hidden="true"></span>
+					<span class="home-hero__path">{copy.shotPath}</span>
+				</div>
+				<Image
+					src={songShot}
+					alt={copy.shotAlt}
+					widths={[560, 760, 1120, 1512]}
+					sizes="(max-width: 1024px) calc(100vw - 48px), 600px"
+					loading="eager"
+					fetchpriority="high"
+				/>
+			</div>
+			<pre class="sf-code home-hero__chip"><span class="sf-code__label">{copy.chipLabel}</span><Fragment set:html={chip} /></pre>
 		</div>
 	</section>
-	<section class="sf-section sf-band--glaze">
-		<div class="sf-container home-demo">
-			<h2 class="display-m">{t(locale, 'demo.heading')}</h2>
-			<p class="lead">{t(locale, 'demo.lead')}</p>
-			<SongDemo song="Amazing Grace" label={t(locale, 'demo.label')} />
+
+	<section class="sf-band--glaze">
+		<div class="sf-container sf-section home-stack">
+			<div class="home-intro">
+				<h2 class="display-m">{copy.instrumentsHeading}</h2>
+				<p class="lead home-muted" set:html={inline(copy.instrumentsLead)} />
+			</div>
+			<div class="home-cards">
+				{
+					copy.instruments.map((instrument, i) => (
+						<div class="sf-card home-inst">
+							<InstrumentDiagram {...diagrams[i]!} label={instrument.diagram} />
+							<div class="home-inst__text">
+								<h3 class="display-s home-inst__name">{instrument.name}</h3>
+								<p class="sf-card__text">{instrument.text}</p>
+							</div>
+						</div>
+					))
+				}
+			</div>
 		</div>
 	</section>
+
+	<section id="features" class="sf-container sf-section home-stack">
+		<div class="home-intro">
+			<h2 class="display-m">{copy.featuresHeading}</h2>
+			<p class="lead home-muted" set:html={inline(copy.featuresLead)} />
+		</div>
+		<div class="home-cards">
+			{
+				features.map((feature) => (
+					<a class="sf-card home-feat" href={`${localePath(locale, '/features/')}#${feature.anchor}`}>
+						<Icon name={feature.icon} />
+						<h3 class="sf-card__title">{copy.features[feature.id].title}</h3>
+						<p class="sf-card__text" set:html={inline(copy.features[feature.id].text)} />
+					</a>
+				))
+			}
+		</div>
+	</section>
+
+	<section class="sf-band--cobalt">
+		<div class="sf-container sf-section home-split">
+			<div class="home-pdf__text">
+				<p class="sf-eyebrow">{copy.pdfEyebrow}</p>
+				<h2 class="display-m">{copy.pdfHeading}</h2>
+				<p class="lead">{copy.pdfLead}</p>
+				<ul class="body home-checks">
+					{
+						copy.pdfPoints.map((point) => (
+							<li>
+								<svg
+									aria-hidden="true"
+									width="20"
+									height="26"
+									viewBox="0 0 20 26"
+									fill="none"
+									stroke="currentColor"
+									stroke-width="2.2"
+									stroke-linecap="round"
+									stroke-linejoin="round"
+								>
+									<path d="M4 13l4 4 8-8" />
+								</svg>
+								<span>{point}</span>
+							</li>
+						))
+					}
+				</ul>
+			</div>
+			<div class="home-pdf__media">
+				<Image src={printShot} alt={copy.pdfAlt} widths={[440, 880]} sizes="(max-width: 640px) calc(100vw - 32px), 440px" />
+			</div>
+		</div>
+	</section>
+
+	<section class="sf-container sf-section home-split home-start">
+		<div class="home-start__text">
+			<h2 class="display-m">{copy.startHeading}</h2>
+			<ol class="body home-steps">
+				{
+					copy.startSteps.map((step, i) => (
+						<li>
+							<span class="label home-steps__number" aria-hidden="true">
+								{i + 1}
+							</span>
+							<span set:html={inline(step)} />
+						</li>
+					))
+				}
+			</ol>
+			<a class="sf-link label home-more" href={localePath(locale, '/docs/')}
+				>{copy.startDocs}<span aria-hidden="true">&nbsp;→</span></a
+			>
+		</div>
+		<pre class="sf-code home-start__code" aria-label={copy.starterLabel}><Fragment set:html={starter} /></pre>
+	</section>
+
+	{
+		news && (
+			<section class="sf-container home-news">
+				<div class="sf-card sf-card--tint home-new">
+					<div class="home-new__head">
+						<p class="sf-eyebrow">{fill(copy.newEyebrow, news.release.date)}</p>
+						<h2 class="display-s" lang={locale === 'en' ? undefined : 'en'}>
+							{news.title}
+						</h2>
+						<a class="sf-link label home-more" href={localePath(locale, '/releases/')}>
+							{copy.newAll}
+							<span aria-hidden="true">&nbsp;→</span>
+						</a>
+					</div>
+					{news.intro ? (
+						<p class="body home-new__body" lang={locale === 'en' ? undefined : 'en'} set:html={inline(news.intro)} />
+					) : (
+						<ul class="body home-new__body home-new__list" lang={locale === 'en' ? undefined : 'en'}>
+							{news.points.map((point) => (
+								<li set:html={inline(point)} />
+							))}
+						</ul>
+					)}
+				</div>
+			</section>
+		)
+	}
 </Base>
 
 <style>
+	h1,
+	h2,
+	h3,
+	p {
+		margin: 0;
+	}
+	.home-muted {
+		color: var(--ink-muted);
+	}
+
+	/* Hero */
 	.home-hero {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: 56px;
+		padding-top: var(--space-8);
+		padding-bottom: var(--space-9);
+	}
+	.home-hero__text {
+		flex: 1 1 440px;
+		min-width: 0;
 		display: flex;
 		flex-direction: column;
 		gap: var(--space-5);
 	}
-	.home-hero h1,
-	.home-hero p {
-		margin: 0;
-		max-width: 760px;
+	.home-badge {
+		align-self: flex-start;
 	}
-	.home-hero p {
+	.home-hero__media {
+		flex: 1 1 520px;
+		min-width: 0;
+		position: relative;
+		padding: var(--space-6) var(--space-6) var(--space-7) var(--space-7);
+		box-sizing: border-box;
+	}
+	.home-hero__media :global(.home-hero__tile) {
+		position: absolute;
+		right: 0;
+		top: 0;
+		width: 264px;
+		height: 264px;
+	}
+	.home-hero__shot {
+		position: relative;
+		background: var(--surface);
+		border: 1px solid var(--line);
+		border-radius: var(--radius-l);
+		box-shadow: var(--shadow-float);
+		overflow: hidden;
+	}
+	.home-hero__bar {
+		display: flex;
+		align-items: center;
+		gap: 6px;
+		padding: 10px 14px;
+		border-bottom: 1px solid var(--line);
 		color: var(--ink-muted);
 	}
-	.home-demo {
+	.home-hero__bar > span[aria-hidden] {
+		width: 10px;
+		height: 10px;
+		border-radius: 50%;
+		background: var(--line);
+	}
+	.home-hero__path {
+		margin-left: 8px;
+	}
+	.home-hero__shot :global(img) {
+		display: block;
+		width: 100%;
+		height: 500px;
+		object-fit: cover;
+		object-position: top;
+	}
+	.home-hero__chip {
+		position: absolute;
+		left: 0;
+		bottom: 0;
+		width: 340px;
+		max-width: 80%;
+		box-sizing: border-box;
+		box-shadow: var(--shadow-float);
+		font-size: 12px;
+		line-height: 18px;
+	}
+
+	/* Bands and cards */
+	.home-stack {
 		display: flex;
 		flex-direction: column;
+		gap: 40px;
+	}
+	.home-intro {
+		display: flex;
+		flex-direction: column;
+		gap: var(--space-3);
+		max-width: 680px;
+	}
+	.home-cards {
+		display: flex;
+		flex-wrap: wrap;
+		gap: var(--space-5);
+	}
+	.home-inst {
+		flex: 1 1 240px;
 		gap: var(--space-4);
 	}
-	.home-demo h2,
-	.home-demo > p {
-		margin: 0;
-		max-width: 760px;
+	.home-inst :global(svg) {
+		width: 132px;
+		height: auto;
 	}
-	.home-demo > p {
-		color: var(--ink-muted);
-		margin-bottom: var(--space-3);
+	.home-inst__text {
+		display: flex;
+		flex-direction: column;
+		gap: var(--space-1);
+	}
+	.home-inst__name {
+		font-size: 22px;
+		line-height: 28px;
+	}
+	.home-feat {
+		flex: 1 1 250px;
+		color: inherit;
+		text-decoration: none;
+	}
+	.home-feat:hover {
+		border-color: var(--cobalt);
+	}
+	.home-feat:focus-visible {
+		outline: 2px solid var(--focus);
+		outline-offset: 2px;
+	}
+	.home-split {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: 56px;
+	}
+
+	/* PDF band */
+	.home-pdf__text {
+		flex: 1 1 420px;
+		min-width: 0;
+		display: flex;
+		flex-direction: column;
+		gap: var(--space-5);
+	}
+	.home-checks {
+		margin: 0;
+		padding: 0;
+		list-style: none;
+		display: flex;
+		flex-direction: column;
+		gap: var(--space-3);
+	}
+	.home-checks li {
+		display: flex;
+		gap: var(--space-3);
+	}
+	.home-checks svg {
+		flex: 0 0 20px;
+	}
+	.home-pdf__media {
+		flex: 1 1 380px;
+		min-width: 0;
+		display: flex;
+		justify-content: center;
+	}
+	.home-pdf__media :global(img) {
+		display: block;
+		width: 100%;
+		max-width: 440px;
+		height: auto;
+		border-radius: var(--radius-s);
+		box-shadow: 0 30px 70px rgba(10, 16, 32, 0.4);
+	}
+
+	/* Start in a minute */
+	.home-start {
+		align-items: flex-start;
+	}
+	.home-start__text {
+		flex: 1 1 360px;
+		min-width: 0;
+		display: flex;
+		flex-direction: column;
+		gap: var(--space-5);
+	}
+	.home-steps {
+		margin: 0;
+		padding: 0;
+		list-style: none;
+		display: flex;
+		flex-direction: column;
+		gap: 20px;
+	}
+	.home-steps li {
+		display: flex;
+		gap: var(--space-4);
+	}
+	.home-steps__number {
+		flex: 0 0 36px;
+		height: 36px;
+		border-radius: 50%;
+		background: var(--glaze);
+		color: var(--cobalt-strong);
+		display: flex;
+		align-items: center;
+		justify-content: center;
+	}
+	.home-more {
+		align-self: flex-start;
+		display: inline-flex;
+		align-items: center;
+		min-height: 44px;
+		text-decoration: none;
+	}
+	.home-start__code {
+		flex: 1 1 480px;
+		min-width: 0;
+		align-self: flex-start;
+	}
+
+	/* New in */
+	.home-news {
+		padding-bottom: var(--space-9);
+	}
+	.home-new {
+		padding: 40px;
+		flex-direction: row;
+		flex-wrap: wrap;
+		gap: var(--space-6);
+		align-items: flex-start;
+	}
+	.home-new__head {
+		flex: 1 1 300px;
+		display: flex;
+		flex-direction: column;
+		gap: var(--space-3);
+	}
+	.home-new__body {
+		flex: 1 1 420px;
+		min-width: 0;
+		margin: 0;
+	}
+	.home-new__list {
+		padding-left: 20px;
+		display: flex;
+		flex-direction: column;
+		gap: 10px;
+	}
+
+	@media (max-width: 1024px) {
+		.home-inst {
+			flex: 1 1 calc(50% - 12px);
+		}
+		.home-hero__media {
+			padding: var(--space-5) var(--space-5) var(--space-7) var(--space-6);
+		}
+	}
+
+	@media (max-width: 640px) {
+		.home-hero {
+			gap: var(--space-6);
+			padding-top: var(--space-6);
+			padding-bottom: var(--space-8);
+		}
+		.home-hero__media {
+			padding: var(--space-4) var(--space-4) 0 0;
+		}
+		.home-hero__media :global(.home-hero__tile) {
+			width: 132px;
+			height: 132px;
+		}
+		.home-hero__shot :global(img) {
+			height: 340px;
+		}
+		.home-hero__chip {
+			position: relative;
+			width: auto;
+			max-width: none;
+			margin: calc(-1 * var(--space-7)) 0 0 var(--space-4);
+		}
+		.home-stack {
+			gap: var(--space-6);
+		}
+		.home-cards {
+			gap: var(--space-3);
+		}
+		.home-inst {
+			flex: 1 1 100%;
+			flex-direction: row;
+			align-items: center;
+			gap: var(--space-4);
+		}
+		.home-inst :global(svg) {
+			flex: 0 0 96px;
+			width: 96px;
+		}
+		.home-feat {
+			flex: 1 1 100%;
+			display: grid;
+			grid-template-columns: 28px 1fr;
+			column-gap: var(--space-4);
+			row-gap: var(--space-1);
+		}
+		.home-feat :global(.sf-card__icon) {
+			grid-row: 1 / 3;
+		}
+		.home-split {
+			gap: var(--space-6);
+		}
+		.home-new {
+			padding: var(--space-5);
+			gap: var(--space-4);
+		}
+		.home-news {
+			padding-bottom: var(--space-8);
+		}
 	}
 </style>

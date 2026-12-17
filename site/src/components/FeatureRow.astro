@@ -1,0 +1,97 @@
+---
+/**
+ * One feature on the Features page: heading, lead, points and a docs link beside its example
+ * (the default slot). Rows alternate sides on desktop and stack on tablets and phones.
+ */
+import { inline } from '../i18n/inline';
+
+interface Props {
+	id: string;
+	heading: string;
+	lead: string;
+	points: string[];
+	docsHref: string;
+	docsLabel: string;
+	/** Example on the left on desktop. */
+	flip?: boolean;
+	/** On the glaze band. */
+	tinted?: boolean;
+}
+const { id, heading, lead, points, docsHref, docsLabel, flip = false, tinted = false } = Astro.props;
+---
+
+<section id={id} class:list={{ 'sf-band--glaze': tinted }} aria-labelledby={`${id}-h`}>
+	<div class:list={['sf-container', 'sf-section', 'feat-row', { 'feat-row--flip': flip }]}>
+		<div class="feat-text">
+			<h2 id={`${id}-h`} class="display-m">{heading}</h2>
+			<p class="lead feat-muted" set:html={inline(lead)} />
+			<ul class="feat-list">
+				{points.map((point) => <li set:html={inline(point)} />)}
+			</ul>
+			<a class="sf-link label feat-more" href={docsHref}>{docsLabel}<span aria-hidden="true">&nbsp;→</span></a>
+		</div>
+		<div class="feat-media">
+			<slot />
+		</div>
+	</div>
+</section>
+
+<style>
+	section {
+		scroll-margin-top: var(--space-4);
+	}
+	h2,
+	p {
+		margin: 0;
+	}
+	.feat-row {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: var(--space-7) 64px;
+	}
+	.feat-row--flip {
+		flex-direction: row-reverse;
+	}
+	.feat-text {
+		flex: 1 1 360px;
+		min-width: 0;
+		display: flex;
+		flex-direction: column;
+		gap: var(--space-4);
+	}
+	.feat-muted {
+		color: var(--ink-muted);
+	}
+	.feat-list {
+		margin: 0;
+		padding-left: 22px;
+		display: flex;
+		flex-direction: column;
+		gap: var(--space-2);
+	}
+	.feat-more {
+		align-self: flex-start;
+		display: inline-flex;
+		align-items: center;
+		min-height: 44px;
+		text-decoration: none;
+	}
+	.feat-media {
+		flex: 1.4 1 520px;
+		min-width: 0;
+	}
+	@media (max-width: 1024px) {
+		.feat-row--flip {
+			flex-direction: row;
+		}
+		.feat-row {
+			gap: var(--space-6);
+		}
+	}
+	@media (max-width: 640px) {
+		.feat-row {
+			gap: var(--space-5);
+		}
+	}
+</style>
