@@ -840,13 +840,17 @@ languages; the keyboard reaches everything with a visible focus ring; no horizon
       in both themes
 - [x] Performance: no layout shift from fonts or images, alphaTab only where needed. Fonts:
       fallback faces sized to match (`fonts.css`, Capsize's formula against Arial, Times New Roman
-      and Courier New). Controls that need JavaScript (playground toolbar and Edit / Preview
-      switch, theme toggle, docs search) no longer ship `hidden` and appear when their module
-      runs: the head script sets `data-script` on `<html>` before the first paint and `site.css`
-      hides `[data-needs-script]` without it. The playground's shift (0.23) is gone. Lighthouse
-      (mobile) layout shift is 0.01 or less on every page. alphaTab is fetched only by pages
-      drawing a `%tab` (Tablature, Your first song, Features) and the playground when its song
-      has one; images already had width and height from `<Image>`
+      and Courier New), and Fraunces and DM Sans preloaded in `Base.astro` (every page uses both;
+      DM Mono's fallback is within 0.02% in width, so it is not preloaded). The fallbacks alone
+      still let headings rewrap with Lighthouse's desktop preset (Features 0.2). Controls that need
+      JavaScript (playground toolbar and Edit / Preview switch, theme toggle, docs search) no
+      longer ship `hidden` and appear when their module runs: the head script sets `data-script`
+      on `<html>` before the first paint and `site.css` hides `[data-needs-script]` without it
+      (the playground's 0.23 shift). Lighthouse layout shift, mobile and desktop presets, is now
+      0.007 or less on every page type in both languages (the rest is the Tablature page's `%tab`
+      demo drawing). alphaTab is fetched only by pages drawing a `%tab` (Tablature, Your first
+      song, Features) and the playground when its song has one; images already had width and
+      height from `<Image>`
 - [ ] Responsive pass on real devices: an iPhone-size phone, an Android phone, a tablet in both
       orientations (the Android tablet used for the plugin works); nothing scrolls sideways at 320px
 - [ ] Touch: every target 44px or more; the playground's textarea does not zoom the page on focus
