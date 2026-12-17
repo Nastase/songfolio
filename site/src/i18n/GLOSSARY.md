@@ -148,12 +148,12 @@ Add terms as each phase brings new ones; change a term here first, then on every
 | command names | kept in English | "New song", "Import ChordPro files": the plugin is not translated |
 | setting names, dialog text | kept in English | **Default instrument**, "Read as ChordPro": what the plugin shows |
 | directive (ChordPro, `%…`) | diretiva | |
-| command palette | paleta de comandos | Check against Obsidian's interface |
-| reading view, live preview, source mode | modo de leitura, pré-visualização ao vivo, modo de código-fonte | Check against Obsidian's interface |
-| Settings → Community plugins | Definições → Plugins da comunidade | Check against Obsidian's interface |
-| Settings → Files and links | Definições → Ficheiros e ligações | Check against Obsidian's interface |
-| Browse (Community plugins) | Procurar | Check against Obsidian's interface |
-| Check for updates | Verificar atualizações | Check against Obsidian's interface |
+| command palette | paleta de comandos | Reviewed by a native speaker (2026-12-17) |
+| reading view, live preview, source mode | modo de leitura, pré-visualização ao vivo, modo de código-fonte | Reviewed by a native speaker (2026-12-17) |
+| Settings → Community plugins | Definições → Plugins da comunidade | Reviewed by a native speaker (2026-12-17) |
+| Settings → Files and links | Definições → Ficheiros e ligações | Reviewed by a native speaker (2026-12-17) |
+| Browse (Community plugins) | Procurar | Reviewed by a native speaker (2026-12-17) |
+| Check for updates | Verificar atualizações | Reviewed by a native speaker (2026-12-17) |
 | plugin browser | explorador de plugins | |
 | Recommended (badge) | Recomendado | |
 | Good to know | A ter em conta | |

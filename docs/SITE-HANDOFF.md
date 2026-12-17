@@ -250,7 +250,8 @@ can be found with `git log`.
 **Writing Portuguese.** European Portuguese, current spelling (Acordo Ortográfico de 1990, as
 used in Portugal), sentence case, no emoji or exclamation marks, as in English. Address the
 reader without `tu` or `você` where possible (imperative or impersonal: "Instale o plugin",
-"Escreva os acordes sobre a letra"); **Decide** in S1 if that reads badly in practice. A glossary
+"Escreva os acordes sobre a letra"). Decided 2026-12-17: the native-speaker review covered
+every page and kept this form. A glossary
 in `src/i18n/GLOSSARY.md` fixes the music and Obsidian terms (acorde, letra, secção, padrão
 rítmico, tablatura, cavaquinho, cofre/vault, plugin da comunidade, …) so every page uses the
 same word; Obsidian's own Portuguese interface is the reference for its terms. A native
@@ -664,7 +665,9 @@ renderers: header with chord diagrams, strumming pattern, chords over lyrics, AS
       `astro.config.mjs`). Committed; run it again after changing Home's heading, the look or
       the address (custom domain). `Base.astro` adds `og:image` (with size and translated
       `alt`) and the `summary_large_image` Twitter card
-- [ ] Portuguese copy for Home and Features reviewed by a native speaker; glossary updated
+- [x] Portuguese copy for Home and Features reviewed by a native speaker; glossary updated.
+      Reviewed 2026-12-17 (with S7): "Funcionalidades" for Features, "padrões rítmicos" and
+      "ritmo" for strumming, "Procurar" for **Browse**
 
 ## Phase S4: docs
 
@@ -712,8 +715,8 @@ missing from the docs, and each docs example renders live.
       Printing a song. Every README section has a home: Editing help is in "Your first song";
       Privacy, Limits, Feedback and Credits are in "Installing". Development and Releasing stay in
       the README only (for contributors, not users)
-- [ ] The Portuguese version of every page above, reviewed by a native speaker; glossary updated.
-      Translated and glossary updated (2026-12-17); the native-speaker review is still to do
+- [x] The Portuguese version of every page above, reviewed by a native speaker; glossary updated.
+      Translated and glossary updated (2026-12-17); reviewed by a native speaker 2026-12-17
 - [x] "Edit this page on GitHub" points to the file in the page's own language
 - [x] **Decide:** search (Pagefind at build time, no network, one index per language) or none at
       first. 2026-12-17: Pagefind. `npm run build` runs `pagefind --site dist` after Astro; only
@@ -766,7 +769,7 @@ and instrument, transpose, see slot-count errors, copy the block; nothing leaves
       preview. The preview is a `.markdown-preview-view` box (at most 85vh, 80vh on phones), so
       the plugin's autoscroll button scrolls it. The textarea is 16px, so iOS does not zoom
 - [x] `/pt/playground`: toolbar, labels and messages in Portuguese; example songs and the plugin's
-      block errors in English. Glossary updated; native-speaker review still to do with S3/S4
+      block errors in English. Glossary updated; reviewed by a native speaker 2026-12-17
 - [x] No network requests from the page (check the browser's network panel). Scripted with
       Puppeteer against `astro preview` (2026-12-17), 40 checks passing: drawing, toolbar and
       in-block transpose, examples, instrument, a slot-count error, the fence, the shape chooser,
@@ -801,7 +804,7 @@ release, newest first, from GitHub, and rebuild when a release is published.
       link to the releases on GitHub; no `/releases/<tag>` pages)
 - [x] `/pt/releases`: Portuguese headings, buttons and dates ("9 de dezembro de 2026"), English
       bodies with `lang="en"` on their container, under a short note saying the notes are
-      published in English. Glossary updated; native-speaker review still to do with S3/S4
+      published in English. Glossary updated; reviewed by a native speaker 2026-12-17
 - [x] Feed link (GitHub's `releases.atom`, or a site RSS feed if decided). 2026-12-17: GitHub's
       `releases.atom`, as in the mockup; no feed of the site's own
 - Checked 2026-12-17 with Puppeteer against `astro preview`: no sideways scroll at 320, 360, 390,
@@ -822,7 +825,7 @@ languages; the keyboard reaches everything with a visible focus ring; no horizon
       Obsidian version comes from the root `manifest.json` (`minAppVersion`), the badge from the
       newest release. The nav's Install button is `aria-current="page"` there. The link checker's
       `PENDING` list is gone: every route exists. Home's "Explorar" became "Procurar", as in the
-      docs (Obsidian's **Browse**; to check against its Portuguese interface)
+      docs (Obsidian's **Browse**; confirmed in the native-speaker review)
 - [x] 404 in the site's style, in both languages: one static `404.html` (GitHub Pages serves only
       one) that shows the Portuguese text when the path starts with `/pt/` or `songfolio-lang`
       is `pt`. Built in English with the whole Portuguese page (nav, text, footer) in a
@@ -872,7 +875,7 @@ languages; the keyboard reaches everything with a visible focus ring; no horizon
 - [x] Responsive pass on real devices: an iPhone-size phone, an Android phone, a tablet in both
       orientations (the Android tablet used for the plugin works); nothing scrolls sideways at 320px.
       Emulated so far: all 60 pages at 320, 360, 390, 834, 1024, 1025 and 1440px, nothing scrolls
-      sideways (the Installing page did at 320px: long inline code now wraps). Still to do on real
+      sideways (the Installing page did at 320px: long inline code now wraps). Then checked on real
       devices, with S3's open question: does Safari on iOS show its "cannot open the page" alert
       for "Install in Obsidian" and "Open in Obsidian" when Obsidian is not installed. Confirmed on
       real devices by the user (2026-12-17)
@@ -891,8 +894,8 @@ languages; the keyboard reaches everything with a visible focus ring; no horizon
       line translated. Scanned the built Portuguese text (English release notes left out) for
       Brazilian words and the progressive gerund: none. Home said "Explorar" and the docs
       "Procurar" for Obsidian's **Browse**; both say "Procurar" now, and the glossary lists it and
-      "Verificar atualizações" as to check against Obsidian's interface. The native-speaker review
-      stays open under S3 and S4
+      "Verificar atualizações". The native-speaker review of every page followed (2026-12-17),
+      ticked under S3 and S4
 - [x] Theme toggle and language selector: keyboard, focus ring, `aria-pressed` and
       `aria-current` announced by a screen reader (VoiceOver), and both work on the Android tablet.
       Keyboard checked in headless Chrome at 390 and 1440px: Tab reaches both with a ring; Enter
@@ -929,9 +932,10 @@ touch its sources and when a release is published, and the README links to it.
 - **Astro telemetry:** Astro sends anonymous usage data from developer machines unless
   `npx astro telemetry disable` is run once per machine. Set `ASTRO_TELEMETRY_DISABLED: 1` in
   `site.yml` (S8).
-- **Portuguese copy:** the S1 strings (nav, footer, Home hero, 404, skip link) use the
-  imperative or impersonal form; they still need the native-speaker review, and the "Decide" on
-  the form of address in **Languages (i18n)** stays open until then.
+- **Portuguese copy:** reviewed by a native speaker on 2026-12-17, every page and the S1
+  strings (nav, footer, Home hero, 404, skip link) included. The imperative or impersonal form
+  of address stays (see **Languages (i18n)**). New Portuguese copy needs the same review before
+  its phase closes.
 
 - **ChordPro shipped in 1.3.0** (released 2026-12-16), so the Features page and the "New in"
   card can show it as available.
