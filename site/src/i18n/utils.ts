@@ -50,3 +50,18 @@ export function formatDate(locale: Locale, date: Date | string): string {
 		timeZone: 'UTC',
 	}).format(typeof date === 'string' ? new Date(date) : date);
 }
+
+/** A short date in `locale`, for lists: "9 Dec 2026", "9/12/2026". */
+export function formatShortDate(locale: Locale, date: Date | string): string {
+	return new Intl.DateTimeFormat(localeInfo[locale].intl, {
+		day: 'numeric',
+		month: 'short',
+		year: 'numeric',
+		timeZone: 'UTC',
+	}).format(typeof date === 'string' ? new Date(date) : date);
+}
+
+/** `text` with each `{name}` replaced by `values.name`. */
+export function fillIn(text: string, values: Record<string, string>): string {
+	return text.replace(/\{(\w+)\}/g, (match, name: string) => values[name] ?? match);
+}

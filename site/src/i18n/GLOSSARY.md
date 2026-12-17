@@ -56,6 +56,11 @@ Add terms as each phase brings new ones; change a term here first, then on every
 | Feedback (heading) | Sugestões e problemas | |
 | download | descarregar | |
 | release (a version), latest release | versão, versão mais recente | |
+| Latest (badge) | Mais recente | |
+| Newer, Older (release) | Mais recente, Mais antiga | Release page links |
+| Needs Obsidian 1.10 or later | Requer o Obsidian 1.10 ou posterior | |
+| On GitHub | No GitHub | |
+| feed | feed | As GitHub and most readers say it |
 | by default, default (value) | por omissão, predefinido | |
 | font | tipo de letra | |
 | dialog | janela | |

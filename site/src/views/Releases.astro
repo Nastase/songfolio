@@ -1,0 +1,99 @@
+---
+/**
+ * The release notes, in either language, from the `ui/Releases` mockups: every published release,
+ * newest first, as a card, beside a list of versions (a row of chips on tablets and phones) and
+ * the GitHub feed. The notes come from GitHub (data/releases.json) and stay in English; Portuguese
+ * pages say so under the lead.
+ */
+import ReleaseNote from '../components/ReleaseNote.astro';
+import { githubReleases, releaseAnchor, releasesFeed } from '../data/releases';
+import type { Locale } from '../i18n/config';
+import { formatShortDate, t } from '../i18n/utils';
+import Base from '../layouts/Base.astro';
+import { releaseEntries } from '../releases/entries';
+import '../styles/releases.css';
+
+interface Props {
+	locale: Locale;
+}
+const { locale } = Astro.props;
+const releases = await releaseEntries();
+const note = t(locale, 'releases.languageNote');
+const feedIcon = (size: number, stroke: number) =>
+	`<svg aria-hidden="true" width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${stroke}" stroke-linecap="round"><path d="M4 11a9 9 0 0 1 9 9M4 4a16 16 0 0 1 16 16"></path><circle cx="5" cy="19" r="1.5" fill="currentColor"></circle></svg>`;
+---
+
+<Base locale={locale} title={t(locale, 'releases.title')} description={t(locale, 'releases.description')} current="releases">
+	<div class="sf-container rel-main" data-keep-hash>
+		<header class="rel-head">
+			<h1 class="display-l">{t(locale, 'releases.title')}</h1>
+			<p class="lead rel-muted">{t(locale, 'releases.lead')}</p>
+			{note && <p class="body rel-muted">{note}</p>}
+		</header>
+
+		{
+			releases.length === 0 ? (
+				<div class="sf-card rel-empty">
+					<p class="body">{t(locale, 'releases.empty')}</p>
+					<a class="sf-link label" href={githubReleases}>
+						{t(locale, 'releases.emptyLink')}
+						<span aria-hidden="true">&nbsp;→</span>
+					</a>
+				</div>
+			) : (
+				<div class="rel-layout">
+					<nav class="sf-compact-only" aria-label={t(locale, 'releases.versions')} data-release-nav>
+						<div class="sf-scroll-row rel-chips">
+							{releases.map((release, i) => (
+								<a
+									class="sf-chip"
+									href={`#${releaseAnchor(release.data.tag)}`}
+									aria-current={i === 0 ? 'location' : undefined}
+								>
+									{release.data.tag}
+									{i === 0 && <small>{t(locale, 'releases.latest')}</small>}
+								</a>
+							))}
+							<a class="sf-chip" href={releasesFeed}>
+								<Fragment set:html={feedIcon(14, 2.4)} />
+								{t(locale, 'releases.feedShort')}
+							</a>
+						</div>
+					</nav>
+					<nav class="rel-versions sf-desktop-only" aria-labelledby="rel-versions-heading" data-release-nav>
+						<p class="sf-eyebrow" id="rel-versions-heading">
+							{t(locale, 'releases.versions')}
+						</p>
+						<ul>
+							{releases.map((release, i) => (
+								<li>
+									<a
+										class="label rel-version-link"
+										href={`#${releaseAnchor(release.data.tag)}`}
+										aria-current={i === 0 ? 'location' : undefined}
+									>
+										<span>{release.data.tag}</span>
+										<span class="body-s rel-version-link__date">{formatShortDate(locale, release.data.date)}</span>
+									</a>
+								</li>
+							))}
+						</ul>
+						<a class="sf-link body-s rel-feed" href={releasesFeed}>
+							<Fragment set:html={feedIcon(16, 2)} />
+							{t(locale, 'releases.feed')}
+						</a>
+					</nav>
+					<div class="rel-list">
+						{releases.map((release, i) => (
+							<ReleaseNote locale={locale} release={release} latest={i === 0} linked />
+						))}
+					</div>
+				</div>
+			)
+		}
+	</div>
+</Base>
+
+<script>
+	import '../releases/spy';
+</script>

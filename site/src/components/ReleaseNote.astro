@@ -1,0 +1,54 @@
+---
+/**
+ * One release as a card: version, "Latest" badge, date and the Obsidian version it needs, a link
+ * to it on GitHub, then its notes. The notes come from GitHub in English, so on Portuguese pages
+ * they are marked `lang="en"`.
+ */
+import { render } from 'astro:content';
+import { githubRelease, releaseAnchor } from '../data/releases';
+import type { Locale } from '../i18n/config';
+import { inline } from '../i18n/inline';
+import { fillIn, formatDate, localePath, t } from '../i18n/utils';
+import type { ReleaseEntry } from '../releases/entries';
+
+interface Props {
+	locale: Locale;
+	release: ReleaseEntry;
+	latest: boolean;
+	/**
+	 * On the list, the card's heading is the version, linked to the release's own page; on that
+	 * page the version is the page's title, so the card has no heading of its own.
+	 */
+	linked: boolean;
+}
+
+const { locale, release, latest, linked } = Astro.props;
+const { tag, date, lead, requires, sectioned } = release.data;
+const { Content } = await render(release);
+const hasBody = Boolean(release.body);
+const lang = locale === 'en' ? undefined : 'en';
+const needs = requires ? fillIn(t(locale, 'releases.needs'), { version: requires }) : null;
+---
+
+<article id={releaseAnchor(tag)} class="sf-card rel-card">
+	<header>
+		{
+			linked && (
+				<h2 class="display-s rel-version">
+					<a href={localePath(locale, `/releases/${tag}/`)}>{tag}</a>
+				</h2>
+			)
+		}
+		{latest && <span class="sf-badge sf-badge--latest">{t(locale, 'releases.latest')}</span>}
+		<span class="body-s rel-date">
+			<time datetime={date.toISOString()}>{formatDate(locale, date)}</time>{needs && ` · ${needs}`}
+		</span>
+		<a class="body-s rel-gh" href={githubRelease(tag)}>
+			{t(locale, 'releases.github')}<span class="sf-visually-hidden">: {tag}</span><span aria-hidden="true">&nbsp;→</span>
+		</a>
+	</header>
+	<div class="sf-prose rel-notes" lang={lang}>
+		{lead && <p class={sectioned ? 'lead rel-lead' : 'body'} set:html={inline(lead)} />}
+		{hasBody && <Content />}
+	</div>
+</article>
