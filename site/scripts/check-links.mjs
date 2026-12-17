@@ -12,7 +12,7 @@ const config = readFileSync(fileURLToPath(new URL('../astro.config.mjs', import.
 const base = (/base:\s*'([^']*)'/.exec(config)?.[1] ?? '/').replace(/\/?$/, '/');
 
 /** Routes not built yet (without the base or /pt): S5 playground, S6 release notes, S7 install. */
-const PENDING = ['/playground/', '/releases/', '/install/'];
+const PENDING = ['/releases/', '/install/'];
 
 function htmlFiles(dir) {
 	return readdirSync(dir).flatMap((name) => {

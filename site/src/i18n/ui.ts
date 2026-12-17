@@ -66,6 +66,40 @@ export const en = {
 	'docs.searchMany': '{n} results',
 	'docs.searchNone': 'No results',
 	'docs.searchUnavailable': 'Search works on the published site only.',
+
+	'playground.title': 'Playground',
+	'playground.description':
+		"Edit a songsheet block and see it drawn by Songfolio's own parser and renderers, in your browser. Nothing leaves it.",
+	'playground.lead':
+		"Edit a songsheet block and see it drawn by the plugin's own parser and renderers. Nothing leaves your browser.",
+	'playground.controls': 'Playground controls',
+	'playground.example': 'Example',
+	'playground.exampleGroup': 'Example song',
+	'playground.instrument': 'Instrument',
+	'playground.transpose': 'Transpose',
+	'playground.down': 'Transpose down a semitone',
+	'playground.up': 'Transpose up a semitone',
+	'playground.key': 'Key',
+	'playground.copy': 'Copy block',
+	'playground.copied': 'Copied',
+	'playground.copyFailed': 'Could not copy',
+	'playground.view': 'View',
+	'playground.edit': 'Edit',
+	'playground.preview': 'Preview',
+	'playground.source': 'Source',
+	'playground.block': 'Songsheet block',
+	'playground.properties': 'Note properties',
+	'playground.song': 'Song drawn by Songfolio',
+	'playground.errors': 'Errors in the block',
+	'playground.noScript': 'The playground needs JavaScript to draw the song. The block above is the one it would draw.',
+	'playground.hint':
+		"Click a chord diagram to choose another shape, or use the song's own transpose buttons: both edit the block, as they would the note in Obsidian. The address keeps your changes, so you can share it.",
+	'playground.docs': 'Read the syntax docs',
+
+	'instrument.guitar': 'Guitar',
+	'instrument.ukulele': 'Ukulele',
+	'instrument.baritone ukulele': 'Baritone ukulele',
+	'instrument.cavaquinho': 'Cavaquinho',
 } as const;
 
 export type UiKey = keyof typeof en;
@@ -134,6 +168,41 @@ export const pt: Record<UiKey, string> = {
 	'docs.searchMany': '{n} resultados',
 	'docs.searchNone': 'Sem resultados',
 	'docs.searchUnavailable': 'A pesquisa só funciona no site publicado.',
+
+	'playground.title': 'Playground',
+	'playground.description':
+		'Edite um bloco songsheet e veja-o desenhado pelo código do próprio Songfolio, no navegador. Nada sai dele.',
+	'playground.lead':
+		'Edite um bloco songsheet e veja-o desenhado pelo código do próprio plugin. Nada sai do navegador.',
+	'playground.controls': 'Controlos do playground',
+	'playground.example': 'Exemplo',
+	'playground.exampleGroup': 'Canção de exemplo',
+	'playground.instrument': 'Instrumento',
+	'playground.transpose': 'Transpor',
+	'playground.down': 'Transpor meio tom abaixo',
+	'playground.up': 'Transpor meio tom acima',
+	'playground.key': 'Tom',
+	'playground.copy': 'Copiar bloco',
+	'playground.copied': 'Copiado',
+	'playground.copyFailed': 'Não foi possível copiar',
+	'playground.view': 'Vista',
+	'playground.edit': 'Editar',
+	'playground.preview': 'Pré-visualizar',
+	'playground.source': 'Código',
+	'playground.block': 'Bloco songsheet',
+	'playground.properties': 'Propriedades da nota',
+	'playground.song': 'Canção desenhada pelo Songfolio',
+	'playground.errors': 'Erros no bloco',
+	'playground.noScript':
+		'O playground precisa de JavaScript para desenhar a canção. O bloco acima é o que seria desenhado.',
+	'playground.hint':
+		'Clique num diagrama de acorde para escolher outra posição, ou use os botões de transposição da própria canção: ambos editam o bloco, como editariam a nota no Obsidian. O endereço guarda as alterações, para que o possa partilhar.',
+	'playground.docs': 'Ler a documentação da sintaxe',
+
+	'instrument.guitar': 'Guitarra',
+	'instrument.ukulele': 'Ukulele',
+	'instrument.baritone ukulele': 'Ukulele barítono',
+	'instrument.cavaquinho': 'Cavaquinho',
 };
 
 export const ui = { en, pt } as const;

@@ -731,20 +731,45 @@ missing from the docs, and each docs example renders live.
 see it render, switch examples
 and instrument, transpose, see slot-count errors, copy the block; nothing leaves the browser.
 
-- [ ] `Playground.ts` island: textarea (labelled), debounced re-render with the real parser and
-      renderers
-- [ ] Examples: Amazing Grace and Oh! Susanna (public domain), from `dev-vault/Songs`
-- [ ] Instrument select and transpose −/+ using the plugin's transpose code (`src/commands/transpose`
-      logic, without its Obsidian wiring)
-- [ ] Block errors shown as the plugin lists them, in an `sf-callout` with `role="status"`
-- [ ] "Copy block" copies the full `songsheet` block with front matter
-- [ ] **Decide:** keep the text in the URL hash so a playground can be shared, or not (if so, the
-      language selector and the first-visit redirect keep the hash)
-- [ ] Phone: the Edit / Preview switch; the toolbar stacks; long song lines scroll inside the
-      preview
-- [ ] `/pt/playground`: toolbar, labels and messages in Portuguese; example songs and the plugin's
-      block errors in English
-- [ ] No network requests from the page (check the browser's network panel)
+- [x] `Playground.ts` island: textarea (labelled), debounced re-render with the real parser and
+      renderers. `views/Playground.astro` and `playground/island.ts` (300 ms after typing pauses).
+      The note's text (properties and one block) is the only state; each change draws a new
+      `SongBlock` and unloads the old one (alphaTab with it). The box keeps its height until the
+      new song's tabs are drawn, so the view does not jump. A line of three or more backticks
+      typed into the block lengthens the fence instead of closing it early
+- [x] Examples: Amazing Grace and Oh! Susanna (public domain), from `dev-vault/Songs`.
+      `playground/examples.ts` keeps only `title`, `artist` (a wikilink made plain), `key`,
+      `instrument` and `time`, written with the plugin's `setProperty`; Oh! Susanna starts on
+      ukulele, as in the mockup
+- [x] Instrument select and transpose −/+ using the plugin's transpose code (`src/commands/transpose`
+      logic, without its Obsidian wiring). `playground/note.ts`: `transposeSong` and
+      `setProperty`, line-based, so no YAML library reaches the browser. **And** the song's own
+      buttons work: `demo/mount.ts` takes an `EditableNote`, and its stand-in vault
+      (`getFileByPath`, `process`) and `getSectionInfo` let the plugin's transpose buttons and
+      shape chooser write to the playground's block, with the plugin's own notices. Note that
+      transposing keeps chord columns, so up then down can respace a chord line (as in Obsidian)
+- [x] Block errors shown as the plugin lists them, in an `sf-callout` with `role="status"`: the
+      plugin's own `.songfolio-errors` list, moved into the callout after each draw
+- [x] "Copy block" copies the full `songsheet` block with front matter; the label reads
+      "Copied" (or "Could not copy") for 2 s
+- [x] **Decide:** keep the text in the URL hash so a playground can be shared, or not (if so, the
+      language selector and the first-visit redirect keep the hash). 2026-12-17: yes. Nothing for
+      the first example as it is, `#example=<id>` for another, else `#note=<base64url of the
+      note>` (`history.replaceState`, so no history entries). The head script's redirect already
+      kept the hash; the language selector now takes it along on pages marked `data-keep-hash`
+- [x] Phone: the Edit / Preview switch; the toolbar stacks; long song lines scroll inside the
+      preview. The preview is a `.markdown-preview-view` box (at most 85vh, 80vh on phones), so
+      the plugin's autoscroll button scrolls it. The textarea is 16px, so iOS does not zoom
+- [x] `/pt/playground`: toolbar, labels and messages in Portuguese; example songs and the plugin's
+      block errors in English. Glossary updated; native-speaker review still to do with S3/S4
+- [x] No network requests from the page (check the browser's network panel). Scripted with
+      Puppeteer against `astro preview` (2026-12-17), 40 checks passing: drawing, toolbar and
+      in-block transpose, examples, instrument, a slot-count error, the fence, the shape chooser,
+      copy, reload and language switch keeping the note, no request outside the site, no console
+      errors, the phone switch, no sideways scroll at 320 and 360px in both languages, and
+      without JavaScript (block shown, controls hidden, a note in the preview). Screenshots at
+      390, 834 and 1440px, light and dark, EN and PT; at 834px the panes stack, as the mockup's
+      layout does. `/playground/` left the link checker's `PENDING`
 
 ## Phase S6: release notes
 
