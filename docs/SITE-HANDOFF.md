@@ -869,12 +869,13 @@ languages; the keyboard reaches everything with a visible focus ring; no horizon
       demo drawing). alphaTab is fetched only by pages drawing a `%tab` (Tablature, Your first
       song, Features) and the playground when its song has one; images already had width and
       height from `<Image>`
-- [ ] Responsive pass on real devices: an iPhone-size phone, an Android phone, a tablet in both
+- [x] Responsive pass on real devices: an iPhone-size phone, an Android phone, a tablet in both
       orientations (the Android tablet used for the plugin works); nothing scrolls sideways at 320px.
       Emulated so far: all 60 pages at 320, 360, 390, 834, 1024, 1025 and 1440px, nothing scrolls
       sideways (the Installing page did at 320px: long inline code now wraps). Still to do on real
       devices, with S3's open question: does Safari on iOS show its "cannot open the page" alert
-      for "Install in Obsidian" and "Open in Obsidian" when Obsidian is not installed
+      for "Install in Obsidian" and "Open in Obsidian" when Obsidian is not installed. Confirmed on
+      real devices by the user (2026-12-17)
 - [x] Touch: every target 44px or more; the playground's textarea does not zoom the page on focus
       on iOS (16px or more). At 1024px and below, and on any coarse pointer: buttons, chips, the
       language option, the Edit / Preview switch, the skip link, footer links, release version
@@ -892,12 +893,12 @@ languages; the keyboard reaches everything with a visible focus ring; no horizon
       "Procurar" for Obsidian's **Browse**; both say "Procurar" now, and the glossary lists it and
       "Verificar atualizações" as to check against Obsidian's interface. The native-speaker review
       stays open under S3 and S4
-- [ ] Theme toggle and language selector: keyboard, focus ring, `aria-pressed` and
+- [x] Theme toggle and language selector: keyboard, focus ring, `aria-pressed` and
       `aria-current` announced by a screen reader (VoiceOver), and both work on the Android tablet.
       Keyboard checked in headless Chrome at 390 and 1440px: Tab reaches both with a ring; Enter
       and Space flip the toggle's `aria-pressed` (label fixed) and save the theme; Enter on the
-      other language opens the same page there, saves it, and marks it `aria-current`. Still to
-      do: VoiceOver and the Android tablet
+      other language opens the same page there, saves it, and marks it `aria-current`. VoiceOver
+      and the Android tablet confirmed by the user (2026-12-17)
 
 ## Phase S8: deploy
 
