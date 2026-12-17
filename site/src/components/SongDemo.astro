@@ -43,16 +43,5 @@ const example: ExampleSong = note
 </section>
 
 <script>
-	import type { ExampleSong } from '../demo/songs';
-
-	const demos = document.querySelectorAll<HTMLElement>('.sf-demo[data-song]');
-	if (demos.length > 0) {
-		// The plugin's code loads only on pages with a demo, after the page itself.
-		const { mountSong } = await import('../demo/mount');
-		for (const demo of demos) {
-			const song = JSON.parse(demo.dataset.song ?? '{}') as ExampleSong;
-			demo.querySelector('.sf-demo__source')?.remove();
-			mountSong(demo.appendChild(document.createElement('div')), song);
-		}
-	}
+	import '../demo/hydrate';
 </script>
