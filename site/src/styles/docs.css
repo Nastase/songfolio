@@ -103,6 +103,11 @@
 	box-shadow: var(--shadow-float);
 }
 
+/* A long path or name in running text breaks rather than push the page sideways on a phone. */
+.docs-body :not(pre) > code {
+	overflow-wrap: anywhere;
+}
+
 /* Code inside a code block keeps the block's look, not the inline-code chip. */
 .sf-prose pre code {
 	padding: 0;
