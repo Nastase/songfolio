@@ -619,13 +619,21 @@ renderers: header with chord diagrams, strumming pattern, chords over lyrics, AS
 **Exit:** `/` and `/pt/` match `ui/Home`, `ui/HomeTablet` and `ui/HomePhone`, and `/features` and
 `/pt/features` show each feature with a live example, in light and dark, from 320px to 1440px.
 
-- [ ] Home hero: badge with the latest version (from `releases.json` or `manifest.json`), title,
-      lead, Install and Playground buttons, screenshot framed with the "What you type" code chip
-- [ ] Instruments band: guitar, ukulele, baritone ukulele, cavaquinho, with the four diagrams
-- [ ] Feature cards linking to their Features section
-- [ ] PDF band (cobalt) with the print screenshot
-- [ ] "Start in a minute" with the starter block, and the "New in <latest>" card from the newest
-      release
+- [x] Home hero: badge with the latest version (from `releases.json` or `manifest.json`), title,
+      lead, Install and Playground buttons, screenshot framed with the "What you type" code chip.
+      `src/data/releases.ts` reads `releases.json` when it exists (`import.meta.glob`), else the
+      root `manifest.json`, so a fresh clone still builds. Screenshots go through Astro's
+      `<Image>` (WebP, `srcset`, width and height set). Home runs no plugin code: the S2 demo
+      moved to Features
+- [x] Instruments band: guitar, ukulele, baritone ukulele, cavaquinho, with the four diagrams
+      (`InstrumentDiagram`, drawn at build time from strings and frets, a C chord on each)
+- [x] Feature cards linking to their Features section (the whole card is the link)
+- [x] PDF band (cobalt) with the print screenshot
+- [x] "Start in a minute" with the starter block, and the "New in <latest>" card from the newest
+      release. The starter block's placeholder lyrics and names are translated; its chords are
+      coloured by the plugin's parser. The card's title is the first sentence of the release
+      notes ("ChordPro import and export"); its text is the paragraph after it when there is
+      one, else the first three list items. With no `releases.json` the card is left out
 - [x] `/features`: chords over lyrics, chord diagrams, strumming, `%tab`, ASCII tab, transpose,
       autoscroll, PDF, song library and importer, ChordPro; each with a live `SongDemo` where it
       can render on the web, and a screenshot otherwise (autoscroll, PDF, commands). 2026-12-17:

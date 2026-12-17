@@ -1,0 +1,23 @@
+---
+/** A square of azulejo tiles (the design system's tile motif), for decoration. */
+interface Props {
+	/** The pattern's id, unique on the page. */
+	id: string;
+	class?: string;
+	/** Width and height in px. */
+	size?: number;
+}
+const { id, class: className, size = 264 } = Astro.props;
+---
+
+<svg class={className} aria-hidden="true" width={size} height={size}>
+	<defs>
+		<pattern id={id} width="66" height="66" patternUnits="userSpaceOnUse">
+			<rect class="sf-tile__ground" width="66" height="66"></rect>
+			<path class="sf-tile__line" d="M33 6 C42 20 46 24 60 33 C46 42 42 46 33 60 C24 46 20 42 6 33 C20 24 24 20 33 6 Z"></path>
+			<circle class="sf-tile__dot" cx="33" cy="33" r="6"></circle>
+			<path class="sf-tile__corner" d="M0 0 L10 0 L0 10 Z M66 0 L56 0 L66 10 Z M0 66 L10 66 L0 56 Z M66 66 L56 66 L66 56 Z"></path>
+		</pattern>
+	</defs>
+	<rect width="100%" height="100%" fill={`url(#${id})`}></rect>
+</svg>
