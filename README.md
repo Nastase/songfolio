@@ -5,6 +5,9 @@ chords over lyrics, sections, strumming patterns, chord diagrams and tablature, 
 `songsheet` code block, with a header built from the note's properties and a clean PDF for your
 binder.
 
+**Website:** [nastase.github.io/songfolio](https://nastase.github.io/songfolio/), with the docs,
+a playground to try the syntax in your browser, and release notes, in English and Portuguese.
+
 ![Amazing Grace in Songfolio: the header with chord diagrams and a waltz strumming pattern, an ASCII tab intro, and a verse with chords over lyrics](docs/images/song.png)
 
 - **Chords over lyrics** that stay aligned, from plain chord sheets you already have.
