@@ -172,7 +172,7 @@ songfolio/
 │                            site.css, plugin.css
 └─ .github/workflows/
    ├─ lint.yml, release.yml  unchanged
-   └─ site.yml               new: build and deploy Pages
+   └─ site.yml               new: build Pages; deploy when a release is published
 ```
 
 ### Where content comes from
@@ -464,6 +464,8 @@ Notes on the workflow:
 - `release.yml` makes **draft** releases. Publishing one by hand fires `release: published`, so the
   notes page rebuilds itself. A release published by a workflow's own token would not trigger it.
 - Check the action versions against their latest releases when writing the file.
+- Changed after S8 went live: the site deploys only when a release is published or by hand,
+  not on pushes to `main` (see the last S8 task and **Open notes**).
 
 ---
 
@@ -942,10 +944,22 @@ touch its sources and when a release is published, and the README links to it.
       `site/public/CNAME`, Settings › Pages › Custom domain and "Enforce HTTPS"; in
       `astro.config.mjs` set `site` to the domain and `base` to `/`; check no link still contains
       `/songfolio/`; GitHub redirects the old `nastase.github.io/songfolio` address by itself
+- [x] Deploy only on release (2026-12-17): merging a feature with its docs (#19, the ChordPro
+      export folder) would have put them on the site while the store still had 1.3.0, and the
+      playground runs `main`'s code. `site.yml` now builds on pushes to `main` and pull requests
+      (checks only) and deploys only `workflow_dispatch` runs: the one the release job starts
+      when a release is published, or one run by hand. This replaces "deploys on pushes to
+      `main`" in the exit above; the release check above now also confirms the deploy
 
 ---
 
 ## Open notes
+
+- **The site follows releases:** it deploys when a release is published, so the docs and the
+  playground match the plugin in the store. A feature's docs go in its own PR, with the code,
+  and appear on the site with its release. To fix the site between releases, run **Deploy site**
+  by hand (Actions › Deploy site › Run workflow, on `main`), but only while `main` holds no docs
+  for unreleased features: it deploys `main` as it is.
 
 - **Node for the site:** Astro 7 needs Node 22.23.4 or later. The nvm default here was 22.18.0,
   so S1 was built with Homebrew's Node 25 (`PATH=/opt/homebrew/bin:$PATH`); `nvm install 22`
