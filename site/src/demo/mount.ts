@@ -7,6 +7,8 @@
  * reading view.
  */
 import { findSongBlocks } from '../../../src/commands/songBlocks';
+import { Metronome } from '../../../src/play/metronome';
+import { PracticeSpeeds } from '../../../src/play/metronome/practice';
 import { SongBlock, type SongBlockHost } from '../../../src/render';
 import { AutoScroller } from '../../../src/render/scroll';
 import { DEFAULT_SETTINGS } from '../../../src/settings/values';
@@ -67,6 +69,8 @@ const host: SongBlockHost = {
 	settings: { ...DEFAULT_SETTINGS },
 	blocks: new Set(),
 	scroller: new AutoScroller(() => DEFAULT_SETTINGS.autoscrollSpeed),
+	metronome: new Metronome(() => DEFAULT_SETTINGS.metronomeVolume),
+	practice: new PracticeSpeeds(),
 };
 
 /**

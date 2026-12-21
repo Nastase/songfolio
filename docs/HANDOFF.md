@@ -1567,38 +1567,58 @@ view of Phase 19 then gathers them.
 scrolling on the downbeat; the click keeps time with an external metronome for 3 minutes; a song
 without `tempo` says why there is no metronome.
 
-- [ ] **Decide:** the beat (recommended: the `time` denominator in n/4 and in 5/8 or 7/8;
-      dotted quarters in 6/8, 9/8 and 12/8, so 6/8 at 60 clicks twice a bar; `time` empty is 4/4)
-- [ ] **Decide:** count-in (recommended: a setting, off, 1 bar or 2 bars, 1 by default; the play
-      button counts in, then starts autoscroll on the next downbeat; stopping during the count-in
-      cancels it)
-- [ ] **Decide:** the metronome (recommended: a button of its own next to play, clicking until
-      stopped, independent of autoscroll; it keeps going through the count-in)
-- [ ] **Decide:** practice speed (recommended: 50–100% in steps of 5, for metronome, count-in and
-      autoscroll alike, `duration` scaled with it; kept per song while Obsidian runs, never
-      written to the note; the header's tempo shows it, "80 bpm (60%: 48)")
-- [ ] **Decide:** no `tempo` (recommended: the button is disabled, its tooltip says "Add a tempo
-      property to use the metronome"; autoscroll starts without a count-in)
-- [ ] **Decide:** the click (recommended: a short oscillator burst, higher on beat 1; a volume
-      setting; a beat light in the controls, and the count-in as large numbers over the song)
+- [x] **Decide:** the beat (the `time` denominator in n/4 and in 5/8 or 7/8; dotted quarters in
+      6/8, 9/8 and 12/8, so 6/8 at 60 clicks twice a bar; `time` empty or unreadable is 4/4.
+      `tempo` counts these beats, so Greensleeves goes from 100 to 50)
+- [x] **Decide:** count-in (a setting, off, 1 bar or 2 bars, 1 by default; the play button counts
+      in, then starts autoscroll on the next downbeat; stopping during the count-in cancels it.
+      The song's first line is brought to the top while it counts, so scrolling starts on time)
+- [x] **Decide:** the metronome (a button of its own next to play, clicking until stopped,
+      independent of autoscroll; it keeps going through the count-in, which starts on its next
+      beat 1)
+- [x] **Decide:** practice speed (50–100% in steps of 5, for metronome, count-in and autoscroll
+      alike, `duration` scaled with it; kept per note while Obsidian runs, never written to the
+      note; the header's tempo shows it, "80 bpm (60%: 48)". Chosen from a menu on a button in
+      the controls, which stay on screen while playing; the tempo fact scrolls away)
+- [x] **Decide:** no `tempo` (the button looks disabled and its tooltip says "Add a tempo property
+      to use the metronome"; a tap says the same in a notice, since a tablet has no tooltips;
+      autoscroll starts without a count-in. The same for a tempo outside 20–400 bpm)
+- [x] **Decide:** the click (a short oscillator burst, higher on beat 1; a volume setting; the
+      metronome button lights up on each beat, and the count-in shows as large numbers over the
+      song)
 - [ ] ➕ Spike S3, time-boxed: a Web Audio click in Obsidian on desktop and the Android tablet,
       started from a tap; steady at 60 and 180 bpm for 3 minutes while autoscrolling and while a
       song with 4 tabs draws; the light and the sound together. No-go on Android: the visual
       pulse only there, said in the README
-- [ ] `src/play/metronome/timing.ts`: beats per bar and seconds per beat from `time`, `tempo` and
+  - [x] Desktop, 2026-12-21 (Mac, Obsidian 1.15.1, sound muted, about a minute at 60 bpm and 25 s
+        at 180, autoscrolling, the 4 tabs of Greensleeves redrawn every 2.5 s): clicks exactly on
+        the beat and scheduled at least 240 ms ahead; the audio clock 48 ppm off the system's
+        (9 ms in 3 minutes); the light within 13 ms of the sound at 60 bpm, 20 ms at 180. Go.
+        Obsidian 1.12.4 has no `metronome` icon, so the button falls back to `timer` there
+  - [ ] Android tablet, by ear: 3 minutes at 60 and at 180 against an external metronome, on
+        speakers and on Bluetooth
+- [x] `src/play/metronome/timing.ts`: beats per bar and seconds per beat from `time`, `tempo` and
       practice speed, accents, count-in length, beats to schedule in a window; tests (R27, R28)
-- [ ] `Metronome`: one shared instance, like `AutoScroller`; lookahead scheduling on the audio
+- [x] `Metronome`: one shared instance, like `AutoScroller`; lookahead scheduling on the audio
       clock; the window's own `AudioContext`; stops when its song unloads and on plugin unload
-      (R28)
-- [ ] Count-in before `AutoScroller` starts; the controls show it (R27)
-- [ ] Controls: metronome button, beat light, practice speed (in the controls or a menu on the
-      tempo fact)
-- [ ] Commands `toggle-metronome` ("Start or stop metronome"), `practice-slower` and
+      (R28). ➕ Keeps the screen on while it runs, as autoscroll does
+- [x] Count-in before `AutoScroller` starts; the controls show it (R27)
+- [x] Controls: metronome button, beat light, practice speed
+- [x] Commands `toggle-metronome` ("Start or stop metronome"), `practice-slower` and
       `practice-faster`
-- [ ] Settings "Count-in" and "Metronome volume", through the settings recipe, both paths
-- [ ] Dev vault: `tempo` on a 3/4 and a 6/8 song; "Compound time" says what it checks; one song
-      without `tempo`
+- [x] Settings "Count-in" and "Metronome volume", through the settings recipe, both paths
+- [x] Dev vault: `tempo` on a 3/4 and a 6/8 song (Amazing Grace, Greensleeves); "Compound time"
+      says what it checks; one song without `tempo` (Scarborough Fair)
+- [x] ➕ Docs with the code: README, the site's English and Portuguese pages, and the site's
+      `obsidian` shim (a menu and two icons)
+- [ ] ➕ Portuguese copy reviewed by a native speaker (playing-a-song, settings, song-properties)
 - [ ] Exit check, desktop and Android tablet
+  - [x] Desktop, 2026-12-21, except by ear: Amazing Grace (3/4) counts 3 and Greensleeves (6/8)
+        counts 2, then both scroll on the downbeat, in reading view (Amazing Grace in live
+        preview too); a song without `tempo` says why; the metronome stops when its note closes; a
+        slowed song prints its plain tempo; both ways of drawing the settings show the new rows
+  - [ ] Desktop: 3 minutes by ear against an external metronome
+  - [ ] Android tablet
 
 ### Phase 18: setlists
 
@@ -1698,6 +1718,7 @@ published.
       play view, page turns and pedals; the new settings; Limits (full screen on Android, after
       S4; the metronome on Android, after S3)
 - [ ] A screenshot of the play view on the tablet
+- [ ] ➕ The playground passes on the examples' `tempo`, so its metronome works
 - [ ] Gate: 2 weeks of real playing on the tablet; issues found are fixed or written down here
 - [ ] `manifest.json` and `package.json` description; release notes; tag `1.4.0` as in Phase 8;
       post in the forum thread

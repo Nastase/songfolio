@@ -28,7 +28,7 @@ describe('the duration property', () => {
 });
 
 describe('autoscroll speed', () => {
-	const measure = { bodyHeight: 2600, viewHeight: 800, lineHeight: 24, linesPerMinute: 30 };
+	const measure = { bodyHeight: 2600, viewHeight: 800, lineHeight: 24, linesPerMinute: 30, practice: 100 };
 
 	it('with a duration, scrolls the body less one screen in that time', () => {
 		expect(scrollSpeed({ ...measure, duration: 180 })).toBe(10);
@@ -37,6 +37,11 @@ describe('autoscroll speed', () => {
 
 	it('without one, scrolls the set lines per minute', () => {
 		expect(scrollSpeed({ ...measure, duration: null })).toBe(12);
+	});
+
+	it('slows down with the practice speed, with a duration or without', () => {
+		expect(scrollSpeed({ ...measure, duration: 180, practice: 50 })).toBe(5);
+		expect(scrollSpeed({ ...measure, duration: null, practice: 75 })).toBe(9);
 	});
 
 	it('reads the line height in pixels', () => {

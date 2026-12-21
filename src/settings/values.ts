@@ -5,6 +5,9 @@ import { INSTRUMENTS, instrumentById } from '../model/instrument';
 /** Font for chords and lyrics: monospace keeps the spacing as typed, text uses the theme font. */
 export type LyricsFont = 'monospace' | 'text';
 
+/** Bars counted in before autoscroll starts. */
+export type CountIn = '0' | '1' | '2';
+
 export interface SongfolioSettings {
 	/** Code block language that Songfolio renders. */
 	blockName: string;
@@ -15,6 +18,10 @@ export interface SongfolioSettings {
 	lyricSpacing: boolean;
 	/** Autoscroll speed in text lines per minute, for songs without a `duration` property. */
 	autoscrollSpeed: number;
+	/** Bars counted in before autoscroll, for songs with a `tempo` property. */
+	countIn: CountIn;
+	/** 0 (silent, the light only) to 100. */
+	metronomeVolume: number;
 	/** Folder for new and imported songs; empty means Obsidian's default location for new notes. */
 	songFolder: string;
 	/** Property every new and imported song gets, and that the starter base filters on. */
@@ -34,6 +41,8 @@ export const DEFAULT_SETTINGS: SongfolioSettings = {
 	lyricsFont: 'monospace',
 	lyricSpacing: true,
 	autoscrollSpeed: 30,
+	countIn: '1',
+	metronomeVolume: 60,
 	songFolder: 'Songs',
 	markerProperty: 'type',
 	markerValue: 'song',
@@ -69,6 +78,14 @@ export const LABELS = {
 		name: 'Autoscroll speed',
 		desc: 'Lines per minute, for songs without a duration property. A song with a duration, such as 3:45, scrolls to its end in that time.',
 	},
+	countIn: {
+		name: 'Count-in',
+		desc: 'Bars counted, with a click and large numbers, before autoscroll starts. Only for songs with a tempo property.',
+	},
+	metronomeVolume: {
+		name: 'Metronome volume',
+		desc: 'Volume of the metronome and count-in clicks. At 0 only the beat light and the numbers show.',
+	},
 	songFolder: {
 		name: 'Song folder',
 		desc: 'Where new and imported songs and the starter base are created. Leave empty to use the default location for new notes.',
@@ -90,6 +107,12 @@ export const LABELS = {
 export const LYRICS_FONTS: Record<LyricsFont, string> = {
 	monospace: 'Monospace',
 	text: 'Theme text font',
+};
+
+export const COUNT_INS: Record<CountIn, string> = {
+	'0': 'Off',
+	'1': '1 bar',
+	'2': '2 bars',
 };
 
 /** The instruments by id, as the default instrument dropdown lists them. */
@@ -119,6 +142,17 @@ export function withSetting(settings: SongfolioSettings, key: SettingKey, value:
 			return { ...settings, lyricsFont: value === 'text' ? 'text' : 'monospace' };
 		case 'lyricSpacing':
 			return { ...settings, lyricSpacing: value === true };
+		case 'countIn':
+			return { ...settings, countIn: text === '0' || text === '2' ? text : DEFAULT_SETTINGS.countIn };
+		case 'metronomeVolume': {
+			const volume = typeof value === 'number' ? value : Number(text || NaN);
+			return {
+				...settings,
+				metronomeVolume: Number.isFinite(volume)
+					? Math.min(100, Math.max(0, Math.round(volume)))
+					: DEFAULT_SETTINGS.metronomeVolume,
+			};
+		}
 		case 'autoscrollSpeed': {
 			const speed = typeof value === 'number' ? value : Number(text || NaN);
 			return {

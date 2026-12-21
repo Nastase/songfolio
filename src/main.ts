@@ -1,11 +1,14 @@
 import { Plugin } from 'obsidian';
 import { registerChordProExportCommands, registerChordProImportCommand } from './commands/chordpro';
 import { registerConvertTabCommand, registerImportCommand } from './commands/import';
+import { registerMetronomeCommands } from './commands/metronome';
 import { registerScrollCommand } from './commands/scroll';
 import { registerTemplateCommands } from './commands/template';
 import { registerTransposeCommands } from './commands/transpose';
 import { registerHighlighting } from './editor/highlight';
 import { SongSuggest } from './editor/suggest';
+import { Metronome } from './play/metronome';
+import { PracticeSpeeds } from './play/metronome/practice';
 import { waitForExport } from './print';
 import { SongBlock } from './render';
 import { AutoScroller } from './render/scroll';
@@ -22,6 +25,11 @@ export default class SongfolioPlugin extends Plugin {
 	readonly blocks = new Set<SongBlock>();
 	/** Autoscroll, one song at a time. */
 	readonly scroller = new AutoScroller(() => this.settings.autoscrollSpeed);
+
+	/** The metronome and the count-in, one song at a time. */
+	readonly metronome = new Metronome(() => this.settings.metronomeVolume);
+	/** The practice speed of each note, until Obsidian closes. */
+	readonly practice = new PracticeSpeeds();
 
 	async onload() {
 		await this.loadSettings();
@@ -43,6 +51,7 @@ export default class SongfolioPlugin extends Plugin {
 		registerConvertTabCommand(this);
 		registerTransposeCommands(this);
 		registerScrollCommand(this);
+		registerMetronomeCommands(this);
 		this.registerEditorSuggest(
 			new SongSuggest(
 				this.app,
@@ -56,6 +65,7 @@ export default class SongfolioPlugin extends Plugin {
 
 	onunload() {
 		this.scroller.stop();
+		this.metronome.stop();
 		removeAddedStyles();
 	}
 

@@ -9,9 +9,22 @@ import { checkTabTime, parseMeter, type Meter } from '../parser/tab';
 import { checkTuning, parseTuning, type Tuning } from '../parser/tuning';
 import { checkShapes, playableShapes } from '../parser/shape';
 import { resolveInstrument, type Instrument, type ResolvedInstrument } from '../model/instrument';
-import type { LyricsFont } from '../settings';
+import type { Metronome, MetronomeTarget } from '../play/metronome';
+import { FULL_SPEED, type PracticeSpeeds } from '../play/metronome/practice';
+import { songPulse, tempoProblem, type Beat, type Pulse } from '../play/metronome/timing';
+import type { CountIn, LyricsFont } from '../settings';
 import { editOnClick } from './editOnClick';
-import { renderControls, renderHeader, showScrolling } from './header';
+import {
+	flashBeat,
+	METRONOME_BUTTON,
+	PRACTICE_BUTTON,
+	renderControls,
+	renderHeader,
+	showCount,
+	showMetronome,
+	showPractice,
+	showScrolling,
+} from './header';
 import { ShapeChooser } from './header/chooser';
 import { saveShape } from './header/saveShape';
 import { chordDiagrams, type ChordDiagram, type ShapeChoice } from './header/voicings';
@@ -23,17 +36,25 @@ import { TabView } from './tab';
 /** What a block needs from the plugin. */
 export interface SongBlockHost {
 	app: App;
-	settings: { lyricsFont: LyricsFont; lyricSpacing: boolean; blockName: string; defaultInstrument: string };
+	settings: {
+		lyricsFont: LyricsFont;
+		lyricSpacing: boolean;
+		blockName: string;
+		defaultInstrument: string;
+		countIn: CountIn;
+	};
 	/** Blocks on screen, so a settings change can reach them. */
 	blocks: Set<SongBlock>;
 	scroller: AutoScroller;
+	metronome: Metronome;
+	practice: PracticeSpeeds;
 }
 
 /**
  * One rendered songsheet block. Lives as long as the block is on screen; its listeners are
  * removed when Obsidian unloads it.
  */
-export class SongBlock extends MarkdownRenderChild implements ScrollTarget {
+export class SongBlock extends MarkdownRenderChild implements ScrollTarget, MetronomeTarget {
 	private sourcePath: string;
 	private meta: SongMeta | null = null;
 	/** The block source never changes for this child: Obsidian makes a new one when it does. */
@@ -100,6 +121,7 @@ export class SongBlock extends MarkdownRenderChild implements ScrollTarget {
 		this.registerEvent(
 			vault.on('rename', (file, oldPath) => {
 				if (oldPath !== this.sourcePath) return;
+				this.host.practice.rename(oldPath, file.path);
 				this.sourcePath = file.path;
 				this.update();
 			}),
@@ -109,6 +131,7 @@ export class SongBlock extends MarkdownRenderChild implements ScrollTarget {
 	onunload(): void {
 		this.host.blocks.delete(this);
 		this.host.scroller.stop(this);
+		this.host.metronome.stop(this);
 		this.setReady();
 	}
 
@@ -118,8 +141,64 @@ export class SongBlock extends MarkdownRenderChild implements ScrollTarget {
 	}
 
 	showScrolling(scrolling: boolean): void {
-		const button = this.containerEl.querySelector<HTMLElement>(`.${SCROLL_BUTTON}`);
+		const button = this.button(SCROLL_BUTTON);
 		if (button) showScrolling(button, scrolling);
+	}
+
+	/** The song's practice speed, shared by every block of the note. Paper has only the tempo. */
+	get practice(): number {
+		return this.print ? FULL_SPEED : this.host.practice.of(this.sourcePath);
+	}
+
+	/** Changes the practice speed, also in the note's other blocks on screen. */
+	setPractice(speed: number): void {
+		this.host.practice.set(this.sourcePath, speed);
+		for (const block of this.host.blocks) {
+			if (block.sourcePath === this.sourcePath) block.showPractice();
+		}
+	}
+
+	private showPractice(): void {
+		const button = this.button(PRACTICE_BUTTON);
+		if (button) showPractice(button, this.practice);
+		if (this.meta) this.redrawHeader(this.meta);
+	}
+
+	/** What the metronome clicks, null without a tempo it can play. */
+	get pulse(): Pulse | null {
+		const { meta } = this;
+		return meta && songPulse(meta.tempo, parseMeter(meta.time), this.practice);
+	}
+
+	showMetronome(on: boolean): void {
+		const button = this.button(METRONOME_BUTTON);
+		if (button) showMetronome(button, on, this.meta?.tempo ?? null);
+	}
+
+	/** Turns the metronome on or off, or says why the song has none. */
+	toggleMetronome(): void {
+		const problem = tempoProblem(this.meta?.tempo ?? null);
+		if (problem) new Notice(problem);
+		else this.host.metronome.toggle(this);
+	}
+
+	showBeat(beat: Beat, pulse: Pulse): void {
+		flashBeat(this.containerEl, beat, pulse);
+	}
+
+	showCount(count: number | null): void {
+		const root = this.containerEl.querySelector<HTMLElement>('.songfolio');
+		if (root) showCount(root, count);
+	}
+
+	/** Counts in before autoscroll (R27), as many bars as the "Count-in" setting says. */
+	countIn(onDownbeat: () => void): (() => void) | null {
+		const bars = Number(this.host.settings.countIn);
+		return bars > 0 ? this.host.metronome.countIn(this, bars, onDownbeat) : null;
+	}
+
+	private button(cls: string): HTMLElement | null {
+		return this.containerEl.querySelector<HTMLElement>(`.${cls}`);
 	}
 
 	/** Draws the whole block again, its tabs included, for a setting that changes what it shows. */
@@ -163,10 +242,12 @@ export class SongBlock extends MarkdownRenderChild implements ScrollTarget {
 		if (errors.length > 0) renderErrors(errors, root);
 
 		if (!this.print) {
-			const { scroller } = this.host;
+			const { scroller, metronome } = this.host;
 			renderControls(root, {
 				scroll: { scrolling: scroller.isScrolling(this), toggle: () => scroller.toggle(this) },
 				transpose: (semitones) => this.transpose(semitones),
+				metronome: { on: metronome.isOn(this), tempo: meta.tempo, toggle: () => this.toggleMetronome() },
+				practice: { speed: () => this.practice, set: (speed) => this.setPractice(speed) },
 			});
 		}
 		this.renderHeader(meta, root.createDiv({ cls: 'songfolio-header' }));
@@ -184,7 +265,8 @@ export class SongBlock extends MarkdownRenderChild implements ScrollTarget {
 		const diagrams = chordDiagrams(songChords(song), playableShapes(song, instrument), tuning, instrument);
 		const onPick = (diagram: ChordDiagram, choices: ShapeChoice[], names: readonly string[]) =>
 			this.chooseShape(diagram, choices, names);
-		renderHeader(meta, { patterns: song.patterns, time, instrument, tuning, diagrams, onPick }, el);
+		const { practice } = this;
+		renderHeader(meta, { patterns: song.patterns, time, instrument, tuning, practice, diagrams, onPick }, el);
 	}
 
 	/** The song's instrument: its `instrument` property, or the default instrument setting. */
@@ -223,18 +305,25 @@ export class SongBlock extends MarkdownRenderChild implements ScrollTarget {
 		if (previous && sameMeta(meta, previous)) return;
 		this.meta = meta;
 
-		const header = this.containerEl.querySelector<HTMLElement>('.songfolio-header');
 		const sameBody =
 			previous !== null &&
 			meta.time === previous.time &&
 			meta.tuning === previous.tuning &&
 			meta.instrument === previous.instrument;
-		if (header && sameBody) {
-			header.empty();
-			this.renderHeader(meta, header);
+		if (sameBody && this.redrawHeader(meta)) {
+			this.showMetronome(this.host.metronome.isOn(this));
 			return;
 		}
 		this.redraw();
+	}
+
+	/** Draws the header again and keeps the rest; false when there is no header yet. */
+	private redrawHeader(meta: SongMeta): boolean {
+		const header = this.containerEl.querySelector<HTMLElement>('.songfolio-header');
+		if (!header) return false;
+		header.empty();
+		this.renderHeader(meta, header);
+		return true;
 	}
 
 	/** Opens the shape chooser; a pick is written to this block, which then renders again. */

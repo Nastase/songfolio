@@ -79,7 +79,8 @@
 	margin-bottom: var(--size-4-4);
 }
 
-/* Buttons at the top right: transpose down and up (R13), then autoscroll play/pause (R17).
+/* Buttons at the top right: transpose down and up (R13), practice speed and metronome (R28), then
+   autoscroll play/pause (R17).
    A float in the block itself, so the title wraps around it as before, and sticky, so it stays
    at the top of the screen until the end of the song: autoscroll can be started from the
    lyrics. Its own background keeps it readable over the lines it passes. */
@@ -110,8 +111,65 @@
 	overflow: clip;
 }
 
-.songfolio-scroll-button.is-active {
+.songfolio-controls .is-active {
 	color: var(--text-accent);
+}
+
+/* The practice speed (R28): the icon alone at full speed, with its percentage when slowed. */
+.songfolio-practice-button {
+	gap: var(--size-2-1);
+	font-size: var(--font-ui-smaller);
+}
+
+/* The metronome (R28). Without a tempo the button looks disabled, but a tap still says why. */
+.songfolio-metronome-button {
+	position: relative;
+}
+
+.songfolio-metronome-button[aria-disabled='true'] {
+	opacity: 0.4;
+}
+
+/* The beat light: fills the button on every beat, and beat 1 in the accent colour. Its opacity is
+   animated from the metronome's clock. */
+.songfolio-beat {
+	position: absolute;
+	inset: 0;
+	border-radius: inherit;
+	background-color: var(--text-muted);
+	opacity: 0;
+	pointer-events: none;
+}
+
+.songfolio-beat.is-accent {
+	background-color: var(--text-accent);
+}
+
+/* The count-in (R27): a large number over the song, in the middle of the screen. Sticky and with
+   no height, so it stays in view and moves nothing. */
+.songfolio-count {
+	position: sticky;
+	top: 35%;
+	z-index: 2;
+	height: 0;
+	pointer-events: none;
+}
+
+.songfolio-count > span {
+	position: absolute;
+	left: 50%;
+	transform: translateX(-50%);
+	min-width: 1.6em;
+	border-radius: var(--radius-l);
+	background-color: var(--background-primary);
+	box-shadow: var(--shadow-s);
+	color: var(--text-accent);
+	font-size: 6rem;
+	font-weight: var(--font-bold);
+	font-variant-numeric: tabular-nums;
+	line-height: 1.4;
+	text-align: center;
+	opacity: 0.92;
 }
 
 .print .songfolio-controls {

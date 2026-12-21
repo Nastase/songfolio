@@ -45,9 +45,10 @@ One parser feeds every renderer, on screen and in the PDF.
 - `src/model/`: song model types.
 - `src/render/{header,lyrics,strum,tab,ascii,scroll}`: renderers that read the model, and
   autoscroll.
+- `src/play/metronome/`: the metronome, count-in and practice speed; timing is pure.
 - `src/chordpro/`: ChordPro reading (and, later, writing); pure, no `obsidian`.
-- `src/commands/{import,chordpro,transpose,template}`: commands (importer, ChordPro import,
-  transpose, template/base).
+- `src/commands/{import,chordpro,transpose,template,scroll,metronome}`: commands (importer,
+  ChordPro import, transpose, template/base, autoscroll, metronome).
 - `src/editor/`: editor helpers that are not editor extensions (autocomplete).
 - `src/print/`: PDF / print styling and export.
 - `src/main.ts`: lifecycle only (register code block processor, commands, settings).
@@ -82,7 +83,7 @@ Every commit message follows [Conventional Commits](https://www.conventionalcomm
 - Types: `feat`, `fix`, `docs`, `style`, `refactor`, `perf`, `test`, `build`, `ci`,
   `chore`, `revert`.
 - Scopes follow the source layout: `parser`, `model`, `header`, `lyrics`, `strum`, `tab`,
-  `ascii`, `scroll`, `import`, `chordpro`, `transpose`, `template`, `editor`, `print`,
+  `ascii`, `scroll`, `metronome`, `import`, `chordpro`, `transpose`, `template`, `editor`, `print`,
   `settings`, `vault`, `deps`, and `site` for the website.
   Spikes use `spike`, e.g. `feat(spike): render one %tab block with alphaTab`.
 - Summary in lowercase, imperative, no trailing period, about 72 characters max.
