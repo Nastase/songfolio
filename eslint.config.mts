@@ -24,8 +24,11 @@ export default defineConfig(
 		'package.json',
 		'package-lock.json',
 		'tsconfig.json',
-		// The website lints and type-checks itself (`npm run build --prefix site`).
-		'site',
+		// Obsidian's review lints the website's TypeScript too, except these folders. The rest of the
+		// site (Astro files, build scripts) is checked by `npm run build --prefix site`.
+		'site/*',
+		'!site/src',
+		'site/src/{docs,i18n,scripts}',
 	]),
 	{
 		languageOptions: {
@@ -98,6 +101,29 @@ export default defineConfig(
 		languageOptions: { globals: { ...globals.node } },
 		rules: {
 			'obsidianmd/no-nodejs-modules': 'off',
+		},
+	},
+	{
+		// The website, linted as Obsidian's review does: its errors block a plugin release.
+		files: ['site/src/**/*.ts'],
+		languageOptions: {
+			parserOptions: { projectService: false, project: './site/tsconfig.lint.json' },
+		},
+		// Some disable comments are only needed when site/node_modules is missing, as in the review.
+		linterOptions: { reportUnusedDisableDirectives: 'off' },
+		rules: {
+			// The site runs in one browser window, and the review does not report these.
+			'obsidianmd/prefer-active-doc': 'off',
+			'@typescript-eslint/no-base-to-string': 'off',
+		},
+	},
+	{
+		// The stand-in for Obsidian's API defines createEl, createSvg and instanceOf, so it cannot use
+		// them. The review shows these as warnings, and does not allow disable comments for them.
+		files: ['site/src/shim/obsidian.ts'],
+		rules: {
+			'obsidianmd/prefer-create-el': 'off',
+			'obsidianmd/prefer-instanceof': 'off',
 		},
 	},
 );

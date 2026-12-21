@@ -7,11 +7,12 @@ import type { ExampleSong } from './songs';
 
 const demos = [...document.querySelectorAll<HTMLElement>('.sf-demo[data-song]')].filter((demo) => !demo.dataset.mounted);
 if (demos.length > 0) {
+	// Also installs Obsidian's DOM helpers (createDiv).
 	const { mountSong } = await import('./mount');
 	for (const demo of demos) {
 		const song = JSON.parse(demo.dataset.song ?? '{}') as ExampleSong;
 		demo.dataset.mounted = '';
 		demo.querySelector('.sf-demo__source')?.remove();
-		mountSong(demo.appendChild(document.createElement('div')), song);
+		mountSong(demo.createDiv(), song);
 	}
 }

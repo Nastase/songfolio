@@ -4,6 +4,7 @@
  */
 import { parse } from 'yaml';
 
+/* eslint-disable @typescript-eslint/no-unsafe-assignment, @typescript-eslint/no-unsafe-call, @typescript-eslint/no-unsafe-argument -- the types come from site/node_modules, which Obsidian's review does not install; `astro check` checks them */
 const files = import.meta.glob<string>('../../../dev-vault/Songs/*.md', {
 	query: '?raw',
 	import: 'default',
@@ -41,3 +42,4 @@ export function exampleSong(name: string): ExampleSong {
 	if (!song) throw new Error(`"${name}" has no songsheet block`);
 	return song;
 }
+/* eslint-enable @typescript-eslint/no-unsafe-assignment, @typescript-eslint/no-unsafe-call, @typescript-eslint/no-unsafe-argument -- types from site/node_modules end here */

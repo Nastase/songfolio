@@ -36,7 +36,7 @@ if (cards.length > 0) {
 	const schedule = () => {
 		if (queued) return;
 		queued = true;
-		requestAnimationFrame(() => {
+		window.requestAnimationFrame(() => {
 			queued = false;
 			update();
 		});

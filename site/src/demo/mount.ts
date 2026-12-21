@@ -82,7 +82,7 @@ export function mountSong(el: HTMLElement, song: ExampleSong, note?: EditableNot
 		addChild: () => undefined,
 		getSectionInfo: () => (note ? sectionInfo(note.read()) : null),
 	};
-	const block = new SongBlock(el, host, song.source, ctx as unknown as ConstructorParameters<typeof SongBlock>[3]);
+	const block = new SongBlock(el, host, song.source, ctx);
 	block.load();
 	return block;
 }

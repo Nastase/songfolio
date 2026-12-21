@@ -38,9 +38,11 @@ export function importChordPro(text: string): { properties: string; source: stri
 	return { properties: yamlOf(properties), source: song.body };
 }
 
+/* eslint-disable @typescript-eslint/no-unsafe-call, @typescript-eslint/no-unsafe-member-access, @typescript-eslint/no-unsafe-return -- the types come from site/node_modules, which Obsidian's review does not install; `astro check` checks them */
 /** YAML as Obsidian writes properties: an empty value for null. */
 function yamlOf(properties: Record<string, unknown>): string {
 	return stringify(properties, { nullStr: '' }).replace(/: \n/g, ':\n');
 }
+/* eslint-enable @typescript-eslint/no-unsafe-call, @typescript-eslint/no-unsafe-member-access, @typescript-eslint/no-unsafe-return -- types from site/node_modules end here */
 
 export { highlightNote, highlightProperties, highlightSource, muted } from './highlight';
