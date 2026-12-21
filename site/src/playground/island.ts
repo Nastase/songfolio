@@ -12,6 +12,9 @@ import { decodeNote, encodeNote, instrumentOf, noteParts, transposeNote, withBod
 /** How long typing must pause before the song is drawn again. */
 const REDRAW_DELAY = 300;
 const COPIED_FOR = 2000;
+/** The callout's warning triangle, as path data (24px grid). */
+const WARNING_ICON =
+	'M12 9v4M12 17h.01M10.3 3.9 2 18a2 2 0 0 0 1.7 3h16.6a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z';
 
 const root = document.querySelector<HTMLElement>('[data-playground]');
 if (root) start(root);
@@ -77,18 +80,19 @@ function start(root: HTMLElement): void {
 	async function drawSong(): Promise<void> {
 		const parts = noteParts(note);
 		if (!parts) return;
+		// Also installs Obsidian's DOM helpers (createDiv, createSvg), used below and in showErrors.
 		const { mountSong } = await import('../demo/mount');
 		// Keep the box's height while the new song (and any tab) is drawn, so the view does not jump.
 		song.style.minHeight = `${song.offsetHeight}px`;
 		block?.unload();
 		song.replaceChildren();
-		const target = song.appendChild(document.createElement('div'));
+		const target = song.createDiv();
 		const title = parts.properties.title ?? 'Untitled';
 		const drawn = mountSong(target, { sourcePath: `Songs/${title}.md`, properties: parts.properties, source: parts.body }, editable);
 		block = drawn;
 		showErrors(target);
 		void drawn.ready.then(() => {
-			if (block === drawn) song.style.minHeight = '';
+			if (block === drawn) song.style.removeProperty('min-height');
 		});
 	}
 
@@ -99,12 +103,22 @@ function start(root: HTMLElement): void {
 			errors.replaceChildren();
 			return;
 		}
-		const callout = document.createElement('div');
-		callout.className = 'sf-callout pg-errors';
-		callout.innerHTML =
-			'<svg class="sf-callout__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 9v4M12 17h.01M10.3 3.9 2 18a2 2 0 0 0 1.7 3h16.6a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"></path></svg>';
+		errors.replaceChildren();
+		const callout = errors.createDiv({ cls: 'sf-callout pg-errors' });
+		const icon = callout.createSvg('svg', {
+			cls: 'sf-callout__icon',
+			attr: {
+				viewBox: '0 0 24 24',
+				fill: 'none',
+				stroke: 'currentColor',
+				'stroke-width': 2,
+				'stroke-linecap': 'round',
+				'stroke-linejoin': 'round',
+				'aria-hidden': 'true',
+			},
+		});
+		icon.createSvg('path', { attr: { d: WARNING_ICON } });
 		callout.append(list);
-		errors.replaceChildren(callout);
 	}
 
 	/** The address keeps the note: nothing for the first example, its id for another, else the text. */

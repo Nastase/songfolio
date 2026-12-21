@@ -85,7 +85,7 @@ function createSvgIn(
 	callback?: (el: SVGElement) => void,
 ): SVGElement {
 	const doc = parent.ownerDocument ?? (parent as Document);
-	const el = doc.createElementNS('http://www.w3.org/2000/svg', tag) as SVGElement;
+	const el = doc.createElementNS('http://www.w3.org/2000/svg', tag);
 	applyInfo(el, info);
 	attach(parent, el, info);
 	callback?.(el);
@@ -133,7 +133,7 @@ function installDomHelpers(): void {
 		return this instanceof type;
 	});
 	defineGetter(node, 'doc', function (this: Node) {
-		return this.ownerDocument ?? (this as unknown as Document);
+		return this.ownerDocument ?? this;
 	});
 	defineGetter(node, 'win', function (this: Node) {
 		return (this.ownerDocument ?? (this as unknown as Document)).defaultView ?? window;
@@ -195,22 +195,34 @@ installDomHelpers();
 // Functions
 // ---------------------------------------------------------------------------------------------
 
-/** Icons the renderers ask for, drawn for the site (24px grid, stroked like Obsidian's icons). */
+/** Icons the renderers ask for, as path data (24px grid, stroked like Obsidian's icons). */
 const ICONS: Record<string, string> = {
-	minus: '<path d="M5 12h14"/>',
-	plus: '<path d="M5 12h14M12 5v14"/>',
-	play: '<path d="M7 4.5v15l12-7.5z"/>',
-	pause: '<path d="M8 5v14M16 5v14"/>',
+	minus: 'M5 12h14',
+	plus: 'M5 12h14M12 5v14',
+	play: 'M7 4.5v15l12-7.5z',
+	pause: 'M8 5v14M16 5v14',
 };
 
 export function setIcon(parent: HTMLElement, iconId: string): void {
 	parent.querySelectorAll(':scope > svg.svg-icon').forEach((el) => el.remove());
-	const body = ICONS[iconId];
-	if (!body) return;
-	parent.insertAdjacentHTML(
-		'afterbegin',
-		`<svg class="svg-icon lucide-${iconId}" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${body}</svg>`,
-	);
+	const path = ICONS[iconId];
+	if (!path) return;
+	const svg = createSvgIn(parent, 'svg', {
+		cls: ['svg-icon', `lucide-${iconId}`],
+		attr: {
+			width: 24,
+			height: 24,
+			viewBox: '0 0 24 24',
+			fill: 'none',
+			stroke: 'currentColor',
+			'stroke-width': 2,
+			'stroke-linecap': 'round',
+			'stroke-linejoin': 'round',
+			'aria-hidden': 'true',
+		},
+		prepend: true,
+	});
+	createSvgIn(svg, 'path', { attr: { d: path } });
 }
 
 /** Obsidian shows its own tooltip; the site uses the browser's, from `title`. */

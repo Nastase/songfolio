@@ -1,0 +1,10 @@
+{
+	// For the root ESLint only: unlike site/tsconfig.json it needs no site/node_modules, which
+	// neither the lint workflow nor Obsidian's review installs.
+	"extends": "../tsconfig.json",
+	"compilerOptions": {
+		"lib": ["ES2022", "DOM", "DOM.Iterable"],
+		"resolveJsonModule": true
+	},
+	"include": ["src/**/*.ts"]
+}

@@ -13,8 +13,10 @@ export interface Release {
 	body: string;
 }
 
+/* eslint-disable @typescript-eslint/no-unsafe-assignment, @typescript-eslint/no-unsafe-call, @typescript-eslint/no-unsafe-argument -- the types come from site/node_modules, which Obsidian's review does not install; `astro check` checks them */
 const files = import.meta.glob<Release[]>('./releases.json', { eager: true, import: 'default' });
 const data: Release[] = Object.values(files)[0] ?? [];
+/* eslint-enable @typescript-eslint/no-unsafe-assignment, @typescript-eslint/no-unsafe-call, @typescript-eslint/no-unsafe-argument -- types from site/node_modules end here */
 
 /** Published releases, newest first. */
 export const releases: readonly Release[] = [...data].sort((a, b) => b.date.localeCompare(a.date));
