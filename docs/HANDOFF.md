@@ -1515,10 +1515,13 @@ export; importing an export gives back the same song model, except the rhythm of
       `styles.css`; `main.js` and `styles.css` attested, `main.js` byte for byte the local build,
       1,876,576 bytes; version 1.3.1, minAppVersion 1.10.0. Published the same day; the site
       deployed with it)
-- [ ] ➕ Release `1.3.2`, with no plugin changes: the automated review of `1.3.1` reported two errors
+- [x] ➕ Release `1.3.2`, with no plugin changes: the automated review of `1.3.1` reported two errors
       and many warnings in `site/`, which it lints with the rest of the repo (fixed in #24;
-      `npm run lint` now covers `site/src` too). After publishing, run the review again: no errors
-      expected, and about four warnings in `site/src/shim/obsidian.ts`
+      `npm run lint` now covers `site/src` too. Published 2026-12-21; the site deployed with it.
+      The review of `1.3.2` has no errors. Warnings kept, with reasons, besides those of `1.1.1`
+      in Phase 8: `createElement` and `instanceof` in `site/src/shim/obsidian.ts` (it defines
+      `createEl` and `instanceOf`), `!important` on the site's show/hide classes, and the double
+      `min-height` in `site.css` (`100vh` for browsers without `100dvh`))
 
 ---
 
