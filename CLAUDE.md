@@ -102,3 +102,7 @@ them or copy their lyrics into fixtures.
 
 Progress is tracked in `docs/HANDOFF.md`: one checkbox per task, phase by phase. Read it at the
 start of each session and tick tasks as they are done.
+
+Ideas that are not planned yet are in `docs/IDEAS.md`, which is gitignored and private: never commit
+it or copy its contents into public files, issues or PRs. It may be missing in a fresh clone. When an
+idea is ready, it moves to the spec and `docs/HANDOFF.md`.
