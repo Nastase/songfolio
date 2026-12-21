@@ -24,9 +24,9 @@ Are you going to Scarborough Fair?
 | `key` | Am | Yes | The key of the chord shapes; the header adds the sounding key, from `capo` and `tuning` |
 | `capo` | 2 | Yes | 0 or empty for no capo |
 | `tuning` | `E A D G B E` | Yes | One note per string, in the instrument's string order, also `EADGBE`, or a name: see [instruments](../instruments/). The instrument's standard tuning when empty. Tabs use it too |
-| `tempo` | 100 | Yes | In bpm |
+| `tempo` | 100 | Yes | In bpm, counting the beats of `time`; for the [metronome](../playing-a-song/#metronome) and the count-in |
 | `duration` | `3:45` | Yes | For [autoscroll](../playing-a-song/) |
-| `time` | 3/4 | | Time signature for [strumming patterns](../strumming-patterns/); 4/4 when empty |
+| `time` | 3/4 | | Time signature for [strumming patterns](../strumming-patterns/), tabs and the metronome; 4/4 when empty |
 | `difficulty` | intermediate | Yes | |
 | `status` | learning | | `to_start`, `learning`, `polishing` or `learned`, for the [song library](../song-library/) |
 | `started`, `learned` | 2026-11-10 | | Dates, for the song library |

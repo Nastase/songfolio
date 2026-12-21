@@ -93,6 +93,9 @@ Add terms as each phase brings new ones; change a term here first, then on every
 | capo | capotraste | |
 | transpose, transposition | transpor, transposição | |
 | autoscroll | deslocamento automático | |
+| count-in | contagem inicial | |
+| metronome | metrónomo | |
+| practice speed | velocidade de prática | |
 | accent | acento | |
 | muted stroke | toque abafado | |
 | stroke (strum) | toque | |

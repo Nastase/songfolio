@@ -3,7 +3,7 @@ title: Propriedades da canção
 description: 'O cabeçalho da canção é feito a partir das propriedades da nota. Nenhuma é obrigatória; o título é, por omissão, o nome da nota.'
 group: reference
 order: 1
-translatedFrom: 2026-12-17
+translatedFrom: 2026-12-21
 ---
 
 ```songsheet focus=song title="Scarborough Fair" artist=Traditional key=Am capo=2 tempo=100 time=3/4 duration=2:50 difficulty=intermediate
@@ -25,9 +25,9 @@ Are you going to Scarborough Fair?
 | `key` | Am | Sim | O tom das posições dos acordes; o cabeçalho acrescenta o tom em que soa, a partir de `capo` e `tuning` |
 | `capo` | 2 | Sim | 0 ou vazia para sem capotraste |
 | `tuning` | `E A D G B E` | Sim | Uma nota por corda, pela ordem das cordas do instrumento, também `EADGBE`, ou um nome: consulte [instrumentos](../instruments/). A afinação padrão do instrumento, quando vazia. As tablaturas também a usam |
-| `tempo` | 100 | Sim | Em bpm |
+| `tempo` | 100 | Sim | Em bpm, a contar os tempos do compasso; para o [metrónomo](../playing-a-song/#metrónomo) e a contagem inicial |
 | `duration` | `3:45` | Sim | Para o [deslocamento automático](../playing-a-song/) |
-| `time` | 3/4 | | Compasso dos [padrões rítmicos](../strumming-patterns/); 4/4 quando vazia |
+| `time` | 3/4 | | Compasso dos [padrões rítmicos](../strumming-patterns/), das tablaturas e do metrónomo; 4/4 quando vazia |
 | `difficulty` | intermediate | Sim | |
 | `status` | learning | | `to_start`, `learning`, `polishing` ou `learned`, para a [biblioteca de canções](../song-library/) |
 | `started`, `learned` | 2026-11-10 | | Datas, para a biblioteca de canções |
