@@ -1508,8 +1508,13 @@ export; importing an export gives back the same song model, except the rhythm of
       created if missing; empty keeps the file next to the note (2026-12-17: vault folders only,
       so it works on Android; flat, no subfolders from the note's path; its own "ChordPro"
       settings group)
-- [ ] Release `1.3.1` with the export folder setting: notes on the draft release, no forum post
+- [x] Release `1.3.1` with the export folder setting: notes on the draft release, no forum post
       (a small setting); publishing it also deploys the site (see `docs/SITE-HANDOFF.md`, S8)
+      (2026-12-17: the bump went through #22 and the tag is on its merge commit; the release
+      workflow made the draft, and the notes were added. Checked: `main.js`, `manifest.json`,
+      `styles.css`; `main.js` and `styles.css` attested, `main.js` byte for byte the local build,
+      1,876,576 bytes; version 1.3.1, minAppVersion 1.10.0. Published the same day; the site
+      deployed with it)
 
 ---
 
