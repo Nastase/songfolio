@@ -50,14 +50,20 @@ interface Run {
  * The metronome and the count-in (R27, R28), for one song at a time. Both use one run of beats,
  * so a count-in while the metronome is on follows its beat. Clicks are scheduled on the audio
  * clock, a little ahead, so they stay in time while the page scrolls or draws; the beat light and
- * the count follow the same clock. Without sound (volume 0, or a device that refuses it) the
- * light and the count go on alone. Keeps the screen on while running, where the device allows it.
+ * the count follow the same clock. Without sound (volume 0, a silent count-in, or a device that
+ * refuses it) the light and the count go on alone. Keeps the screen on while running, where the device allows it.
  */
 export class Metronome {
 	private run: Run | null = null;
 
-	/** `volume` is the "Metronome volume" setting, 0 to 100, read at every click. */
-	constructor(private readonly volume: () => number) {}
+	/**
+	 * `volume` is the "Metronome volume" setting, 0 to 100, and `countInClick` the "Click during
+	 * count-in" setting; both are read at every beat.
+	 */
+	constructor(
+		private readonly volume: () => number,
+		private readonly countInClick: () => boolean = () => true,
+	) {}
 
 	isOn(target: MetronomeTarget): boolean {
 		return this.run?.target === target && this.run.clicking;
@@ -152,7 +158,7 @@ export class Metronome {
 		const now = clock.now();
 		const ahead = run.win.document.hidden ? HIDDEN_LOOKAHEAD : LOOKAHEAD;
 		for (const beat of run.beats.take(pulse, now, now + ahead)) {
-			const sounds = run.clicking || beat.count !== null;
+			const sounds = run.clicking || (beat.count !== null && this.countInClick());
 			if (sounds && beat.time >= now - LATE) clock.click(beat.time, beat.index === 0, this.volume());
 			run.pending.push(beat);
 		}

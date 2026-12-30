@@ -68,6 +68,7 @@ export class SongfolioSettingTab extends PluginSettingTab {
 						},
 					},
 					{ ...LABELS.countIn, control: { type: 'dropdown', key: 'countIn', options: COUNT_INS } },
+					{ ...LABELS.countInClick, control: { type: 'toggle', key: 'countInClick' } },
 					{
 						...LABELS.metronomeVolume,
 						control: { type: 'slider', key: 'metronomeVolume', min: 0, max: 100, step: 5 },
@@ -191,6 +192,10 @@ export class SongfolioSettingTab extends PluginSettingTab {
 				.addOptions(COUNT_INS)
 				.setValue(settings.countIn)
 				.onChange((value) => this.store('countIn', value)),
+		);
+
+		row(LABELS.countInClick).addToggle((toggle) =>
+			toggle.setValue(settings.countInClick).onChange((value) => this.store('countInClick', value)),
 		);
 
 		row(LABELS.metronomeVolume).addSlider((slider) =>

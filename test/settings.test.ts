@@ -48,6 +48,8 @@ describe('withSetting', () => {
 		expect(withSetting(settings, 'lyricsFont', 'serif').lyricsFont).toBe('monospace');
 		expect(withSetting(settings, 'lyricSpacing', false).lyricSpacing).toBe(false);
 		expect(withSetting(settings, 'lyricSpacing', 'yes').lyricSpacing).toBe(false);
+		expect(withSetting(settings, 'countInClick', false).countInClick).toBe(false);
+		expect(withSetting(settings, 'countInClick', true).countInClick).toBe(true);
 	});
 
 	it('changes only the given setting and leaves the original untouched', () => {

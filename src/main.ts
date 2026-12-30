@@ -27,7 +27,10 @@ export default class SongfolioPlugin extends Plugin {
 	readonly scroller = new AutoScroller(() => this.settings.autoscrollSpeed);
 
 	/** The metronome and the count-in, one song at a time. */
-	readonly metronome = new Metronome(() => this.settings.metronomeVolume);
+	readonly metronome = new Metronome(
+		() => this.settings.metronomeVolume,
+		() => this.settings.countInClick,
+	);
 	/** The practice speed of each note, until Obsidian closes. */
 	readonly practice = new PracticeSpeeds();
 

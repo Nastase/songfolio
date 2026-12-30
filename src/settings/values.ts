@@ -20,6 +20,8 @@ export interface SongfolioSettings {
 	autoscrollSpeed: number;
 	/** Bars counted in before autoscroll, for songs with a `tempo` property. */
 	countIn: CountIn;
+	/** The count-in clicks; off, it counts with the numbers and the beat light only. */
+	countInClick: boolean;
 	/** 0 (silent, the light only) to 100. */
 	metronomeVolume: number;
 	/** Folder for new and imported songs; empty means Obsidian's default location for new notes. */
@@ -42,6 +44,7 @@ export const DEFAULT_SETTINGS: SongfolioSettings = {
 	lyricSpacing: true,
 	autoscrollSpeed: 30,
 	countIn: '1',
+	countInClick: true,
 	metronomeVolume: 60,
 	songFolder: 'Songs',
 	markerProperty: 'type',
@@ -81,6 +84,10 @@ export const LABELS = {
 	countIn: {
 		name: 'Count-in',
 		desc: 'Bars counted, with a click and large numbers, before autoscroll starts. Only for songs with a tempo property.',
+	},
+	countInClick: {
+		name: 'Click during count-in',
+		desc: 'Turn off to count in silently, with the numbers and the beat light only. A metronome that is on keeps clicking.',
 	},
 	metronomeVolume: {
 		name: 'Metronome volume',
@@ -141,7 +148,8 @@ export function withSetting(settings: SongfolioSettings, key: SettingKey, value:
 		case 'lyricsFont':
 			return { ...settings, lyricsFont: value === 'text' ? 'text' : 'monospace' };
 		case 'lyricSpacing':
-			return { ...settings, lyricSpacing: value === true };
+		case 'countInClick':
+			return { ...settings, [key]: value === true };
 		case 'countIn':
 			return { ...settings, countIn: text === '0' || text === '2' ? text : DEFAULT_SETTINGS.countIn };
 		case 'metronomeVolume': {
