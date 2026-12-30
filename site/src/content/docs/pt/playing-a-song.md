@@ -17,7 +17,7 @@ Inicie-o com o botão de reprodução no canto superior direito da canção, ou 
 
 ## Contagem inicial
 
-Uma canção com `tempo` conta um compasso, com um clique e números grandes, e começa a deslizar no primeiro tempo do compasso seguinte. A [definição](../settings/) **Count-in** passa a contagem para dois compassos, ou desliga-a. Parar o deslocamento durante a contagem cancela-a.
+Uma canção com `tempo` conta um compasso, com um clique e números grandes, e começa a deslizar no primeiro tempo do compasso seguinte. A [definição](../settings/) **Count-in** passa a contagem para dois compassos, ou desliga-a, e **Click during count-in** torna-a silenciosa, só com os números e a luz do tempo. Parar o deslocamento durante a contagem cancela-a.
 
 ## Metrónomo
 

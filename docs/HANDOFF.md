@@ -1607,6 +1607,8 @@ without `tempo` says why there is no metronome.
 - [x] Commands `toggle-metronome` ("Start or stop metronome"), `practice-slower` and
       `practice-faster`
 - [x] Settings "Count-in" and "Metronome volume", through the settings recipe, both paths
+- [x] ➕ Setting "Click during count-in" (on by default): off, the count-in shows the numbers and
+      the beat light without a sound; a metronome that is on keeps clicking through it
 - [x] Dev vault: `tempo` on a 3/4 and a 6/8 song (Amazing Grace, Greensleeves); "Compound time"
       says what it checks; one song without `tempo` (Scarborough Fair)
 - [x] ➕ Docs with the code: README, the site's English and Portuguese pages, and the site's

@@ -16,7 +16,7 @@ Start it with the play button at the top right of the song, or with **Start or s
 
 ## Count-in
 
-A song with a `tempo` counts one bar, with a click and large numbers, and starts scrolling on the next beat 1. The **Count-in** [setting](../settings/) makes it two bars, or none. Stopping autoscroll during the count cancels it.
+A song with a `tempo` counts one bar, with a click and large numbers, and starts scrolling on the next beat 1. The **Count-in** [setting](../settings/) makes it two bars, or none, and **Click during count-in** makes it silent, with the numbers and the beat light only. Stopping autoscroll during the count cancels it.
 
 ## Metronome
 

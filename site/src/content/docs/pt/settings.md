@@ -16,6 +16,7 @@ translatedFrom: 2026-12-21
 | Space after lyric lines | Ligada | Meia linha depois de cada linha de letra, para a separar dos acordes seguintes |
 | Autoscroll speed | 30 | Linhas por minuto, para canções sem `duration` |
 | Count-in | 1 bar | Compassos contados antes de o deslocamento automático começar, em canções com `tempo`: nenhum, 1 ou 2 |
+| Click during count-in | Ligada | Desligada, a contagem inicial é silenciosa: só os números e a luz do tempo |
 | Metronome volume | 60 | Volume dos cliques; a 0 só se veem a luz do tempo e os números |
 | Song folder | `Songs` | Onde ficam as canções novas e importadas e a base inicial |
 | Song property | `type: song` | Dada a todas as canções novas e importadas; a base lista as notas que a têm |

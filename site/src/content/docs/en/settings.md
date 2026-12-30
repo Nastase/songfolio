@@ -15,6 +15,7 @@ order: 3
 | Space after lyric lines | On | Half a line after each lyric line, apart from the next chords |
 | Autoscroll speed | 30 | Lines per minute, for songs without `duration` |
 | Count-in | 1 bar | Bars counted before autoscroll starts, for songs with a `tempo`: off, 1 or 2 |
+| Click during count-in | On | Off, the count-in is silent: the numbers and the beat light only |
 | Metronome volume | 60 | Volume of the clicks; at 0 only the beat light and the numbers show |
 | Song folder | `Songs` | Where new and imported songs and the starter base go |
 | Song property | `type: song` | Given to every new and imported song; the base lists the notes that have it |

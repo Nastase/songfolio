@@ -405,7 +405,8 @@ preview. On a phone or tablet, the other commands can go on the mobile toolbar.
   without one, at the **Autoscroll speed** of the settings (lines per minute, 30 by default).
   Scrolling yourself, or the end of the song, stops it; the screen stays on while it scrolls.
 - **Count-in:** a song with a `tempo` counts one bar, with a click and large numbers, and starts
-  scrolling on the next beat 1. The **Count-in** setting makes it two bars, or none. Stopping
+  scrolling on the next beat 1. The **Count-in** setting makes it two bars, or none, and **Click
+  during count-in** makes it silent, with the numbers and the beat light only. Stopping
   autoscroll during the count cancels it.
 - **Metronome:** the metronome button, or **Start or stop metronome**. It clicks at the song's
   `tempo` until you stop it, whether the song scrolls or not, with a higher click on beat 1, and
@@ -459,6 +460,7 @@ style, whatever the theme, and waits for every tab to be drawn.
 | Space after lyric lines | On | Half a line after each lyric line, apart from the next chords |
 | Autoscroll speed | 30 | Lines per minute, for songs without `duration` |
 | Count-in | 1 bar | Bars counted before autoscroll starts, for songs with a `tempo`: off, 1 or 2 |
+| Click during count-in | On | Off, the count-in is silent: the numbers and the beat light only |
 | Metronome volume | 60 | Volume of the clicks; at 0 only the beat light and the numbers show |
 | Song folder | `Songs` | Where new and imported songs and the starter base go |
 | Song property | `type: song` | Given to every new and imported song; the base lists the notes that have it |
