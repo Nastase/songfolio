@@ -7,6 +7,13 @@ export interface ScrollTarget {
 	readonly containerEl: HTMLElement;
 	/** The song's `duration` property in seconds, or null. */
 	readonly duration: number | null;
+	/** The practice speed, a percentage of the song's own. */
+	readonly practice: number;
+	/**
+	 * Counts in (R27), calling `onDownbeat` when the song starts. Returns a function that cancels
+	 * it, or null to start at once.
+	 */
+	countIn(onDownbeat: () => void): (() => void) | null;
 	/** Shows whether the song is scrolling (the header button). */
 	showScrolling(scrolling: boolean): void;
 }
@@ -14,13 +21,15 @@ export interface ScrollTarget {
 /** Keys that scroll the note: pressing one takes over from autoscroll. */
 const SCROLL_KEYS = new Set(['ArrowUp', 'ArrowDown', 'PageUp', 'PageDown', 'Home', 'End', ' ']);
 
-/** The header button's class: a tap on it toggles, it does not count as scrolling by hand. */
+/** The song's buttons: a tap on one does not count as scrolling by hand. */
+export const CONTROLS = 'songfolio-controls';
 export const SCROLL_BUTTON = 'songfolio-scroll-button';
 
 /**
  * Autoscroll (R17), one song at a time. When the song's first line is still below the top of the
  * screen, first brings it there, past the header, so playing starts from the song itself (a song
- * already scrolled into, as on resume, carries on from where it is). Then scrolls the note's
+ * already scrolled into, as on resume, carries on from where it is). It waits there for the
+ * count-in to end, when the song has one, then scrolls the note's
  * view at the song's speed until the song's end reaches the bottom of the screen, you scroll
  * yourself (wheel, touch, scroll keys), the song leaves the screen, or `stop` is called. Keeps
  * the screen on while scrolling, where the device allows it.
@@ -33,6 +42,8 @@ export class AutoScroller {
 		frame: number;
 		stopListening: () => void;
 		wakeLock: Promise<WakeLockSentinel | null>;
+		/** Cancels the count-in, null when there is none or it is over. */
+		cancelCountIn: (() => void) | null;
 	} | null = null;
 
 	constructor(private readonly linesPerMinute: () => number) {}
@@ -53,6 +64,7 @@ export class AutoScroller {
 		this.current = null;
 		current.win.cancelAnimationFrame(current.frame);
 		current.stopListening();
+		current.cancelCountIn?.();
 		void current.wakeLock.then((lock) => lock?.release()).catch(() => undefined);
 		current.target.showScrolling(false);
 	}
@@ -65,7 +77,7 @@ export class AutoScroller {
 		const win = target.containerEl.win;
 		const takeOver = (event: UIEvent) => {
 			if (event.instanceOf(KeyboardEvent) && !SCROLL_KEYS.has(event.key)) return;
-			if (eventElement(event)?.closest(`.${SCROLL_BUTTON}`)) return;
+			if (eventElement(event)?.closest(`.${CONTROLS}`)) return;
 			this.stop(target);
 		};
 		const options = { passive: true, capture: true };
@@ -104,6 +116,10 @@ export class AutoScroller {
 					return;
 				}
 			}
+			if (this.current?.cancelCountIn) {
+				this.current.frame = win.requestAnimationFrame(frame);
+				return;
+			}
 			const style = win.getComputedStyle(body);
 			const speed = scrollSpeed({
 				bodyHeight: body.offsetHeight,
@@ -111,6 +127,7 @@ export class AutoScroller {
 				lineHeight: lineHeightOf(style.lineHeight, style.fontSize),
 				duration: target.duration,
 				linesPerMinute: this.linesPerMinute(),
+				practice: target.practice,
 			});
 			const moved = step(carry, speed, seconds);
 			carry = moved.carry;
@@ -132,7 +149,18 @@ export class AutoScroller {
 			if (this.current) this.current.frame = win.requestAnimationFrame(frame);
 		};
 
-		this.current = { target, win, frame: win.requestAnimationFrame(frame), stopListening, wakeLock: keepAwake(win) };
+		const current = {
+			target,
+			win,
+			frame: win.requestAnimationFrame(frame),
+			stopListening,
+			wakeLock: keepAwake(win),
+			cancelCountIn: null as (() => void) | null,
+		};
+		this.current = current;
+		current.cancelCountIn = target.countIn(() => {
+			current.cancelCountIn = null;
+		});
 		target.showScrolling(true);
 	}
 }
@@ -143,7 +171,7 @@ function scrollerOf(el: HTMLElement): HTMLElement | null {
 }
 
 /** Asks the device to keep the screen on, where the browser allows it. */
-async function keepAwake(win: Window): Promise<WakeLockSentinel | null> {
+export async function keepAwake(win: Window): Promise<WakeLockSentinel | null> {
 	try {
 		return (await win.navigator.wakeLock?.request('screen')) ?? null;
 	} catch {

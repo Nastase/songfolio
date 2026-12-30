@@ -53,7 +53,7 @@ export default defineConfig(
 	},
 	{
 		// The parser, model, ChordPro reader and layout are pure TypeScript so Vitest can test them without Obsidian.
-		files: ['src/parser/**/*.ts', 'src/model/**/*.ts', 'src/chordpro/**/*.ts', 'src/render/**/layout.ts', 'src/settings/values.ts'],
+		files: ['src/parser/**/*.ts', 'src/model/**/*.ts', 'src/chordpro/**/*.ts', 'src/render/**/layout.ts', 'src/settings/values.ts', 'src/play/**/!(index).ts'],
 		rules: {
 			'no-restricted-imports': [
 				'error',
@@ -63,7 +63,7 @@ export default defineConfig(
 						{
 							name: 'obsidian',
 							message:
-								'The parser, model, ChordPro code, layout and setting values must not depend on Obsidian.',
+								'The parser, model, ChordPro code, layout, setting values and play timing must not depend on Obsidian.',
 						},
 					],
 				},

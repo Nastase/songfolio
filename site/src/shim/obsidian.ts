@@ -201,6 +201,8 @@ const ICONS: Record<string, string> = {
 	plus: 'M5 12h14M12 5v14',
 	play: 'M7 4.5v15l12-7.5z',
 	pause: 'M8 5v14M16 5v14',
+	gauge: 'm12 14 4-4M3.34 19a10 10 0 1 1 17.32 0',
+	metronome: 'M8.5 3h7L19 21H5zM6.5 14h11M12 14l6-9',
 };
 
 export function setIcon(parent: HTMLElement, iconId: string): void {
@@ -390,6 +392,66 @@ export class Modal {
 	onOpen(): void {}
 
 	onClose(): void {}
+}
+
+/** One row of a Menu. */
+class MenuItem {
+	private readonly el: HTMLElement;
+
+	constructor(menu: Menu, parent: HTMLElement) {
+		this.el = parent.createEl('button', { cls: 'sf-menu__item', type: 'button', attr: { role: 'menuitemradio' } });
+		this.el.addEventListener('click', () => menu.hide());
+	}
+
+	setTitle(title: string): this {
+		this.el.setText(title);
+		return this;
+	}
+
+	setChecked(checked: boolean | null): this {
+		this.el.setAttribute('aria-checked', String(checked === true));
+		return this;
+	}
+
+	onClick(callback: () => void): this {
+		this.el.addEventListener('click', () => callback());
+		return this;
+	}
+}
+
+/** A list of choices at a point of the window; a click elsewhere, a scroll or Escape closes it. */
+export class Menu {
+	private readonly el = document.createElement('div');
+	private readonly close = (event: Event) => {
+		if (event instanceof KeyboardEvent ? event.key === 'Escape' : !this.el.contains(event.target as Node)) this.hide();
+	};
+
+	constructor() {
+		this.el.className = 'sf-menu';
+		this.el.setAttribute('role', 'menu');
+	}
+
+	addItem(build: (item: MenuItem) => void): this {
+		build(new MenuItem(this, this.el));
+		return this;
+	}
+
+	showAtPosition(position: { x: number; y: number }, _doc?: Document): this {
+		document.body.appendChild(this.el);
+		const { offsetWidth, offsetHeight } = this.el;
+		const left = Math.max(8, Math.min(position.x, document.documentElement.clientWidth - offsetWidth - 8));
+		const top = Math.max(8, Math.min(position.y, window.innerHeight - offsetHeight - 8));
+		this.el.setCssStyles({ left: `${left}px`, top: `${top}px` });
+		(this.el.querySelector<HTMLElement>('[aria-checked="true"]') ?? this.el.querySelector('button'))?.focus();
+		for (const type of ['pointerdown', 'wheel', 'keydown']) window.addEventListener(type, this.close, true);
+		return this;
+	}
+
+	hide(): this {
+		for (const type of ['pointerdown', 'wheel', 'keydown']) window.removeEventListener(type, this.close, true);
+		this.el.remove();
+		return this;
+	}
 }
 
 /** Never matched on the site: there are no note views. */

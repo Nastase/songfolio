@@ -9,6 +9,7 @@ import {
 import type SongfolioPlugin from '../main';
 import {
 	CHORDPRO_HEADING,
+	COUNT_INS,
 	DEFAULT_SETTINGS,
 	INSTRUMENT_NAMES,
 	LABELS,
@@ -20,7 +21,7 @@ import {
 	type SettingKey,
 } from './values';
 
-export { DEFAULT_SETTINGS, type LyricsFont, type SongfolioSettings } from './values';
+export { DEFAULT_SETTINGS, type CountIn, type LyricsFont, type SongfolioSettings } from './values';
 
 /** Shown while the ChordPro export folder is empty: files are saved next to their note. */
 const EXPORT_FOLDER_PLACEHOLDER = 'Next to the note';
@@ -65,6 +66,12 @@ export class SongfolioSettingTab extends PluginSettingTab {
 							placeholder: String(DEFAULT_SETTINGS.autoscrollSpeed),
 							defaultValue: DEFAULT_SETTINGS.autoscrollSpeed,
 						},
+					},
+					{ ...LABELS.countIn, control: { type: 'dropdown', key: 'countIn', options: COUNT_INS } },
+					{ ...LABELS.countInClick, control: { type: 'toggle', key: 'countInClick' } },
+					{
+						...LABELS.metronomeVolume,
+						control: { type: 'slider', key: 'metronomeVolume', min: 0, max: 100, step: 5 },
 					},
 				],
 			},
@@ -179,6 +186,24 @@ export class SongfolioSettingTab extends PluginSettingTab {
 				.setValue(String(settings.autoscrollSpeed))
 				.onChange((value) => this.store('autoscrollSpeed', value));
 		});
+
+		row(LABELS.countIn).addDropdown((dropdown) =>
+			dropdown
+				.addOptions(COUNT_INS)
+				.setValue(settings.countIn)
+				.onChange((value) => this.store('countIn', value)),
+		);
+
+		row(LABELS.countInClick).addToggle((toggle) =>
+			toggle.setValue(settings.countInClick).onChange((value) => this.store('countInClick', value)),
+		);
+
+		row(LABELS.metronomeVolume).addSlider((slider) =>
+			slider
+				.setLimits(0, 100, 5)
+				.setValue(settings.metronomeVolume)
+				.onChange((value) => this.store('metronomeVolume', value)),
+		);
 
 		new Setting(containerEl).setName(NEW_SONGS_HEADING).setHeading();
 

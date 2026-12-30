@@ -20,7 +20,7 @@ a playground to try the syntax in your browser, and release notes, in English an
   Ultimate Guitar or Cifra Club, and a starter base.
 - **ChordPro** in and out: import songs from ChordPro apps and files, and export a song to
   ChordPro for other apps, such as SongbookPro or OnSong.
-- **Transpose**, capo changes, autoscroll and editing help.
+- **Transpose**, capo changes, autoscroll, a metronome with a count-in, and editing help.
 - **PDF export** in a light print style, with tabs and patterns never split across pages.
 
 Works on desktop and mobile; PDF export needs the desktop app.
@@ -188,9 +188,9 @@ note's name.
 | `key` | Am | Yes | The key of the chord shapes; the header adds the sounding key, from `capo` and `tuning` |
 | `capo` | 2 | Yes | 0 or empty for no capo |
 | `tuning` | `E A D G B E` | Yes | One note per string, in the instrument's string order, also `EADGBE`, or a name: see [Instruments](#instruments). The instrument's standard tuning when empty. Tabs use it too |
-| `tempo` | 100 | Yes | In bpm |
+| `tempo` | 100 | Yes | In bpm, counting the beats of `time`; for the metronome and the count-in |
 | `duration` | `3:45` | Yes | For autoscroll |
-| `time` | 3/4 | | Time signature for strumming patterns; 4/4 when empty |
+| `time` | 3/4 | | Time signature for strumming patterns, tabs and the metronome; 4/4 when empty |
 | `difficulty` | intermediate | Yes | |
 | `status` | learning | | `to_start`, `learning`, `polishing` or `learned`, for the base |
 | `started`, `learned` | 2026-11-10 | | Dates, for the base |
@@ -404,8 +404,25 @@ preview. On a phone or tablet, the other commands can go on the mobile toolbar.
   `duration` property (`3:45`) the song scrolls to its end in that time;
   without one, at the **Autoscroll speed** of the settings (lines per minute, 30 by default).
   Scrolling yourself, or the end of the song, stops it; the screen stays on while it scrolls.
-  The play and transpose buttons stay at the top of the screen while you scroll through the
-  song, so you can start from the lyrics.
+- **Count-in:** a song with a `tempo` counts one bar, with a click and large numbers, and starts
+  scrolling on the next beat 1. The **Count-in** setting makes it two bars, or none, and **Click
+  during count-in** makes it silent, with the numbers and the beat light only. Stopping
+  autoscroll during the count cancels it.
+- **Metronome:** the metronome button, or **Start or stop metronome**. It clicks at the song's
+  `tempo` until you stop it, whether the song scrolls or not, with a higher click on beat 1, and
+  the button lights up on every beat. When it is already on, the count-in follows its beat. The
+  click is made on the device: no sound files, no network.
+- **Practice speed:** the gauge button, or **Practice slower** and **Practice faster**: from 100%
+  down to 50% in steps of 5, for the metronome, the count-in and autoscroll together. The header
+  shows it beside the tempo, "80 bpm (60%: 48)". It is kept for each note until Obsidian closes,
+  and never written to the note.
+
+`tempo` counts the beats of the time signature: quarter notes in 3/4 and 4/4, 8th notes in 5/8 and
+7/8, and dotted quarters in 6/8, 9/8 and 12/8, so 6/8 at 60 clicks twice a bar. The metronome
+plays from 20 to 400 bpm; without a `tempo` there is no metronome or count-in.
+
+The buttons stay at the top of the screen while you scroll through the song, so you can start from
+the lyrics.
 
 ## Editing help
 
@@ -442,6 +459,9 @@ style, whatever the theme, and waits for every tab to be drawn.
 | Lyrics font | Monospace | Monospace keeps the spacing as typed; the theme text font also keeps chords over their words |
 | Space after lyric lines | On | Half a line after each lyric line, apart from the next chords |
 | Autoscroll speed | 30 | Lines per minute, for songs without `duration` |
+| Count-in | 1 bar | Bars counted before autoscroll starts, for songs with a `tempo`: off, 1 or 2 |
+| Click during count-in | On | Off, the count-in is silent: the numbers and the beat light only |
+| Metronome volume | 60 | Volume of the clicks; at 0 only the beat light and the numbers show |
 | Song folder | `Songs` | Where new and imported songs and the starter base go |
 | Song property | `type: song` | Given to every new and imported song; the base lists the notes that have it |
 | Song template | none | A note whose properties are added to new and imported songs |

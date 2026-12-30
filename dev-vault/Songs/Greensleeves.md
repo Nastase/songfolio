@@ -4,7 +4,7 @@ artist: Traditional
 key: Am
 capo: 0
 tuning: E A D G B E
-tempo: 100
+tempo: 50
 time: 6/8
 difficulty: intermediate
 status: learning
@@ -17,7 +17,7 @@ tags:
 type: guitar_song
 ---
 
-Covers: four 8-bar `%tab` blocks, for the speed check (under 1 second on the tablet) and render-when-visible: arpeggios, two melody lines with dotted notes and 16ths, and strummed chords with a dotted half. Time 6/8 from the property (tabs accept any time signature; strumming patterns do not). Chord names above the tabs with `{ch}`: E7 is named only in the Ending tab, so it has no header diagram (the header shows the chords of the chord lines, and tabs are never transposed).
+Covers: four 8-bar `%tab` blocks, for the speed check (under 1 second on the tablet) and render-when-visible: arpeggios, two melody lines with dotted notes and 16ths, and strummed chords with a dotted half. The count-in and metronome beat dotted quarters in 6/8: `tempo` 50 clicks twice a bar. Time 6/8 from the property (tabs accept any time signature; strumming patterns do not). Chord names above the tabs with `{ch}`: E7 is named only in the Ending tab, so it has no header diagram (the header shows the chords of the chord lines, and tabs are never transposed).
 
 ```songsheet
 [Intro]

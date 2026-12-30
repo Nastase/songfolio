@@ -8,10 +8,11 @@
  */
 @import '../../../styles.css';
 
-/* Obsidian's variables, from the design tokens. Modals and notices sit outside the demo, at the
+/* Obsidian's variables, from the design tokens. Modals, menus and notices sit outside the demo, at the
    end of <body>, so they get the same values. */
 .sf-demo,
 .sf-modal,
+.sf-menu,
 .sf-notices {
 	--text-normal: var(--ink);
 	--text-muted: var(--ink-muted);
@@ -132,6 +133,13 @@
 	outline-offset: 2px;
 }
 
+/* The practice speed's button grows with its percentage. */
+.sf-demo .songfolio-practice-button {
+	width: auto;
+	min-width: 36px;
+	padding-inline: 9px;
+}
+
 .sf-demo .svg-icon {
 	width: 18px;
 	height: 18px;
@@ -170,6 +178,39 @@
 	border: 1px solid var(--line);
 	border-radius: var(--radius-m);
 	cursor: pointer;
+}
+
+/* Obsidian's Menu: a list of choices beside the button that opened it. */
+.sf-menu {
+	position: fixed;
+	z-index: 20;
+	display: flex;
+	flex-direction: column;
+	max-height: calc(100vh - 16px);
+	padding: var(--space-2);
+	overflow-y: auto;
+	border: 1px solid var(--line);
+	border-radius: var(--radius-m);
+	background: var(--surface);
+	box-shadow: var(--shadow-float);
+}
+
+.sf-menu__item {
+	padding: var(--space-2) var(--space-4);
+	border: 0;
+	border-radius: var(--radius-s);
+	background: transparent;
+	color: var(--ink);
+	font: 400 15px/20px var(--font-sans);
+	text-align: start;
+	cursor: pointer;
+}
+
+.sf-menu__item:hover,
+.sf-menu__item:focus-visible,
+.sf-menu__item[aria-checked='true'] {
+	background: var(--glaze);
+	color: var(--cobalt-strong);
 }
 
 /* Obsidian's Notice: a short message at the bottom of the screen. */

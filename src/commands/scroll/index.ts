@@ -4,16 +4,30 @@ import type { SongBlock } from '../../render';
 
 /** "Start or stop autoscroll" (R17), for the song on screen in the active note. */
 export function registerScrollCommand(plugin: SongfolioPlugin): void {
-	const { app, scroller } = plugin;
+	const { scroller } = plugin;
+	addSongCommand(
+		plugin,
+		{ id: 'toggle-autoscroll', name: 'Start or stop autoscroll' },
+		(block) => scroller.isScrolling(block),
+		(block) => scroller.toggle(block),
+	);
+}
+
+/** Adds a command for the song on screen in the active note; `playing` picks it among several. */
+export function addSongCommand(
+	plugin: SongfolioPlugin,
+	command: { id: string; name: string },
+	playing: (block: SongBlock) => boolean,
+	run: (block: SongBlock) => void,
+): void {
 	plugin.addCommand({
-		id: 'toggle-autoscroll',
-		name: 'Start or stop autoscroll',
+		...command,
 		checkCallback: (checking) => {
-			const view = app.workspace.getActiveViewOfType(MarkdownView);
+			const view = plugin.app.workspace.getActiveViewOfType(MarkdownView);
 			if (!view) return false;
 			if (checking) return true;
-			const block = songOnScreen(plugin.blocks, view.containerEl, (target) => scroller.isScrolling(target));
-			if (block) scroller.toggle(block);
+			const block = songOnScreen(plugin.blocks, view.containerEl, playing);
+			if (block) run(block);
 			else new Notice('There is no song on screen in this note.');
 			return true;
 		},
@@ -21,16 +35,16 @@ export function registerScrollCommand(plugin: SongfolioPlugin): void {
 }
 
 /**
- * The song to start or stop: the one scrolling, else the first whose body is on screen in the
+ * The song a playing command acts on: the one playing, else the first whose body is on screen in the
  * view (in reading view or in live preview).
  */
 function songOnScreen(
 	blocks: ReadonlySet<SongBlock>,
 	viewEl: HTMLElement,
-	scrolling: (block: SongBlock) => boolean,
+	playing: (block: SongBlock) => boolean,
 ): SongBlock | null {
 	const shown = [...blocks].filter((block) => viewEl.contains(block.containerEl) && block.containerEl.isShown());
-	const running = shown.find(scrolling);
+	const running = shown.find(playing);
 	if (running) return running;
 	const view = viewEl.getBoundingClientRect();
 	const onScreen = shown

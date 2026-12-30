@@ -14,17 +14,20 @@ export interface ScrollMeasure {
 	duration: number | null;
 	/** The "Autoscroll speed" setting, used without a duration. */
 	linesPerMinute: number;
+	/** The practice speed, a percentage: slows the song down as it does the metronome. */
+	practice: number;
 }
 
 /**
  * Pixels per second. With a duration, the body scrolls by its height less one screen in that
  * time: from its first line at the top of the screen to its last line at the bottom. Without one,
- * by the set number of text lines per minute. Zero when there is nothing to scroll.
+ * by the set number of text lines per minute. Either is slowed by the practice speed. Zero when there is nothing to scroll.
  */
 export function scrollSpeed(measure: ScrollMeasure): number {
-	const { bodyHeight, viewHeight, lineHeight, duration, linesPerMinute } = measure;
-	if (duration !== null && duration > 0) return Math.max(0, bodyHeight - viewHeight) / duration;
-	return Math.max(0, linesPerMinute) * lineHeight / 60;
+	const { bodyHeight, viewHeight, lineHeight, duration, linesPerMinute, practice } = measure;
+	const factor = practice / 100;
+	if (duration !== null && duration > 0) return (Math.max(0, bodyHeight - viewHeight) / duration) * factor;
+	return ((Math.max(0, linesPerMinute) * lineHeight) / 60) * factor;
 }
 
 /** A CSS `line-height` in pixels; `normal` and unreadable values count as 1.5 × the font size. */

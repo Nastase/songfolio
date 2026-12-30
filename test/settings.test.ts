@@ -26,6 +26,17 @@ describe('withSetting', () => {
 		}
 	});
 
+	it('accepts only the known count-ins', () => {
+		for (const bars of ['0', '1', '2'] as const) expect(withSetting(settings, 'countIn', bars).countIn).toBe(bars);
+		for (const bad of ['3', '', 2, null]) expect(withSetting(settings, 'countIn', bad).countIn).toBe('1');
+	});
+
+	it('keeps the metronome volume between 0 and 100', () => {
+		const volume = (value: unknown) => withSetting(settings, 'metronomeVolume', value).metronomeVolume;
+		expect([volume(0), volume(35), volume('80'), volume(-5), volume(250)]).toEqual([0, 35, 80, 0, 100]);
+		for (const bad of ['', 'loud', Number.NaN]) expect(volume(bad)).toBe(60);
+	});
+
 	it('accepts only a known instrument id as the default instrument', () => {
 		expect(withSetting(settings, 'defaultInstrument', 'ukulele').defaultInstrument).toBe('ukulele');
 		expect(withSetting(settings, 'defaultInstrument', 'banjo').defaultInstrument).toBe('guitar');
@@ -37,6 +48,8 @@ describe('withSetting', () => {
 		expect(withSetting(settings, 'lyricsFont', 'serif').lyricsFont).toBe('monospace');
 		expect(withSetting(settings, 'lyricSpacing', false).lyricSpacing).toBe(false);
 		expect(withSetting(settings, 'lyricSpacing', 'yes').lyricSpacing).toBe(false);
+		expect(withSetting(settings, 'countInClick', false).countInClick).toBe(false);
+		expect(withSetting(settings, 'countInClick', true).countInClick).toBe(true);
 	});
 
 	it('changes only the given setting and leaves the original untouched', () => {
